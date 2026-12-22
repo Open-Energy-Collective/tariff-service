@@ -463,6 +463,23 @@ def test_methodology_names_the_described_tariff(seed_client):
         assert entry["measurement_method"] == demand["measurement_method"], dnsp
 
 
+def test_methodology_example_uses_the_described_tariff(seed_client):
+    """A worked example names its entry's tariff and that tariff's seeded demand rate."""
+    examples = {
+        dnsp: entry
+        for dnsp, entry in _methodology(seed_client).items()
+        if entry["calculation_example"] is not None
+    }
+    assert examples
+    for dnsp, entry in examples.items():
+        code = entry["tariff_code"]
+        rate = seed_client.get(f"/api/v1/tariffs/{dnsp}/{code}").json()["demand"]["rate"]
+        # At least two decimals, and every decimal the seeded rate has.
+        written = max(f"{rate:.2f}", str(rate), key=len)
+        assert code in entry["calculation_example"], dnsp
+        assert f"${written}" in entry["calculation_example"], dnsp
+
+
 def test_methodology_lists_every_unit_the_dnsp_prices_demand_in(seed_client):
     by = _methodology(seed_client)
     for dnsp in ("ausgrid", "endeavour", "energex", "evoenergy"):
@@ -490,6 +507,9 @@ def test_described_tariff_order():
     closed_a = _demand_tariff("A", closed=True)
     open_c = _demand_tariff("C")
     assert described_tariff([closed_a, open_c]) is open_c
+
+    open_business_b = _demand_tariff("B", "business")
+    assert described_tariff([closed_a, open_business_b]) is closed_a
 
     business_z = _demand_tariff("Z", "business")
     business_m = _demand_tariff("M", "large")

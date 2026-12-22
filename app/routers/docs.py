@@ -103,7 +103,7 @@ CALCULATION_EXAMPLES = {
         "Example (Ausgrid EA111, Residential Demand (Introductory)):\n"
         "• Your highest 30-min demand this month (3pm-9pm, high season) was 5.2 kW\n"
         "• Demand rate: $0.43752/kW/month\n"
-        "• Monthly demand charge: 5.2 kW × $0.43752 = $2.275104, billed as $2.28\n"
+        "• Monthly demand charge: 5.2 kW × $0.43752 = $2.275104, about $2.28\n"
         "• Outside high season (Apr/May/Sep/Oct), no demand charge applies\n"
         "• This is in addition to your energy charges ($/kWh) and daily supply charge"
     ),
