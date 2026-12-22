@@ -744,6 +744,7 @@ def test_demand_windows(client, energex_3800):
                 "months": None,
                 "measurement_method": "30min_avg",
                 "peak_period": "month",
+                "billed_months": None,
                 "windows": [
                     {"start": "2026-10-23T17:00:00+10:00", "end": "2026-10-23T20:00:00+10:00"}
                 ],
@@ -1140,6 +1141,7 @@ def test_detail_has_demand_charges_and_keeps_demand(seed_client):
         "months": [1, 2, 3, 12],
         "measurement_method": "monthly_peak",
         "peak_period": "month",
+        "billed_months": None,
     }
     assert charges[1]["months"] == [4, 5, 6, 7, 8, 9, 10, 11]
     assert body["demand"]["rate"] == 11.473

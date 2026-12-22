@@ -236,7 +236,7 @@ Export (A10E):
 Business Demand (A230):
 - **Peak**: 7am–11pm weekdays
 - **Off-peak**: All other times
-- **Demand**: 77.889 $/kW p.a., seeded as 6.49075 $/kW/month, any time, on the maximum level of the last 12 months (`peak_period` `rolling_12_months`)
+- **Demand**: 77.889 $/kW p.a., seeded as 6.49075 $/kW/month, any time, on the maximum level of the last 12 months (`peak_period` `rolling_12_months`). The schedule states no measurement interval; `measurement_method` is `30min_max`
 
 ---
 

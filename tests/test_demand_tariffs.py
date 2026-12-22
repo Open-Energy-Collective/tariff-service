@@ -222,7 +222,7 @@ SOURCE_CASES = [
         window=("00:00", "00:00"),
         days="all",
         season_months=None,
-        method="rolling_12month_max",
+        method="30min_max",
         inside="2026-07-22T03:00:00+10:00",
         outside="2026-07-25T12:00:00+10:00",  # anytime: still inside
         outside_expected=True,
@@ -595,7 +595,7 @@ SOURCE_CHARGES: dict[tuple[str, str], tuple[str, list[tuple]]] = {
         dc(13.2651, "07:00", "17:00", "weekdays", holidays="included", unit="kVA"),
     ]),
     ("jemena", "A230"): ("jemena/2026-10-21-network-tariff-schedule-2026-27.md", [
-        dc(6.49075, "00:00", "00:00", period="anytime", method="rolling_12month_max",
+        dc(6.49075, "00:00", "00:00", period="anytime", method="30min_max",
            peak_period="rolling_12_months"),
     ]),
     ("powerwater", "T5"): (POWERWATER, powerwater(16.7014, 3.9297)),

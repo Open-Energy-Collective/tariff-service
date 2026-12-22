@@ -74,6 +74,8 @@ class TariffDemandCharge(Base):
     days: Mapped[str] = mapped_column(String(20), default="all")
     public_holidays: Mapped[str | None] = mapped_column(String(20), nullable=True)
     months: Mapped[str | None] = mapped_column(Text, nullable=True)  # JSON array, null all year
+    # JSON array of the months the charge is billed, null the same as months
+    billed_months: Mapped[str | None] = mapped_column(Text, nullable=True)
     measurement_method: Mapped[str] = mapped_column(String(30), nullable=False)
     peak_period: Mapped[str] = mapped_column(String(20), nullable=False)
     created_at: Mapped[str] = mapped_column(String, default=lambda: datetime.now().isoformat())

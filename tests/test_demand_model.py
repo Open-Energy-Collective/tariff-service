@@ -21,7 +21,7 @@ from sqlalchemy.pool import StaticPool
 from app.database import Base, get_db
 from app.main import app
 from app.models.tariff import Dnsp, Tariff, TariffDemandCharge, TariffExport, TariffRate
-from app.routers.docs import described_tariff
+from app.routers.docs import described_tariff, measurement_explanation
 from seed.build_db import load_seed_files, populate, validate_tariff_fields
 
 FIXTURE = json.loads(
@@ -36,7 +36,10 @@ def seeded(session: Session, dnsp: str, code: str) -> Tariff:
 
 
 def test_demand_object_matches_0_8_0_for_every_tariff(seed_client):
-    """0.9.0 adds `unit` to `demand` (#71); every 0.8.0 field is unchanged."""
+    """0.9.0 adds `unit` to `demand` (#71); every 0.8.0 field is unchanged.
+
+    Exception from 0.12.0 (#70): Jemena A230 serves `30min_max`, was `rolling_12month_max`.
+    """
     assert len(FIXTURE["demand"]) == 102
     for key, expected in FIXTURE["demand"].items():
         demand = seed_client.get(f"/api/v1/tariffs/{key}").json()["demand"]
@@ -44,6 +47,8 @@ def test_demand_object_matches_0_8_0_for_every_tariff(seed_client):
             assert demand is None, key
             continue
         assert demand["unit"] in ("kW", "kVA"), key
+        if key == "jemena/A230":
+            expected = {**expected, "measurement_method": "30min_max"}
         assert {k: v for k, v in demand.items() if k != "unit"} == expected, key
 
 
@@ -53,7 +58,9 @@ def test_demand_methodology_matches_0_8_0(seed_client):
     Exceptions from 0.11.0 (#76): `tariff_code` and `rate_units` are new and skipped; the
     `sapn` entry is skipped, since it now describes LBAD (covered by
     test_methodology_names_the_described_tariff); the `ausgrid` `calculation_example` is
-    skipped, since it now describes EA111.
+    skipped, since it now describes EA111. From 0.12.0 (#70) the `jemena` entry, which
+    describes A230, serves `30min_max`, was `rolling_12month_max`, and so has that method's
+    `measurement_explanation`, was null.
     """
     body = seed_client.get("/api/v1/docs/demand-methodology").json()
     expected = FIXTURE["methodology"]
@@ -71,6 +78,12 @@ def test_demand_methodology_matches_0_8_0(seed_client):
         skip = ("rate_unit", "measurement_explanation", "window", "tariff_code", "rate_units")
         if got["dnsp_code"] == "ausgrid":
             skip += ("calculation_example",)
+        if got["dnsp_code"] == "jemena":
+            want = {
+                **want,
+                "measurement_method": "30min_max",
+                "measurement_explanation": measurement_explanation("30min_max", "kW"),
+            }
         assert {k: v for k, v in got.items() if k not in skip} == {
             k: v for k, v in want.items() if k not in skip
         }

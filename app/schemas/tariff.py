@@ -79,16 +79,33 @@ class DemandChargeResponse(BaseModel):
     public_holidays: str | None = Field(
         default=None,
         description=(
-            "How public holidays treat a weekday or weekend window: 'included' or "
-            "'excluded'. null for a window on every day"
+            "How public holidays treat a weekday or weekend window. Values: "
+            "'included' = the window applies on a public holiday as on any other day of its "
+            "kind, and a weekends window also runs on a weekday holiday; "
+            "'excluded' = a public holiday is not part of the window; "
+            "'calendar' = the window follows the calendar day and ignores public holidays. "
+            "null for a window on every day"
         ),
     )
     months: list[int] | None = Field(
         default=None,
         description="Months (1-12) when the charge applies. null = all months",
     )
-    measurement_method: str = Field(description="How the peak is measured, e.g. 'monthly_peak'")
+    measurement_method: str = Field(
+        description=(
+            "How the peak is measured. Values: "
+            "'30min_avg' = average demand over the highest 30-minute interval in the window; "
+            "'30min_max' = maximum demand in any 30-minute interval in the window; "
+            "'monthly_peak' = the month's highest demand in the window; "
+            "'daily_window_avg' = each day's average demand over the window, the highest day "
+            "being the peak"
+        )
+    )
     peak_period: str = Field(description="Period over which the peak is measured, e.g. 'month'")
+    billed_months: list[int] | None = Field(
+        default=None,
+        description="Months (1-12) when the charge is billed. null = the same as months",
+    )
 
     model_config = {"from_attributes": True}
 
@@ -96,8 +113,17 @@ class DemandChargeResponse(BaseModel):
 class TariffRateResponse(BaseModel):
     period: str = Field(
         description=(
-            "Rate period name. Common values: 'peak', 'off_peak', 'shoulder', "
-            "'anytime' (flat tariffs). Determines when this rate applies."
+            "Rate period name. Values: "
+            "'peak' = the highest priced window; "
+            "'shoulder' = a window priced between peak and off-peak; "
+            "'off_peak' = the low priced window; "
+            "'anytime' = one rate at all times (flat tariffs); "
+            "'controlled_load' = a separately switched load such as hot water; "
+            "'solar_soak' = a cheap midday window; "
+            "'saver' = a cheap midday window, the same kind as 'solar_soak'; "
+            "'solar_sponge' = a cheap midday window, the same kind as 'solar_soak'; "
+            "'block_1' = the first consumption block; "
+            "'block_2' = consumption above the first block."
         )
     )
     rate: float = Field(description="Energy rate in $/kWh (excluding GST)")

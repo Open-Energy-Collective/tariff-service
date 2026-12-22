@@ -136,7 +136,8 @@ def day_applies(days: str, public_holidays: str | None, day: date, state: str) -
     `days` is all, weekdays or weekends; anything else raises ValueError. all runs
     every day. On a public holiday, excluded switches the window off and included
     switches a weekends window on; every other case follows the weekday rule, so a
-    weekdays window stays off on a weekend holiday.
+    weekdays window stays off on a weekend holiday. calendar, like any other marker,
+    ignores holidays: the window follows the calendar day.
     """
     if days not in ("all", "weekdays", "weekends"):
         raise ValueError(f"unknown days value: {days!r}")

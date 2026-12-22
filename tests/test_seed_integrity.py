@@ -17,6 +17,7 @@ from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 
 from app.database import Base
+from app.database import engine as app_engine
 from app.models.tariff import Dnsp, Tariff, TariffDemandCharge, TariffExport, TariffRate
 from app.schemas.tariff import TariffRateResponse
 from app.services.rate_calculator import get_current_rate
@@ -220,6 +221,7 @@ def expected_charge(charge: dict) -> dict:
         "months": charge.get("months") or None,
         "measurement_method": charge["measurement_method"],
         "peak_period": charge["peak_period"],
+        "billed_months": charge.get("billed_months") or None,
     }
 
 
@@ -383,7 +385,7 @@ def full_seed() -> dict:
                         "unit": "kW",
                         "start": "16:00",
                         "end": "21:00",
-                        "measurement_method": "max_30min",
+                        "measurement_method": "30min_avg",
                         "peak_period": "monthly",
                     }
                 ],
@@ -426,6 +428,79 @@ def test_seed_only_tariff_keys_are_accepted():
     with Session(engine) as session:
         populate(session, [seed])
         assert session.query(Tariff).count() == 1
+
+
+# ── Closed value sets and charge groups (#70, #72) ──
+
+
+@pytest.mark.parametrize(
+    ("section", "change", "message"),
+    [
+        (
+            "demand_charges",
+            {"measurement_method": "rolling_12month_max"},
+            r"x/T.*measurement_method",
+        ),
+        ("rates", {"period_name": "midday"}, r"x/T.*period"),
+        ("rates", {"public_holidays": "sometimes"}, r"x/T.*public_holidays"),
+        ("demand_charges", {"public_holidays": "sometimes"}, r"x/T.*public_holidays"),
+        ("exports", {"public_holidays": "sometimes"}, r"x/T.*public_holidays"),
+    ],
+)
+def test_populate_rejects_a_value_outside_its_set(section, change, message):
+    seed = full_seed()
+    seed["tariffs"][0][section][0].update(change)
+    assert_populate_rejects(seed, message)
+
+
+def grouped_seed(**change) -> dict:
+    """full_seed() with two shoulder rows of one charge, `change` made to the second."""
+    seed = full_seed()
+    row = {**seed["tariffs"][0]["demand_charges"][0], "period": "shoulder", "rate": 1.0}
+    second = {**row, "start": "07:00", "end": "09:00", **change}
+    seed["tariffs"][0]["demand_charges"] = [row, second]
+    return seed
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("rate", 2.0),
+        ("unit", "kVA"),
+        ("measurement_method", "30min_max"),
+        ("peak_period", "rolling_12_months"),
+        ("billed_months", [1]),
+    ],
+)
+def test_group_with_an_unequal_field_fails(field, value):
+    seed = grouped_seed(**{field: value})
+    # A tariff mixing units is refused before its groups are compared.
+    message = "mix units" if field == "unit" else rf"x/T.*shoulder rows differ in {field}"
+    assert_populate_rejects(seed, message)
+
+
+@pytest.mark.parametrize("change", [{}, {"months": [1], "rate": 2.0}])
+def test_equal_rows_and_other_months_are_accepted(change):
+    engine = create_engine("sqlite://")
+    Base.metadata.create_all(engine)
+    with Session(engine) as session:
+        populate(session, [grouped_seed(**change)])
+        assert session.query(TariffDemandCharge).count() == 2
+
+
+def test_billed_months_round_trip(client):
+    seed = full_seed()
+    charge = seed["tariffs"][0]["demand_charges"][0]
+    billed = {**charge, "months": [11, 12, 1, 2, 3], "billed_months": list(range(1, 13))}
+    seed["tariffs"][0]["demand_charges"] = [billed, {**charge, "period": "shoulder"}]
+    with Session(app_engine) as session:
+        populate(session, [seed])
+
+    served = client.get("/api/v1/tariffs/x/T").json()["demand_charges"]
+    by_period = {c["period"]: c for c in served}
+    assert by_period["peak"]["months"] == [11, 12, 1, 2, 3]
+    assert by_period["peak"]["billed_months"] == list(range(1, 13))
+    assert by_period["shoulder"]["billed_months"] is None
 
 
 # ── Tariff class and closed status are stored (#90) ──

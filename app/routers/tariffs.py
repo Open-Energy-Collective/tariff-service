@@ -40,6 +40,7 @@ def demand_charge_fields(c: TariffDemandCharge) -> dict:
         "months": _parse_season_months(c.months),
         "measurement_method": c.measurement_method,
         "peak_period": c.peak_period,
+        "billed_months": _parse_season_months(c.billed_months),
     }
 
 
