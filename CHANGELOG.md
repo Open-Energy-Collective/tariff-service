@@ -5,6 +5,29 @@ All notable changes to this project are documented here. Versioning follows
 2026-08-11 from git history for versions 0.2.0–0.6.0 — no tags existed before
 that date (see `tariff-service@2486cff:.agent/status.md`'s 2026-08-11 entry).
 
+## [0.11.0] - 2026-12-23
+
+### Added
+- Tariff list, detail and history return `tariff_class`, `residential`, `business` or `large` as the
+  DNSP's price list classes the tariff, and `closed_to_new_customers`, true for a tariff existing
+  customers keep but new customers cannot take. Seven tariffs are closed: Ausgrid EA010 and EA050,
+  Energex 8400 and 8500, AusNet NEE33, SA Power Networks RSR and BSR.
+- `/api/v1/docs/demand-methodology` entries name the tariff they describe in `tariff_code`, and list
+  every demand rate unit the DNSP's tariffs use in `rate_units`.
+
+### Changed
+- Each demand methodology entry describes the DNSP's residential demand tariff open to new
+  customers, lowest code first, from the versions in force today. The SA Power Networks entry now
+  describes LBAD, was MBTOUD. The Ausgrid worked example uses EA111.
+
+### Fixed
+- A demand methodology entry's `rate_unit` no longer depends on the order of the source data.
+  Ausgrid, Endeavour, Energex and Evoenergy, which price some demand tariffs per kVA, list both
+  units in `rate_units`.
+- The `season` field description names all three values a client can receive: `all`, `high` and
+  `low`.
+- DATA_SOURCES.md states the SA Power Networks export allowance rollover the API serves.
+
 ## [0.10.0] - 2026-11-19
 
 ### Added
