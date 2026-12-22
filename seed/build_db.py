@@ -24,6 +24,7 @@ SEED_DIR = Path(__file__).resolve().parent
 TIME_BASES = ("local", "standard")
 DAY_TYPES = ("all", "weekdays", "weekends")
 PUBLIC_HOLIDAY_TREATMENTS = ("included", "excluded")
+TARIFF_CLASSES = ("residential", "business", "large")
 
 # The keys populate() maps to a column. A key in no list fails the build (#82).
 TARIFF_KEYS = {
@@ -31,6 +32,8 @@ TARIFF_KEYS = {
     "code",
     "name",
     "tariff_type",
+    "tariff_class",
+    "closed_to_new_customers",
     "effective_from",
     "effective_to",
     "time_basis",
@@ -43,8 +46,8 @@ TARIFF_KEYS = {
     "demand_charges",
     "exports",
 }
-# Seed-only: kept in the seed, never stored. Whether the last three are published is #90.
-SEED_ONLY_TARIFF_KEYS = {"notes", "tariff_class", "closed", "closed_to_new_customers"}
+# Seed-only: kept in the seed, never stored.
+SEED_ONLY_TARIFF_KEYS = {"notes"}
 ROW_KEYS = {
     "rates": {
         "period_name",
@@ -139,13 +142,15 @@ def validate_tariff_versions(seed_files: list[dict]) -> None:
 
 
 def validate_tariff_fields(seed_files: list[dict]) -> None:
-    """Raise ValueError unless each tariff's time basis, windows and demand units are usable."""
+    """Raise ValueError unless each tariff's class, time basis, windows and units are usable."""
     for data in seed_files:
         for dnsp in data.get("dnsps", []):
             if not is_known_state(dnsp["state"]):
                 raise ValueError(f"{dnsp['code']}: unknown state {dnsp['state']!r}")
         for tariff in data.get("tariffs", []):
             name = f"{tariff['dnsp']}/{tariff['code']}"
+            if tariff.get("tariff_class") not in TARIFF_CLASSES:
+                raise ValueError(f"{name}: tariff_class must be one of {TARIFF_CLASSES}")
             if tariff.get("time_basis") not in TIME_BASES:
                 raise ValueError(f"{name}: time_basis must be one of {TIME_BASES}")
 
@@ -203,6 +208,8 @@ def populate(session: Session, seed_files: list[dict]) -> None:
                 code=tariff_data["code"],
                 name=tariff_data["name"],
                 tariff_type=tariff_data["tariff_type"],
+                tariff_class=tariff_data["tariff_class"],
+                closed_to_new_customers=tariff_data.get("closed_to_new_customers", False),
                 effective_from=tariff_data["effective_from"],
                 effective_to=tariff_data.get("effective_to"),
                 time_basis=tariff_data["time_basis"],

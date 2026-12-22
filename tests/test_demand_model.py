@@ -188,6 +188,7 @@ VALID_SEED = {
             "code": "T",
             "name": "T",
             "tariff_type": "tou_demand",
+            "tariff_class": "residential",
             "effective_from": "2026-07-01",
             "time_basis": "local",
             "prices_expected_until": "2027-07-01",

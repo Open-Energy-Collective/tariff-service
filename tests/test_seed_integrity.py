@@ -314,6 +314,7 @@ def test_populate_rejects_an_export_in_the_rates_shape():
                 "code": "T",
                 "name": "T",
                 "tariff_type": "tou_export",
+                "tariff_class": "residential",
                 "effective_from": "2026-07-01",
                 "time_basis": "local",
                 "rates": [],
@@ -346,6 +347,7 @@ def full_seed() -> dict:
                 "code": "T",
                 "name": "T",
                 "tariff_type": "demand",
+                "tariff_class": "residential",
                 "effective_from": "2026-07-01",
                 "time_basis": "local",
                 "rates": [
@@ -400,14 +402,58 @@ def test_load_names_the_seed_file_holding_an_unknown_key(tmp_path, monkeypatch):
 
 def test_seed_only_tariff_keys_are_accepted():
     seed = full_seed()
-    seed["tariffs"][0].update(
-        notes="checked", tariff_class="residential", closed=True, closed_to_new_customers=True
-    )
+    seed["tariffs"][0].update(notes="checked")
     engine = create_engine("sqlite://")
     Base.metadata.create_all(engine)
     with Session(engine) as session:
         populate(session, [seed])
         assert session.query(Tariff).count() == 1
+
+
+# ── Tariff class and closed status are stored (#90) ──
+
+
+def assert_populate_rejects(seed: dict, message: str) -> None:
+    engine = create_engine("sqlite://")
+    Base.metadata.create_all(engine)
+    with Session(engine) as session:
+        with pytest.raises(ValueError, match=message):
+            populate(session, [seed])
+        assert session.query(Dnsp).count() == 0
+
+
+def test_seeded_class_and_closed_status_are_stored(seed_engine):
+    with Session(seed_engine) as s:
+        rows = {(t.dnsp.code, t.code): t for t in s.scalars(select(Tariff))}
+    closed = {
+        ("ausgrid", "EA010"),
+        ("ausgrid", "EA050"),
+        ("energex", "8400"),
+        ("energex", "8500"),
+    }
+    for t in SEED_TARIFFS:
+        row = rows[(t["dnsp"], t["code"])]
+        assert row.tariff_class == t["tariff_class"]
+        assert row.closed_to_new_customers is ((t["dnsp"], t["code"]) in closed)
+
+
+@pytest.mark.parametrize("change", [{"tariff_class": "domestic"}, {"tariff_class": None}])
+def test_populate_rejects_a_bad_tariff_class(change):
+    seed = full_seed()
+    seed["tariffs"][0].update(change)
+    assert_populate_rejects(seed, r"x/T.*tariff_class")
+
+
+def test_populate_rejects_a_missing_tariff_class():
+    seed = full_seed()
+    del seed["tariffs"][0]["tariff_class"]
+    assert_populate_rejects(seed, r"x/T.*tariff_class")
+
+
+def test_closed_is_no_longer_a_seed_key():
+    seed = full_seed()
+    seed["tariffs"][0]["closed"] = True
+    assert_populate_rejects(seed, r"x/T.*'closed'")
 
 
 # ── 3. Time zones ──
