@@ -5,7 +5,8 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models.tariff import Dnsp, Tariff, TariffDemandCharge
+from app.models.tariff import Dnsp, Tariff
+from app.services.tariff_service import get_tariffs_for_dnsp
 
 router = APIRouter(prefix="/api/v1/docs", tags=["Documentation"])
 
@@ -14,6 +15,9 @@ class DnspDemandMethodology(BaseModel):
     dnsp_code: str = Field(description="DNSP code")
     dnsp_name: str = Field(description="DNSP name")
     has_demand_tariffs: bool = Field(description="Whether this DNSP offers demand tariffs")
+    tariff_code: str | None = Field(
+        default=None, description="Code of the tariff this entry describes"
+    )
     measurement_method: str | None = Field(
         default=None, description="How peak demand is measured"
     )
@@ -31,10 +35,11 @@ class DnspDemandMethodology(BaseModel):
     )
     rate_unit: str = Field(
         default="$/kW/month",
-        description=(
-            "Unit for the demand rate: '$/kW/month' or '$/kVA/month', following the "
-            "demand unit of the tariff source_url points to"
-        ),
+        description="Unit of tariff_code's demand rate: '$/kW/month' or '$/kVA/month'",
+    )
+    rate_units: list[str] | None = Field(
+        default=None,
+        description="Every demand rate unit across the DNSP's demand tariffs in force",
     )
     calculation_example: str | None = Field(
         default=None, description="Worked example of how the demand charge is calculated"
@@ -95,10 +100,10 @@ CALCULATION_EXAMPLES = {
         "• This is in addition to your energy charges ($/kWh) and daily supply charge"
     ),
     "ausgrid": (
-        "Example (Ausgrid EA116, Residential Demand):\n"
+        "Example (Ausgrid EA111, Residential Demand (Introductory)):\n"
         "• Your highest 30-min demand this month (3pm-9pm, high season) was 5.2 kW\n"
-        "• Demand rate: $11.85/kW/month\n"
-        "• Monthly demand charge: 5.2 kW × $11.85 = $61.59\n"
+        "• Demand rate: $0.43752/kW/month\n"
+        "• Monthly demand charge: 5.2 kW × $0.43752 = $2.275104, billed as $2.28\n"
         "• Outside high season (Apr/May/Sep/Oct), no demand charge applies\n"
         "• This is in addition to your energy charges ($/kWh) and daily supply charge"
     ),
@@ -114,6 +119,20 @@ STANDARD_TIME_NAMES = {
     "Australia/Darwin": "ACST",
     "Australia/Perth": "AWST",
 }
+
+
+def described_tariff(tariffs: list[Tariff]) -> Tariff | None:
+    """The tariff a methodology entry describes, from the DNSP's tariffs in force.
+
+    Of the tariffs with a demand charge: residential first, then open to new customers
+    first, then by code. None when no tariff has a demand charge.
+    """
+    with_demand = [t for t in tariffs if t.demand_charges]
+    return min(
+        with_demand,
+        key=lambda t: (t.tariff_class != "residential", t.closed_to_new_customers, t.code),
+        default=None,
+    )
 
 
 def window_basis(time_basis: str, timezone: str) -> str:
@@ -137,15 +156,10 @@ def demand_methodology(db: Session = Depends(get_db)) -> DemandMethodologyRespon
     dnsp_methods = []
 
     for dnsp in dnsps:
-        # Find a representative demand tariff for this DNSP
-        demand_tariff = (
-            db.query(Tariff)
-            .join(TariffDemandCharge)
-            .filter(Tariff.dnsp_id == dnsp.id)
-            .first()
-        )
+        in_force = get_tariffs_for_dnsp(db, dnsp.code)
+        demand_tariff = described_tariff(in_force)
 
-        if not demand_tariff or not demand_tariff.demand:
+        if demand_tariff is None:
             dnsp_methods.append(
                 DnspDemandMethodology(
                     dnsp_code=dnsp.code,
@@ -163,6 +177,7 @@ def demand_methodology(db: Session = Depends(get_db)) -> DemandMethodologyRespon
                 dnsp_code=dnsp.code,
                 dnsp_name=dnsp.name,
                 has_demand_tariffs=True,
+                tariff_code=demand_tariff.code,
                 measurement_method=demand.measurement_method,
                 measurement_explanation=measurement_explanation(
                     demand.measurement_method, demand.unit
@@ -181,6 +196,9 @@ def demand_methodology(db: Session = Depends(get_db)) -> DemandMethodologyRespon
                     f"Applies in months: {season_key}",
                 ),
                 rate_unit=f"$/{demand.unit}/month",
+                rate_units=sorted(
+                    {f"$/{c.unit}/month" for t in in_force for c in t.demand_charges}
+                ),
                 calculation_example=CALCULATION_EXAMPLES.get(dnsp.code),
                 source_url=demand_tariff.source_url,
             )
