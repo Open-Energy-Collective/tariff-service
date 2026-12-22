@@ -24,6 +24,69 @@ SEED_DIR = Path(__file__).resolve().parent
 TIME_BASES = ("local", "standard")
 DAY_TYPES = ("all", "weekdays", "weekends")
 PUBLIC_HOLIDAY_TREATMENTS = ("included", "excluded")
+TARIFF_CLASSES = ("residential", "business", "large")
+
+# The keys populate() maps to a column. A key in no list fails the build (#82).
+TARIFF_KEYS = {
+    "dnsp",
+    "code",
+    "name",
+    "tariff_type",
+    "tariff_class",
+    "closed_to_new_customers",
+    "effective_from",
+    "effective_to",
+    "time_basis",
+    "prices_expected_until",
+    "daily_supply_charge",
+    "source_url",
+    "last_verified",
+    "verified_by",
+    "rates",
+    "demand_charges",
+    "exports",
+}
+# Seed-only: kept in the seed, never stored.
+SEED_ONLY_TARIFF_KEYS = {"notes"}
+ROW_KEYS = {
+    "rates": {
+        "period_name",
+        "rate",
+        "start_time",
+        "end_time",
+        "days",
+        "public_holidays",
+        "season",
+        "season_months",
+    },
+    "demand_charges": {
+        "period",
+        "rate",
+        "unit",
+        "start",
+        "end",
+        "days",
+        "public_holidays",
+        "months",
+        "measurement_method",
+        "peak_period",
+    },
+    "exports": {
+        "credit_rate",
+        "credit_window_start",
+        "credit_window_end",
+        "credit_season_months",
+        "charge_rate",
+        "charge_window_start",
+        "charge_window_end",
+        "charge_season_months",
+        "free_threshold_kwh",
+        "free_threshold_period",
+        "free_threshold_rollover",
+        "days",
+        "public_holidays",
+    },
+}
 
 
 def load_seed_files() -> list[dict]:
@@ -33,7 +96,23 @@ def load_seed_files() -> list[dict]:
         print(f"  Loading {f.name}")
         with open(f) as fp:
             data.append(json.load(fp))
+        validate_seed_keys(data[-1:], source=f.name)
     return data
+
+
+def validate_seed_keys(seed_files: list[dict], source: str = "seed") -> None:
+    """Raise ValueError on a tariff, rate, demand charge or export key populate() does not map."""
+    for data in seed_files:
+        for tariff in data.get("tariffs", []):
+            name = f"{source}: {tariff.get('dnsp')}/{tariff.get('code')}"
+            unknown = tariff.keys() - TARIFF_KEYS - SEED_ONLY_TARIFF_KEYS
+            if unknown:
+                raise ValueError(f"{name}: unknown tariff key {sorted(unknown)[0]!r}")
+            for section, keys in ROW_KEYS.items():
+                for row in tariff.get(section) or []:
+                    unknown = row.keys() - keys
+                    if unknown:
+                        raise ValueError(f"{name}: unknown {section} key {sorted(unknown)[0]!r}")
 
 
 def validate_tariff_versions(seed_files: list[dict]) -> None:
@@ -63,13 +142,15 @@ def validate_tariff_versions(seed_files: list[dict]) -> None:
 
 
 def validate_tariff_fields(seed_files: list[dict]) -> None:
-    """Raise ValueError unless each tariff's time basis, windows and demand units are usable."""
+    """Raise ValueError unless each tariff's class, time basis, windows and units are usable."""
     for data in seed_files:
         for dnsp in data.get("dnsps", []):
             if not is_known_state(dnsp["state"]):
                 raise ValueError(f"{dnsp['code']}: unknown state {dnsp['state']!r}")
         for tariff in data.get("tariffs", []):
             name = f"{tariff['dnsp']}/{tariff['code']}"
+            if tariff.get("tariff_class") not in TARIFF_CLASSES:
+                raise ValueError(f"{name}: tariff_class must be one of {TARIFF_CLASSES}")
             if tariff.get("time_basis") not in TIME_BASES:
                 raise ValueError(f"{name}: time_basis must be one of {TIME_BASES}")
 
@@ -99,6 +180,7 @@ def validate_tariff_fields(seed_files: list[dict]) -> None:
 
 def populate(session: Session, seed_files: list[dict]) -> None:
     """Add every DNSP, tariff, rate, demand charge and export in seed_files, then commit."""
+    validate_seed_keys(seed_files)
     validate_tariff_versions(seed_files)
     validate_tariff_fields(seed_files)
     dnsp_map: dict[str, Dnsp] = {}
@@ -126,6 +208,8 @@ def populate(session: Session, seed_files: list[dict]) -> None:
                 code=tariff_data["code"],
                 name=tariff_data["name"],
                 tariff_type=tariff_data["tariff_type"],
+                tariff_class=tariff_data["tariff_class"],
+                closed_to_new_customers=tariff_data.get("closed_to_new_customers", False),
                 effective_from=tariff_data["effective_from"],
                 effective_to=tariff_data.get("effective_to"),
                 time_basis=tariff_data["time_basis"],

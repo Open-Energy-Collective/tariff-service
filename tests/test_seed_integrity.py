@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 
 from app.database import Base
 from app.models.tariff import Dnsp, Tariff, TariffDemandCharge, TariffExport, TariffRate
+from app.schemas.tariff import TariffRateResponse
 from app.services.rate_calculator import get_current_rate
 from app.services.window_match import clock_for, window_applies
 from seed import build_db
@@ -261,6 +262,8 @@ def test_api_returns_the_seed_tariff(seed_client, seed):
     assert body["daily_supply_charge"] == seed.get("daily_supply_charge")
     assert body["source_url"] == seed.get("source_url")
     assert body["last_verified"] == seed.get("last_verified")
+    assert body["tariff_class"] == seed["tariff_class"]
+    assert body["closed_to_new_customers"] == seed.get("closed_to_new_customers", False)
     assert by_content(body["rates"]) == by_content([expected_rate(r) for r in seed["rates"]])
     demand = expected_demand(seed)
     if body["demand"] is None or demand is None:
@@ -277,6 +280,22 @@ def test_api_returns_the_seed_tariff(seed_client, seed):
     assert by_content(body["demand_charges"]) == by_content(
         [expected_charge(c) for c in seed.get("demand_charges", [])]
     )
+
+
+def test_tariff_list_carries_class_and_closed_status(seed_client):
+    items = {i["code"]: i for i in seed_client.get("/api/v1/tariffs/ausgrid").json()}
+    assert items["EA010"]["closed_to_new_customers"] is True
+    assert items["EA010"]["tariff_class"] == "residential"
+    assert items["EA225"]["closed_to_new_customers"] is False
+    assert items["EA225"]["tariff_class"] == "business"
+
+
+def test_history_carries_class_and_closed_status(seed_client):
+    versions = seed_client.get("/api/v1/tariffs/energex/8400/history").json()
+    assert versions
+    for version in versions:
+        assert version["tariff_class"] == "residential"
+        assert version["closed_to_new_customers"] is True
 
 
 def test_seed_has_tariffs_with_exports():
@@ -313,6 +332,7 @@ def test_populate_rejects_an_export_in_the_rates_shape():
                 "code": "T",
                 "name": "T",
                 "tariff_type": "tou_export",
+                "tariff_class": "residential",
                 "effective_from": "2026-07-01",
                 "time_basis": "local",
                 "rates": [],
@@ -322,6 +342,140 @@ def test_populate_rejects_an_export_in_the_rates_shape():
     }
     with Session(engine) as session, pytest.raises(ValueError, match="x/T"):
         populate(session, [seed])
+
+
+def test_season_description_names_every_seeded_season():
+    """The OpenAPI description lists every season value a client can receive (#86)."""
+    description = TariffRateResponse.model_fields["season"].description
+    seeded = {rate.get("season", "all") for t in SEED_TARIFFS for rate in t.get("rates", [])}
+    assert seeded <= {"all", "high", "low"}
+    assert all(f"'{season}'" in description for season in seeded)
+
+
+# ── Every seed key is mapped or declared seed-only (#82) ──
+
+
+def full_seed() -> dict:
+    """One tariff with a rate, a demand charge and an export, every key mapped."""
+    return {
+        "dnsps": [{"code": "x", "name": "X", "state": "QLD", "timezone": "Australia/Brisbane"}],
+        "tariffs": [
+            {
+                "dnsp": "x",
+                "code": "T",
+                "name": "T",
+                "tariff_type": "demand",
+                "tariff_class": "residential",
+                "effective_from": "2026-07-01",
+                "time_basis": "local",
+                "rates": [
+                    {
+                        "period_name": "anytime",
+                        "rate": 0.1,
+                        "start_time": "00:00",
+                        "end_time": "00:00",
+                    }
+                ],
+                "demand_charges": [
+                    {
+                        "period": "peak",
+                        "rate": 0.2,
+                        "unit": "kW",
+                        "start": "16:00",
+                        "end": "21:00",
+                        "measurement_method": "max_30min",
+                        "peak_period": "monthly",
+                    }
+                ],
+                "exports": [{"credit_rate": 0.05}],
+            }
+        ],
+    }
+
+
+def with_unknown_key(section: str) -> dict:
+    seed = full_seed()
+    tariff = seed["tariffs"][0]
+    target = tariff if section == "tariff" else tariff[section][0]
+    target["colour"] = "blue"
+    return seed
+
+
+@pytest.mark.parametrize("section", ["tariff", "rates", "demand_charges", "exports"])
+def test_populate_rejects_an_unknown_seed_key(section):
+    engine = create_engine("sqlite://")
+    Base.metadata.create_all(engine)
+    with Session(engine) as session:
+        with pytest.raises(ValueError, match=r"x/T.*'colour'"):
+            populate(session, [with_unknown_key(section)])
+        assert session.query(Dnsp).count() == 0
+
+
+def test_load_names_the_seed_file_holding_an_unknown_key(tmp_path, monkeypatch):
+    (tmp_path / "x.json").write_text(json.dumps(with_unknown_key("rates")))
+    monkeypatch.setattr(build_db, "SEED_DIR", tmp_path)
+    with pytest.raises(ValueError, match=r"x\.json.*x/T.*'colour'"):
+        build_db.load_seed_files()
+
+
+def test_seed_only_tariff_keys_are_accepted():
+    seed = full_seed()
+    seed["tariffs"][0].update(notes="checked")
+    engine = create_engine("sqlite://")
+    Base.metadata.create_all(engine)
+    with Session(engine) as session:
+        populate(session, [seed])
+        assert session.query(Tariff).count() == 1
+
+
+# ── Tariff class and closed status are stored (#90) ──
+
+
+def assert_populate_rejects(seed: dict, message: str) -> None:
+    engine = create_engine("sqlite://")
+    Base.metadata.create_all(engine)
+    with Session(engine) as session:
+        with pytest.raises(ValueError, match=message):
+            populate(session, [seed])
+        assert session.query(Dnsp).count() == 0
+
+
+def test_seeded_class_and_closed_status_are_stored(seed_engine):
+    with Session(seed_engine) as s:
+        rows = {(t.dnsp.code, t.code): t for t in s.scalars(select(Tariff))}
+    # Every tariff the 2026-27 price lists mark closed (#90, #92).
+    closed = {
+        ("ausgrid", "EA010"),
+        ("ausgrid", "EA050"),
+        ("energex", "8400"),
+        ("energex", "8500"),
+        ("ausnet", "NEE33"),
+        ("sapn", "RSR"),
+        ("sapn", "BSR"),
+    }
+    for t in SEED_TARIFFS:
+        row = rows[(t["dnsp"], t["code"])]
+        assert row.tariff_class == t["tariff_class"]
+        assert row.closed_to_new_customers is ((t["dnsp"], t["code"]) in closed)
+
+
+@pytest.mark.parametrize("change", [{"tariff_class": "domestic"}, {"tariff_class": None}])
+def test_populate_rejects_a_bad_tariff_class(change):
+    seed = full_seed()
+    seed["tariffs"][0].update(change)
+    assert_populate_rejects(seed, r"x/T.*tariff_class")
+
+
+def test_populate_rejects_a_missing_tariff_class():
+    seed = full_seed()
+    del seed["tariffs"][0]["tariff_class"]
+    assert_populate_rejects(seed, r"x/T.*tariff_class")
+
+
+def test_closed_is_no_longer_a_seed_key():
+    seed = full_seed()
+    seed["tariffs"][0]["closed"] = True
+    assert_populate_rejects(seed, r"x/T.*'closed'")
 
 
 # ── 3. Time zones ──

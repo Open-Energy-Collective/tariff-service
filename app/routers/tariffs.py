@@ -104,6 +104,8 @@ def _build_detail_response(tariff) -> TariffDetailResponse:
         code=tariff.code,
         name=tariff.name,
         tariff_type=tariff.tariff_type,
+        tariff_class=tariff.tariff_class,
+        closed_to_new_customers=tariff.closed_to_new_customers,
         effective_from=tariff.effective_from,
         effective_to=tariff.effective_to,
         daily_supply_charge=tariff.daily_supply_charge,
@@ -132,6 +134,8 @@ def list_tariffs(
             code=t.code,
             name=t.name,
             tariff_type=t.tariff_type,
+            tariff_class=t.tariff_class,
+            closed_to_new_customers=t.closed_to_new_customers,
             effective_from=t.effective_from,
             effective_to=t.effective_to,
         )

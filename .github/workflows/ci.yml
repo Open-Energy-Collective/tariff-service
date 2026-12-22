@@ -31,6 +31,8 @@ jobs:
         with:
           python-version: "3.12"
       - uses: aws-actions/setup-sam@341eee193f458fa5aae5d52c94b0c5cf3a1c5a52 # v3
+        with:
+          version: "1.175.0"
       - name: Install dependencies
         run: pip install -e .
       - name: Build SQLite

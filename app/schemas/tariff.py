@@ -118,8 +118,10 @@ class TariffRateResponse(BaseModel):
     )
     season: str = Field(
         description=(
-            "Season label: 'all' = year-round, 'high' = peak season only. "
-            "When 'high', see season_months for which months apply."
+            "Season label: 'all' = year-round, season_months null; "
+            "'high' = the source's high or peak season; "
+            "'low' = the source's low season, the rest of the year beside a 'high' rate. "
+            "When 'high' or 'low', season_months lists the months that apply."
         )
     )
     season_months: list[int] | None = Field(
@@ -210,6 +212,18 @@ class TariffSummaryResponse(BaseModel):
             "exports: read the export list for those."
         )
     )
+    tariff_class: str = Field(
+        description=(
+            "Tariff class as the DNSP's price list states it: 'residential', 'business' "
+            "or 'large'"
+        )
+    )
+    closed_to_new_customers: bool = Field(
+        description=(
+            "True when the price list marks the tariff closed: existing customers keep "
+            "it, new customers cannot take it"
+        )
+    )
     effective_from: str = Field(description="Date tariff became effective (YYYY-MM-DD)")
     effective_to: str | None = Field(
         default=None, description="Date tariff expires (null = currently active)"
@@ -227,6 +241,18 @@ class TariffDetailResponse(BaseModel):
             "Tariff structure type: 'flat', 'tou', 'tou_demand', "
             "'demand', 'controlled_load', 'tou_export'. It does not indicate "
             "exports: read the export list for those."
+        )
+    )
+    tariff_class: str = Field(
+        description=(
+            "Tariff class as the DNSP's price list states it: 'residential', 'business' "
+            "or 'large'"
+        )
+    )
+    closed_to_new_customers: bool = Field(
+        description=(
+            "True when the price list marks the tariff closed: existing customers keep "
+            "it, new customers cannot take it"
         )
     )
     effective_from: str = Field(description="Date tariff became effective (YYYY-MM-DD)")

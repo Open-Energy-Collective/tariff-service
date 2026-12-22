@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from sqlalchemy import Float, ForeignKey, Integer, String, Text
+from sqlalchemy import Boolean, Float, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -29,6 +29,8 @@ class Tariff(Base):
     code: Mapped[str] = mapped_column(String(20), nullable=False)
     name: Mapped[str] = mapped_column(String(100), nullable=False)
     tariff_type: Mapped[str] = mapped_column(String(20), nullable=False)
+    tariff_class: Mapped[str] = mapped_column(String(20), nullable=False)
+    closed_to_new_customers: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     effective_from: Mapped[str] = mapped_column(String, nullable=False)  # ISO date
     effective_to: Mapped[str | None] = mapped_column(String, nullable=True)
     time_basis: Mapped[str] = mapped_column(String(10), nullable=False, default="local")

@@ -161,7 +161,7 @@ SAPN uses short codes (e.g., RSR, RTOU, RESELE).
 
 | Code | Name | Type |
 |------|------|------|
-| RSR | Residential Single Rate | flat |
+| RSR | Residential Single Rate (closed) | flat |
 | RTOU | Residential Time of Use | tou |
 | RESELE | Residential Electrify | tou |
 
@@ -169,7 +169,7 @@ SAPN uses short codes (e.g., RSR, RTOU, RESELE).
 
 | Code | Name | Type |
 |------|------|------|
-| BSR | Business Single Rate | flat |
+| BSR | Business Single Rate (closed) | flat |
 | SBTOU | Small Business Time of Use | tou |
 | SBELE | Small Business Electrify | tou |
 | MBTOUD | Medium Business Time of Use Demand | tou_demand |
@@ -191,7 +191,7 @@ Exports, 0-30 kW export capacity (price list Table 1; overview Tables 2 and 4):
 - **RSR, BSR**: charge 0.75 c/kWh above 11 kWh per day
 - **RTOU, SBTOU, MBTOUD**: charge 1 c/kWh 10am–4pm above 9 kWh per day
 - **RESELE, SBELE**: as RTOU, plus credit 13.22 c/kWh 5pm–9pm November–March
-- Rollover of unused allowance within a billing period is not seeded (#31)
+- Unused allowance rolls over within a single billing period, seeded as `free_threshold_rollover`. **RSR, RTOU, RESELE, BSR**: to the next day, `billing_period` (customer overview Tables 2 and 4). **SBTOU, SBELE, MBTOUD**: to the next workday or non-workday, so a workday's allowance pools with workdays and a non-workday's with non-workdays, `billing_period_like_days` (customer overview Table 4)
 
 Source entries (OEC root): `knowledge/documents/sa-power-networks/2026-10-21-customer-overview-2026-27.md` and `knowledge/documents/sa-power-networks/2026-10-21-tariff-price-list-2026-27.md`. Windows are local time (ACST/ACDT), except BSR, which is standard time (ACST) (#68, Table 4).
 
@@ -253,7 +253,7 @@ Business Demand (A230):
 | NEE11 | Residential Single Rate | flat |
 | NASS11 | Residential Time of Use | tou |
 | RCER11 | Residential CER (Export) | tou_export |
-| NEE33 | Dedicated Circuit 24hr | controlled_load |
+| NEE33 | Dedicated Circuit 24hr (closed) | controlled_load |
 | NAST12 | Small Business Time of Use | tou |
 | NASN12 | Small Business Single Rate Demand | demand |
 

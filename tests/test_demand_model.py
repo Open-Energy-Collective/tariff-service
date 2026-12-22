@@ -7,15 +7,22 @@ knowledge/documents/ausnet/2026-10-21-network-tariff-schedule-2026-27.md (struct
 
 import copy
 import json
+from collections.abc import Iterator
+from contextlib import contextmanager
+from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.pool import StaticPool
 
-from app.database import Base
+from app.database import Base, get_db
+from app.main import app
 from app.models.tariff import Dnsp, Tariff, TariffDemandCharge, TariffExport, TariffRate
-from seed.build_db import populate, validate_tariff_fields
+from app.routers.docs import described_tariff
+from seed.build_db import load_seed_files, populate, validate_tariff_fields
 
 FIXTURE = json.loads(
     (Path(__file__).parent / "fixtures" / "demand_0_8_0.json").read_text(encoding="utf-8")
@@ -41,7 +48,13 @@ def test_demand_object_matches_0_8_0_for_every_tariff(seed_client):
 
 
 def test_demand_methodology_matches_0_8_0(seed_client):
-    """0.9.0 sets `rate_unit` from the tariff's demand unit (#71); the rest is unchanged."""
+    """0.9.0 sets `rate_unit` from the tariff's demand unit (#71); the rest is unchanged.
+
+    Exceptions from 0.11.0 (#76): `tariff_code` and `rate_units` are new and skipped; the
+    `sapn` entry is skipped, since it now describes LBAD (covered by
+    test_methodology_names_the_described_tariff); the `ausgrid` `calculation_example` is
+    skipped, since it now describes EA111.
+    """
     body = seed_client.get("/api/v1/docs/demand-methodology").json()
     expected = FIXTURE["methodology"]
     assert {k: v for k, v in body.items() if k not in ("dnsps", "description")} == {
@@ -52,8 +65,12 @@ def test_demand_methodology_matches_0_8_0(seed_client):
     )
     assert len(body["dnsps"]) == len(expected["dnsps"])
     for got, want in zip(body["dnsps"], expected["dnsps"], strict=True):
+        if got["dnsp_code"] == "sapn":
+            continue
         assert got["rate_unit"] in ("$/kW/month", "$/kVA/month"), got["dnsp_code"]
-        skip = ("rate_unit", "measurement_explanation", "window")
+        skip = ("rate_unit", "measurement_explanation", "window", "tariff_code", "rate_units")
+        if got["dnsp_code"] == "ausgrid":
+            skip += ("calculation_example",)
         assert {k: v for k, v in got.items() if k not in skip} == {
             k: v for k, v in want.items() if k not in skip
         }
@@ -188,6 +205,7 @@ VALID_SEED = {
             "code": "T",
             "name": "T",
             "tariff_type": "tou_demand",
+            "tariff_class": "residential",
             "effective_from": "2026-07-01",
             "time_basis": "local",
             "prices_expected_until": "2027-07-01",
@@ -408,6 +426,168 @@ def test_methodology_explanation_is_unchanged_for_a_kw_entry(seed_client):
 def test_methodology_description_states_both_units(seed_client):
     description = seed_client.get("/api/v1/docs/demand-methodology").json()["description"]
     assert "kW or kVA" in description
+
+
+# ── Methodology names its tariff and lists rate units (#76) ──
+
+
+def _methodology(client) -> dict[str, dict]:
+    return {
+        d["dnsp_code"]: d
+        for d in client.get("/api/v1/docs/demand-methodology").json()["dnsps"]
+    }
+
+
+def test_methodology_names_the_described_tariff(seed_client):
+    by = _methodology(seed_client)
+    assert by["sapn"]["tariff_code"] == "LBAD"
+    assert by["ausgrid"]["tariff_code"] == "EA111"
+    assert by["citipower"]["tariff_code"] is None and by["citipower"]["rate_units"] is None
+    assert by["citipower"]["has_demand_tariffs"] is False
+    for dnsp, entry in by.items():
+        if entry["tariff_code"] is None:
+            continue
+        demand = seed_client.get(f"/api/v1/tariffs/{dnsp}/{entry['tariff_code']}").json()[
+            "demand"
+        ]
+        assert entry["rate_unit"] == f"$/{demand['unit']}/month", dnsp
+        assert entry["window"].startswith(
+            f"{demand['window_start']} to {demand['window_end']} ("
+        ), dnsp
+        days = (
+            "All days (including weekends)"
+            if demand["days"] == "all"
+            else "Weekdays only (Monday to Friday)"
+        )
+        assert entry["days"] == days, dnsp
+        assert entry["measurement_method"] == demand["measurement_method"], dnsp
+
+
+def test_methodology_example_uses_the_described_tariff(seed_client):
+    """A worked example names its entry's tariff and that tariff's seeded demand rate."""
+    examples = {
+        dnsp: entry
+        for dnsp, entry in _methodology(seed_client).items()
+        if entry["calculation_example"] is not None
+    }
+    assert examples
+    for dnsp, entry in examples.items():
+        code = entry["tariff_code"]
+        rate = seed_client.get(f"/api/v1/tariffs/{dnsp}/{code}").json()["demand"]["rate"]
+        # At least two decimals, and every decimal the seeded rate has.
+        written = max(f"{rate:.2f}", str(rate), key=len)
+        assert code in entry["calculation_example"], dnsp
+        assert f"${written}" in entry["calculation_example"], dnsp
+
+
+def test_methodology_lists_every_unit_the_dnsp_prices_demand_in(seed_client):
+    by = _methodology(seed_client)
+    for dnsp in ("ausgrid", "endeavour", "energex", "evoenergy"):
+        assert by[dnsp]["rate_units"] == ["$/kVA/month", "$/kW/month"], dnsp
+    assert by["essential"]["rate_units"] == ["$/kVA/month"]
+    assert by["jemena"]["rate_units"] == ["$/kW/month"]
+
+
+def _demand_tariff(
+    code: str, tariff_class: str = "residential", closed: bool = False
+) -> Tariff:
+    return Tariff(
+        code=code,
+        tariff_class=tariff_class,
+        closed_to_new_customers=closed,
+        demand_charges=[_charge(5.0, "15:00")],
+    )
+
+
+def test_described_tariff_order():
+    business_a = _demand_tariff("A", "business")
+    residential_b = _demand_tariff("B")
+    assert described_tariff([business_a, residential_b]) is residential_b
+
+    closed_a = _demand_tariff("A", closed=True)
+    open_c = _demand_tariff("C")
+    assert described_tariff([closed_a, open_c]) is open_c
+
+    open_business_b = _demand_tariff("B", "business")
+    assert described_tariff([closed_a, open_business_b]) is closed_a
+
+    business_z = _demand_tariff("Z", "business")
+    business_m = _demand_tariff("M", "large")
+    assert described_tariff([business_z, business_m]) is business_m
+
+    no_demand = Tariff(code="0", tariff_class="residential", closed_to_new_customers=False)
+    assert described_tariff([no_demand, business_z]) is business_z
+    assert described_tariff([no_demand]) is None
+    assert described_tariff([]) is None
+
+
+@contextmanager
+def _client_over(seed_files: list[dict]) -> Iterator[TestClient]:
+    """A TestClient whose API reads a database built from `seed_files`."""
+    engine = create_engine(
+        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
+    )
+    Base.metadata.create_all(engine)
+    with Session(engine) as session:
+        populate(session, seed_files)
+    make_session = sessionmaker(bind=engine)
+
+    def _db():
+        db = make_session()
+        try:
+            yield db
+        finally:
+            db.close()
+
+    previous = app.dependency_overrides.get(get_db)
+    app.dependency_overrides[get_db] = _db
+    app.state.limiter.enabled = False
+    try:
+        with TestClient(app) as c:
+            yield c
+    finally:
+        app.state.limiter.enabled = True
+        if previous is None:
+            del app.dependency_overrides[get_db]
+        else:
+            app.dependency_overrides[get_db] = previous
+
+
+def test_methodology_ignores_seed_order(seed_client):
+    want = seed_client.get("/api/v1/docs/demand-methodology").json()
+    seed_files = load_seed_files()
+    for data in seed_files:
+        data["tariffs"].reverse()
+    with _client_over(seed_files) as client:
+        assert client.get("/api/v1/docs/demand-methodology").json() == want
+
+
+def test_methodology_skips_a_version_not_in_force(seed_client):
+    """A future-dated kVA tariff (Review Focus 3) is neither described nor in rate_units.
+
+    Jemena prices demand only in kW today, and its described tariff A230 is business, so a
+    residential A000 read from a version not in force would change both fields.
+    """
+    want = _methodology(seed_client)["jemena"]
+    assert want["rate_units"] == ["$/kW/month"]
+    seed_files = load_seed_files()
+    jemena = next(f for f in seed_files if any(t["dnsp"] == "jemena" for t in f["tariffs"]))
+    a230 = next(t for t in jemena["tariffs"] if t["code"] == "A230")
+    future = copy.deepcopy(a230)
+    next_year = date.today() + timedelta(days=365)
+    future.update(
+        code="A000",
+        tariff_class="residential",
+        effective_from=next_year.isoformat(),
+        effective_to=None,
+        prices_expected_until=(next_year + timedelta(days=365)).isoformat(),
+    )
+    future["demand_charges"] = [{**a230["demand_charges"][0], "unit": "kVA"}]
+    jemena["tariffs"].append(future)
+    with _client_over(seed_files) as client:
+        got = _methodology(client)["jemena"]
+        assert got["tariff_code"] == want["tariff_code"]
+        assert got["rate_units"] == ["$/kW/month"]
 
 
 # ── Export charge season (#81) ──

@@ -53,6 +53,8 @@ rate depends on consumption.
 
 | Field | Meaning |
 |---|---|
+| `tariff_class` | `residential`, `business` or `large`, as the DNSP's price list states it. Also on the list endpoint |
+| `closed_to_new_customers` | True when the price list marks the tariff closed: existing customers keep it, new customers cannot take it. Also on the list endpoint |
 | `demand_charges` | Every demand charge of the tariff. Each has `period`, `rate` ($ per `unit` per month), `unit` (`kW` or `kVA`), `start`, `end`, `days`, `public_holidays`, `months` (null is all year), `measurement_method` and `peak_period` (`month` or `rolling_12_months`). Empty when the tariff has none |
 | `demand` | The highest-rate charge, a tie going to the earliest start, with that charge's `unit` (`kW` or `kVA`). Null when the tariff has no demand charge. Its 0.8.0 fields are unchanged and a later release removes it. Read `demand_charges` instead |
 | `time_basis` | `local` (daylight saving applies) or `standard` (standard time all year). Applies to every energy, demand and export window of the tariff |
@@ -70,8 +72,11 @@ charge's window, and `in_demand_window` is true when any entry is active.
 
 `/api/v1/calculate/demand-surcharge` reads `peak_demand_kw` in the tariff's demand unit and returns
 `demand_unit` (`kW` or `kVA`), the unit of `demand_rate`. The parameter keeps its name. A tariff with
-no demand charge returns 400. `/api/v1/docs/demand-methodology` gives `rate_unit` as `$/kW/month` or
-`$/kVA/month`, following the tariff it describes.
+no demand charge returns 400. Each `/api/v1/docs/demand-methodology` entry names the tariff it describes
+in `tariff_code`: of the DNSP's tariffs in force with a demand charge, residential first, then open to new
+customers first, then by code. `rate_unit` (`$/kW/month` or `$/kVA/month`) is that tariff's unit;
+`rate_units` lists every unit across the DNSP's demand tariffs in force, sorted. `tariff_code` and
+`rate_units` are null for a DNSP with no demand tariff.
 
 `/api/v1/calculate/demand-windows` returns every demand charge in force, and each window has a `rate`.
 Where charges overlap, the higher rate takes the stretch. Adjacent stretches merge only at an equal rate.
