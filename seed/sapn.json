@@ -18,6 +18,7 @@
     {
       "dnsp": "sapn",
       "code": "RSR",
+      "closed_to_new_customers": true,
       "name": "Residential Single Rate",
       "tariff_class": "residential",
       "tariff_type": "flat",
@@ -183,6 +184,7 @@
     {
       "dnsp": "sapn",
       "code": "BSR",
+      "closed_to_new_customers": true,
       "name": "Business Single Rate",
       "tariff_class": "business",
       "tariff_type": "flat",

@@ -443,11 +443,15 @@ def assert_populate_rejects(seed: dict, message: str) -> None:
 def test_seeded_class_and_closed_status_are_stored(seed_engine):
     with Session(seed_engine) as s:
         rows = {(t.dnsp.code, t.code): t for t in s.scalars(select(Tariff))}
+    # Every tariff the 2026-27 price lists mark closed (#90, #92).
     closed = {
         ("ausgrid", "EA010"),
         ("ausgrid", "EA050"),
         ("energex", "8400"),
         ("energex", "8500"),
+        ("ausnet", "NEE33"),
+        ("sapn", "RSR"),
+        ("sapn", "BSR"),
     }
     for t in SEED_TARIFFS:
         row = rows[(t["dnsp"], t["code"])]

@@ -153,6 +153,7 @@
     {
       "dnsp": "ausnet",
       "code": "NEE33",
+      "closed_to_new_customers": true,
       "name": "Dedicated Circuit 24hr",
       "tariff_class": "residential",
       "tariff_type": "controlled_load",

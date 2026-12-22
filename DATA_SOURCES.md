@@ -161,7 +161,7 @@ SAPN uses short codes (e.g., RSR, RTOU, RESELE).
 
 | Code | Name | Type |
 |------|------|------|
-| RSR | Residential Single Rate | flat |
+| RSR | Residential Single Rate (closed) | flat |
 | RTOU | Residential Time of Use | tou |
 | RESELE | Residential Electrify | tou |
 
@@ -169,7 +169,7 @@ SAPN uses short codes (e.g., RSR, RTOU, RESELE).
 
 | Code | Name | Type |
 |------|------|------|
-| BSR | Business Single Rate | flat |
+| BSR | Business Single Rate (closed) | flat |
 | SBTOU | Small Business Time of Use | tou |
 | SBELE | Small Business Electrify | tou |
 | MBTOUD | Medium Business Time of Use Demand | tou_demand |
@@ -253,7 +253,7 @@ Business Demand (A230):
 | NEE11 | Residential Single Rate | flat |
 | NASS11 | Residential Time of Use | tou |
 | RCER11 | Residential CER (Export) | tou_export |
-| NEE33 | Dedicated Circuit 24hr | controlled_load |
+| NEE33 | Dedicated Circuit 24hr (closed) | controlled_load |
 | NAST12 | Small Business Time of Use | tou |
 | NASN12 | Small Business Single Rate Demand | demand |
 
