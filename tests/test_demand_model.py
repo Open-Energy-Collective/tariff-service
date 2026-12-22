@@ -543,27 +543,31 @@ def test_methodology_ignores_seed_order(seed_client):
 
 
 def test_methodology_skips_a_version_not_in_force(seed_client):
-    """A future-dated kVA tariff (Review Focus 3) is neither described nor in rate_units."""
-    want = _methodology(seed_client)["ausgrid"]
+    """A future-dated kVA tariff (Review Focus 3) is neither described nor in rate_units.
+
+    Jemena prices demand only in kW today, and its described tariff A230 is business, so a
+    residential A000 read from a version not in force would change both fields.
+    """
+    want = _methodology(seed_client)["jemena"]
+    assert want["rate_units"] == ["$/kW/month"]
     seed_files = load_seed_files()
-    ausgrid = next(f for f in seed_files if any(t["dnsp"] == "ausgrid" for t in f["tariffs"]))
-    ea111 = next(t for t in ausgrid["tariffs"] if t["code"] == "EA111")
-    future = copy.deepcopy(ea111)
+    jemena = next(f for f in seed_files if any(t["dnsp"] == "jemena" for t in f["tariffs"]))
+    a230 = next(t for t in jemena["tariffs"] if t["code"] == "A230")
+    future = copy.deepcopy(a230)
     next_year = date.today() + timedelta(days=365)
     future.update(
-        code="EA000",
+        code="A000",
         tariff_class="residential",
-        time_basis="local",
         effective_from=next_year.isoformat(),
         effective_to=None,
         prices_expected_until=(next_year + timedelta(days=365)).isoformat(),
     )
-    future["demand_charges"][0]["unit"] = "kVA"
-    ausgrid["tariffs"].append(future)
+    future["demand_charges"] = [{**a230["demand_charges"][0], "unit": "kVA"}]
+    jemena["tariffs"].append(future)
     with _client_over(seed_files) as client:
-        got = _methodology(client)["ausgrid"]
-        assert got["tariff_code"] == "EA111"
-        assert got["rate_units"] == want["rate_units"]
+        got = _methodology(client)["jemena"]
+        assert got["tariff_code"] == want["tariff_code"]
+        assert got["rate_units"] == ["$/kW/month"]
 
 
 # ── Export charge season (#81) ──
