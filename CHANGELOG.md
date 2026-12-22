@@ -16,9 +16,10 @@ that date (see `tariff-service@2486cff:.agent/status.md`'s 2026-08-11 entry).
   every demand rate unit the DNSP's tariffs use in `rate_units`.
 
 ### Changed
-- Each demand methodology entry describes the DNSP's residential demand tariff open to new
-  customers, lowest code first, from the versions in force today. The SA Power Networks entry now
-  describes LBAD, was MBTOUD. The Ausgrid worked example uses EA111.
+- Each demand methodology entry describes one of the DNSP's demand tariffs in force today: a
+  residential tariff before a business one, one open to new customers before a closed one, then the
+  lowest code. The SA Power Networks entry now describes LBAD, was MBTOUD. The Ausgrid worked example
+  uses EA111.
 
 ### Fixed
 - A demand methodology entry's `rate_unit` no longer depends on the order of the source data.
