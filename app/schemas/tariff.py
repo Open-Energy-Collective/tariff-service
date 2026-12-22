@@ -67,6 +67,21 @@ class TariffDemandResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 
+# The closed set of rate period names (seed/build_db.py RATE_PERIODS).
+RATE_PERIOD_VALUES = (
+    "'peak' = the highest priced window; "
+    "'shoulder' = a window priced between peak and off-peak; "
+    "'off_peak' = the low priced window; "
+    "'anytime' = one rate at all times (flat tariffs); "
+    "'controlled_load' = a separately switched load such as hot water; "
+    "'solar_soak' = a cheap midday window; "
+    "'saver' = a cheap midday window, the same kind as 'solar_soak'; "
+    "'solar_sponge' = a cheap midday window, the same kind as 'solar_soak'; "
+    "'block_1' = the first consumption block; "
+    "'block_2' = consumption above the first block."
+)
+
+
 class DemandChargeResponse(BaseModel):
     period: str = Field(description="Demand period, e.g. 'peak'")
     rate: float = Field(description="Demand charge rate per unit per month (excluding GST)")
@@ -113,17 +128,7 @@ class DemandChargeResponse(BaseModel):
 class TariffRateResponse(BaseModel):
     period: str = Field(
         description=(
-            "Rate period name. Values: "
-            "'peak' = the highest priced window; "
-            "'shoulder' = a window priced between peak and off-peak; "
-            "'off_peak' = the low priced window; "
-            "'anytime' = one rate at all times (flat tariffs); "
-            "'controlled_load' = a separately switched load such as hot water; "
-            "'solar_soak' = a cheap midday window; "
-            "'saver' = a cheap midday window, the same kind as 'solar_soak'; "
-            "'solar_sponge' = a cheap midday window, the same kind as 'solar_soak'; "
-            "'block_1' = the first consumption block; "
-            "'block_2' = consumption above the first block."
+            "Rate period name. Values: " + RATE_PERIOD_VALUES
         )
     )
     rate: float = Field(description="Energy rate in $/kWh (excluding GST)")
@@ -355,8 +360,8 @@ class CurrentRateResponse(BaseModel):
     datetime: str = Field(description="The datetime used for calculation")
     period: str = Field(
         description=(
-            "Active rate period at this time: 'peak', 'off_peak', 'shoulder', 'anytime', "
-            "or 'none' when no single rate is in force"
+            "Active rate period at this time. Values: " + RATE_PERIOD_VALUES +
+            " 'none' = no single rate is in force."
         )
     )
     rate: float | None = Field(

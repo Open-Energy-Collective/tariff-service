@@ -60,7 +60,7 @@ def test_demand_methodology_matches_0_8_0(seed_client):
     test_methodology_names_the_described_tariff); the `ausgrid` `calculation_example` is
     skipped, since it now describes EA111. From 0.12.0 (#70) the `jemena` entry, which
     describes A230, serves `30min_max`, was `rolling_12month_max`, and so has that method's
-    `measurement_explanation`, was null.
+    `measurement_explanation` for a rolling 12-month peak, was null.
     """
     body = seed_client.get("/api/v1/docs/demand-methodology").json()
     expected = FIXTURE["methodology"]
@@ -82,7 +82,7 @@ def test_demand_methodology_matches_0_8_0(seed_client):
             want = {
                 **want,
                 "measurement_method": "30min_max",
-                "measurement_explanation": measurement_explanation("30min_max", "kW"),
+                "measurement_explanation": ROLLING_30MIN_MAX,
             }
         assert {k: v for k, v in got.items() if k not in skip} == {
             k: v for k, v in want.items() if k not in skip
@@ -434,6 +434,33 @@ def test_methodology_explanation_is_unchanged_for_a_kw_entry(seed_client):
         "in 30-minute blocks; the block with the highest average is your peak demand "
         "for that month."
     )
+
+
+ROLLING_30MIN_MAX = (
+    "The maximum power draw (kW) recorded in any 30-minute interval within "
+    "the demand window over the last 12 months. The chargeable value is the highest "
+    "30-minute reading in those 12 months, not only in the billing month."
+)
+
+
+@pytest.mark.parametrize(("dnsp", "unit"), [("jemena", "kW"), ("sapn", "kVA")])
+def test_methodology_explanation_states_the_rolling_12_months(seed_client, dnsp, unit):
+    """Jemena A230 and SAPN LBAD charge the highest of the last 12 months (#70)."""
+    entry = _methodology(seed_client)[dnsp]
+    want = ROLLING_30MIN_MAX
+    if unit == "kVA":
+        want = want.replace("power draw (kW)", "apparent power (kVA)")
+    assert entry["measurement_explanation"] == want
+    assert "during the billing month" not in entry["measurement_explanation"]
+
+
+@pytest.mark.parametrize("method", ["30min_avg", "30min_max"])
+def test_measurement_explanation_reads_the_peak_period(method):
+    monthly = measurement_explanation(method, "kW", "month")
+    rolling = measurement_explanation(method, "kW", "rolling_12_months")
+    assert "during the billing month" in monthly
+    assert "over the last 12 months" in rolling
+    assert "during the billing month" not in rolling
 
 
 def test_methodology_description_states_both_units(seed_client):

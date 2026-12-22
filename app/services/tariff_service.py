@@ -96,6 +96,7 @@ def _charge_key(charge: TariffDemandCharge) -> tuple:
     return (
         charge.period, charge.rate, charge.unit, charge.start, charge.end, charge.days,
         charge.public_holidays, charge.months, charge.measurement_method, charge.peak_period,
+        charge.billed_months,
     )
 
 

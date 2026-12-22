@@ -497,6 +497,13 @@ def test_unchanged_charge_across_versions_is_one_entry(monkeypatch):
     ]
 
 
+def test_version_change_in_billed_months_only_is_two_entries(monkeypatch):
+    before, after = versions_of(5.0, 5.0)
+    after[1].demand_charges[0].billed_months = "[1, 2, 3]"
+    got = charges_across_june_30(monkeypatch, before, after)
+    assert sorted(c.billed_months or "" for c, _ in got) == ["", "[1, 2, 3]"]
+
+
 @pytest.mark.parametrize("range_name", RANGES)
 @pytest.mark.parametrize(("dnsp_file", "code", "tz_name"), seed_demand_tariffs())
 def test_charge_windows_merge_to_the_demand_windows(dnsp_file, code, tz_name, range_name):

@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 from app.database import Base
 from app.database import engine as app_engine
 from app.models.tariff import Dnsp, Tariff, TariffDemandCharge, TariffExport, TariffRate
-from app.schemas.tariff import TariffRateResponse
+from app.schemas.tariff import CurrentRateResponse, TariffRateResponse
 from app.services.rate_calculator import get_current_rate
 from app.services.window_match import clock_for, window_applies
 from seed import build_db
@@ -352,6 +352,20 @@ def test_season_description_names_every_seeded_season():
     seeded = {rate.get("season", "all") for t in SEED_TARIFFS for rate in t.get("rates", [])}
     assert seeded <= {"all", "high", "low"}
     assert all(f"'{season}'" in description for season in seeded)
+
+
+@pytest.mark.parametrize(
+    ("model", "extra"), [(TariffRateResponse, ()), (CurrentRateResponse, ("none",))]
+)
+def test_rate_period_description_names_every_period(model, extra):
+    """Both `period` descriptions list the closed set the build enforces (#72)."""
+    description = model.model_fields["period"].description
+    for period in (*build_db.RATE_PERIODS, *extra):
+        assert f"'{period}'" in description, period
+    for midday in ("saver", "solar_sponge"):
+        assert f"'{midday}' = a cheap midday window, the same kind as 'solar_soak'" in description
+    seeded = {rate["period_name"] for t in SEED_TARIFFS for rate in t.get("rates", [])}
+    assert seeded <= set(build_db.RATE_PERIODS)
 
 
 # ── Every seed key is mapped or declared seed-only (#82) ──
