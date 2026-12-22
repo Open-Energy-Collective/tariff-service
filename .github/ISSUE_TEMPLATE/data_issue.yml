@@ -1,0 +1,58 @@
+name: Wrong tariff data
+description: A rate, time window, demand charge or export term differs from the DNSP's price list.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This repo is public. Do not post your address, NMI, account or meter numbers, or anything else that identifies you or your home.
+  - type: input
+    id: dnsp
+    attributes:
+      label: DNSP
+      placeholder: "ausgrid"
+    validations:
+      required: true
+  - type: input
+    id: tariff
+    attributes:
+      label: Tariff code
+      placeholder: "EA302"
+    validations:
+      required: true
+  - type: input
+    id: request
+    attributes:
+      label: Request
+      description: The API URL that returned the wrong value.
+      placeholder: "https://api.openenergy.org.au/api/v1/tariffs/ausgrid/EA302"
+    validations:
+      required: true
+  - type: textarea
+    id: returned
+    attributes:
+      label: What the API returns
+      description: The field and its value.
+    validations:
+      required: true
+  - type: textarea
+    id: correct
+    attributes:
+      label: What the price list says
+      description: The correct value and the date it applies from.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: Link to the DNSP's price list or tariff schedule, with the page or table.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: I removed my address, NMI, account numbers and keys from everything above.
+          required: true

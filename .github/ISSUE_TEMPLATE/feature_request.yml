@@ -1,0 +1,28 @@
+name: Feature request
+description: Ask for a new DNSP, tariff, field or endpoint.
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Request
+      options:
+        - Missing DNSP
+        - Missing tariff
+        - New field
+        - New endpoint
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: What you need and what you would use it for.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: For a missing DNSP or tariff, link to its published price list.
