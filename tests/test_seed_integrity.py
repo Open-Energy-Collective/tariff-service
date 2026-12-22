@@ -324,6 +324,83 @@ def test_populate_rejects_an_export_in_the_rates_shape():
         populate(session, [seed])
 
 
+# ── Every seed key is mapped or declared seed-only (#82) ──
+
+
+def full_seed() -> dict:
+    """One tariff with a rate, a demand charge and an export, every key mapped."""
+    return {
+        "dnsps": [{"code": "x", "name": "X", "state": "QLD", "timezone": "Australia/Brisbane"}],
+        "tariffs": [
+            {
+                "dnsp": "x",
+                "code": "T",
+                "name": "T",
+                "tariff_type": "demand",
+                "effective_from": "2026-07-01",
+                "time_basis": "local",
+                "rates": [
+                    {
+                        "period_name": "anytime",
+                        "rate": 0.1,
+                        "start_time": "00:00",
+                        "end_time": "00:00",
+                    }
+                ],
+                "demand_charges": [
+                    {
+                        "period": "peak",
+                        "rate": 0.2,
+                        "unit": "kW",
+                        "start": "16:00",
+                        "end": "21:00",
+                        "measurement_method": "max_30min",
+                        "peak_period": "monthly",
+                    }
+                ],
+                "exports": [{"credit_rate": 0.05}],
+            }
+        ],
+    }
+
+
+def with_unknown_key(section: str) -> dict:
+    seed = full_seed()
+    tariff = seed["tariffs"][0]
+    target = tariff if section == "tariff" else tariff[section][0]
+    target["colour"] = "blue"
+    return seed
+
+
+@pytest.mark.parametrize("section", ["tariff", "rates", "demand_charges", "exports"])
+def test_populate_rejects_an_unknown_seed_key(section):
+    engine = create_engine("sqlite://")
+    Base.metadata.create_all(engine)
+    with Session(engine) as session:
+        with pytest.raises(ValueError, match=r"x/T.*'colour'"):
+            populate(session, [with_unknown_key(section)])
+        assert session.query(Dnsp).count() == 0
+
+
+def test_load_names_the_seed_file_holding_an_unknown_key(tmp_path, monkeypatch):
+    (tmp_path / "x.json").write_text(json.dumps(with_unknown_key("rates")))
+    monkeypatch.setattr(build_db, "SEED_DIR", tmp_path)
+    with pytest.raises(ValueError, match=r"x\.json.*x/T.*'colour'"):
+        build_db.load_seed_files()
+
+
+def test_seed_only_tariff_keys_are_accepted():
+    seed = full_seed()
+    seed["tariffs"][0].update(
+        notes="checked", tariff_class="residential", closed=True, closed_to_new_customers=True
+    )
+    engine = create_engine("sqlite://")
+    Base.metadata.create_all(engine)
+    with Session(engine) as session:
+        populate(session, [seed])
+        assert session.query(Tariff).count() == 1
+
+
 # ── 3. Time zones ──
 
 DNSP_TIME_ZONES = {

@@ -25,6 +25,66 @@ TIME_BASES = ("local", "standard")
 DAY_TYPES = ("all", "weekdays", "weekends")
 PUBLIC_HOLIDAY_TREATMENTS = ("included", "excluded")
 
+# The keys populate() maps to a column. A key in no list fails the build (#82).
+TARIFF_KEYS = {
+    "dnsp",
+    "code",
+    "name",
+    "tariff_type",
+    "effective_from",
+    "effective_to",
+    "time_basis",
+    "prices_expected_until",
+    "daily_supply_charge",
+    "source_url",
+    "last_verified",
+    "verified_by",
+    "rates",
+    "demand_charges",
+    "exports",
+}
+# Seed-only: kept in the seed, never stored. Whether the last three are published is #90.
+SEED_ONLY_TARIFF_KEYS = {"notes", "tariff_class", "closed", "closed_to_new_customers"}
+ROW_KEYS = {
+    "rates": {
+        "period_name",
+        "rate",
+        "start_time",
+        "end_time",
+        "days",
+        "public_holidays",
+        "season",
+        "season_months",
+    },
+    "demand_charges": {
+        "period",
+        "rate",
+        "unit",
+        "start",
+        "end",
+        "days",
+        "public_holidays",
+        "months",
+        "measurement_method",
+        "peak_period",
+    },
+    "exports": {
+        "credit_rate",
+        "credit_window_start",
+        "credit_window_end",
+        "credit_season_months",
+        "charge_rate",
+        "charge_window_start",
+        "charge_window_end",
+        "charge_season_months",
+        "free_threshold_kwh",
+        "free_threshold_period",
+        "free_threshold_rollover",
+        "days",
+        "public_holidays",
+    },
+}
+
 
 def load_seed_files() -> list[dict]:
     """Load all JSON seed files."""
@@ -33,7 +93,23 @@ def load_seed_files() -> list[dict]:
         print(f"  Loading {f.name}")
         with open(f) as fp:
             data.append(json.load(fp))
+        validate_seed_keys(data[-1:], source=f.name)
     return data
+
+
+def validate_seed_keys(seed_files: list[dict], source: str = "seed") -> None:
+    """Raise ValueError on a tariff, rate, demand charge or export key populate() does not map."""
+    for data in seed_files:
+        for tariff in data.get("tariffs", []):
+            name = f"{source}: {tariff.get('dnsp')}/{tariff.get('code')}"
+            unknown = tariff.keys() - TARIFF_KEYS - SEED_ONLY_TARIFF_KEYS
+            if unknown:
+                raise ValueError(f"{name}: unknown tariff key {sorted(unknown)[0]!r}")
+            for section, keys in ROW_KEYS.items():
+                for row in tariff.get(section) or []:
+                    unknown = row.keys() - keys
+                    if unknown:
+                        raise ValueError(f"{name}: unknown {section} key {sorted(unknown)[0]!r}")
 
 
 def validate_tariff_versions(seed_files: list[dict]) -> None:
@@ -99,6 +175,7 @@ def validate_tariff_fields(seed_files: list[dict]) -> None:
 
 def populate(session: Session, seed_files: list[dict]) -> None:
     """Add every DNSP, tariff, rate, demand charge and export in seed_files, then commit."""
+    validate_seed_keys(seed_files)
     validate_tariff_versions(seed_files)
     validate_tariff_fields(seed_files)
     dnsp_map: dict[str, Dnsp] = {}
