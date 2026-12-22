@@ -53,6 +53,8 @@ rate depends on consumption.
 
 | Field | Meaning |
 |---|---|
+| `tariff_class` | `residential`, `business` or `large`, as the DNSP's price list states it. Also on the list endpoint |
+| `closed_to_new_customers` | True when the price list marks the tariff closed: existing customers keep it, new customers cannot take it. Also on the list endpoint |
 | `demand_charges` | Every demand charge of the tariff. Each has `period`, `rate` ($ per `unit` per month), `unit` (`kW` or `kVA`), `start`, `end`, `days`, `public_holidays`, `months` (null is all year), `measurement_method` and `peak_period` (`month` or `rolling_12_months`). Empty when the tariff has none |
 | `demand` | The highest-rate charge, a tie going to the earliest start, with that charge's `unit` (`kW` or `kVA`). Null when the tariff has no demand charge. Its 0.8.0 fields are unchanged and a later release removes it. Read `demand_charges` instead |
 | `time_basis` | `local` (daylight saving applies) or `standard` (standard time all year). Applies to every energy, demand and export window of the tariff |

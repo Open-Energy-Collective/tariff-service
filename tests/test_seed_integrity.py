@@ -262,6 +262,8 @@ def test_api_returns_the_seed_tariff(seed_client, seed):
     assert body["daily_supply_charge"] == seed.get("daily_supply_charge")
     assert body["source_url"] == seed.get("source_url")
     assert body["last_verified"] == seed.get("last_verified")
+    assert body["tariff_class"] == seed["tariff_class"]
+    assert body["closed_to_new_customers"] == seed.get("closed_to_new_customers", False)
     assert by_content(body["rates"]) == by_content([expected_rate(r) for r in seed["rates"]])
     demand = expected_demand(seed)
     if body["demand"] is None or demand is None:
@@ -278,6 +280,22 @@ def test_api_returns_the_seed_tariff(seed_client, seed):
     assert by_content(body["demand_charges"]) == by_content(
         [expected_charge(c) for c in seed.get("demand_charges", [])]
     )
+
+
+def test_tariff_list_carries_class_and_closed_status(seed_client):
+    items = {i["code"]: i for i in seed_client.get("/api/v1/tariffs/ausgrid").json()}
+    assert items["EA010"]["closed_to_new_customers"] is True
+    assert items["EA010"]["tariff_class"] == "residential"
+    assert items["EA225"]["closed_to_new_customers"] is False
+    assert items["EA225"]["tariff_class"] == "business"
+
+
+def test_history_carries_class_and_closed_status(seed_client):
+    versions = seed_client.get("/api/v1/tariffs/energex/8400/history").json()
+    assert versions
+    for version in versions:
+        assert version["tariff_class"] == "residential"
+        assert version["closed_to_new_customers"] is True
 
 
 def test_seed_has_tariffs_with_exports():
