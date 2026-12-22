@@ -1,6 +1,11 @@
 """/calculate/current-rate on the demand model: charges in force, tariff clock, holidays."""
 
+from datetime import datetime, timedelta
+
 import pytest
+
+from app.services.rate_calculator import demand_charges_at
+from tests.test_demand_windows import MEL, charge, shoulder_rows, tariff_of
 
 
 def current(client, dnsp: str, code: str, at: str) -> dict:
@@ -157,3 +162,24 @@ def test_sapn_bsr_summer_current_rate_unchanged(seed_client):
     for instant in instants:
         body = current(seed_client, "sapn", "BSR", instant)
         assert (body["period"], body["rate"]) == ("anytime", 0.1914)
+
+
+@pytest.mark.parametrize(("hour", "active"), [(18, False), (21, True)])
+def test_current_rate_lists_a_group_once(hour, active):
+    tariff = tariff_of(*shoulder_rows())
+    got = demand_charges_at(tariff, datetime(2026, 10, 20, hour, tzinfo=MEL))
+    assert [(c.start, on) for c, on in got] == [("07:00", active)]
+
+
+def test_billed_only_month_is_listed_never_active():
+    tariff = tariff_of(
+        charge(
+            "17:00", "21:00", 10.0,
+            months="[11, 12, 1, 2, 3]",
+            billed_months="[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]",
+        )
+    )
+    day = datetime(2027, 6, 15, tzinfo=MEL)
+    for hour in range(24):
+        got = demand_charges_at(tariff, day + timedelta(hours=hour))
+        assert [(c.rate, on) for c, on in got] == [(10.0, False)], hour

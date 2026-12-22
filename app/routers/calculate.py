@@ -163,7 +163,7 @@ def demand_surcharge(
         )
 
     surcharge, monthly_charge, window_hours = calculate_demand_surcharge(
-        tariff_obj.demand, peak_demand_kw
+        tariff_obj.demand_group, peak_demand_kw
     )
 
     return DemandSurchargeResponse(
@@ -236,7 +236,8 @@ def demand_windows_in_range(
     clock: half-open, clipped to the range, sorted, each bound in the DNSP's local
     offset. Where charges overlap the higher rate takes the stretch, and adjacent
     stretches merge only at an equal rate. `charges` lists each demand charge with
-    its own windows, unmerged, so a client measures each charge's peak. Each local
+    its own windows, unmerged, so a client measures each charge's peak; rows sharing
+    `period` and `months` are one charge, listed with its first row's fields. Each local
     date uses the tariff version in force on that date; a range with a date no
     version covers returns 404.
     """

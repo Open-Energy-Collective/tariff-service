@@ -66,9 +66,11 @@ rate depends on consumption.
 `tariff_type` does not indicate exports. Read the `export` list. The service describes export
 allowances and does not calculate export charges in dollars.
 
-`/api/v1/calculate/current-rate` also returns `demand_charges`: every charge whose `months` cover the
-date, each with `period`, `rate`, `unit`, `peak_period` and `active`. `active` is true only inside the
-charge's window, and `in_demand_window` is true when any entry is active.
+`/api/v1/calculate/current-rate` also returns `demand_charges`: every charge billed on the date (by
+`billed_months`, or `months` where null), each with `period`, `rate`, `unit`, `peak_period` and
+`active`. Rows of `demand_charges` sharing `period` and `months` are one charge and one entry. `active`
+is true only inside one of the charge's windows, and `in_demand_window` is true when any entry is
+active.
 
 `/api/v1/calculate/demand-surcharge` reads `peak_demand_kw` in the tariff's demand unit and returns
 `demand_unit` (`kW` or `kVA`), the unit of `demand_rate`. The parameter keeps its name. A tariff with
@@ -81,7 +83,8 @@ customers first, then by code. `rate_unit` (`$/kW/month` or `$/kVA/month`) is th
 `/api/v1/calculate/demand-windows` returns every demand charge in force, and each window has a `rate`.
 Where charges overlap, the higher rate takes the stretch. Adjacent stretches merge only at an equal rate.
 Each date uses the version in force that date. `charges` lists each demand charge that has a window in
-the range, with every field of its `demand_charges` entry and its own `windows`. These are not merged with
+the range, with every field of its first `demand_charges` row and its own `windows`, the union of its
+rows' windows. These are not merged with
 other charges, so a client can measure each charge's peak. A charge that changes between versions in the
 range has one entry per version.
 

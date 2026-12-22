@@ -381,7 +381,10 @@ class CurrentRateResponse(BaseModel):
         )
     )
     demand_charges: list[DemandChargeInForce] = Field(
-        description="Every demand charge whose months cover the date on the tariff's clock"
+        description=(
+            "Every demand charge billed on the date on the tariff's clock: by billed_months, "
+            "or months where null. Rows sharing period and months are one entry"
+        )
     )
     unit: str = Field(default="$/kWh", description="Unit for the rate field")
 
@@ -474,6 +477,7 @@ class DemandWindowsResponse(BaseModel):
     charges: list[DemandChargeWindows] = Field(
         description=(
             "Each demand charge with a window in the range, with its own windows. "
+            "Rows sharing period and months are one charge, with its first row's fields. "
             "Highest rate first, then earliest start. A charge that changes between "
             "tariff versions in the range has one entry per version. The full charge "
             "list is on /tariffs/{dnsp}/{code}."

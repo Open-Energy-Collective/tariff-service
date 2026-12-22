@@ -54,9 +54,18 @@ class Tariff(Base):
     )
 
     @property
+    def demand_group(self) -> list["TariffDemandCharge"]:
+        """The rows of the highest-rate charge, a tie going to the earliest start."""
+        # Imported here: rate_calculator imports this module.
+        from app.services.rate_calculator import charge_groups
+
+        groups = charge_groups(self)
+        return groups[0] if groups else []
+
+    @property
     def demand(self) -> "TariffDemandCharge | None":
-        """The charge with the highest rate, a tie going to the earliest start."""
-        return min(self.demand_charges, key=lambda c: (-c.rate, c.start), default=None)
+        """The first row of demand_group."""
+        return next(iter(self.demand_group), None)
 
 
 class TariffDemandCharge(Base):

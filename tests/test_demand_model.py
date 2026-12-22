@@ -125,6 +125,8 @@ def test_demand_object_is_highest_rate_charge_tie_to_earliest_start():
     low = _charge(2.0, "07:00")
     high_late = _charge(9.0, "17:00")
     high_early = _charge(9.0, "15:00")
+    # Distinct periods: rows sharing period and months are one charge (#70).
+    low.period, high_late.period, high_early.period = "off_peak", "shoulder", "peak"
     assert Tariff(demand_charges=[low, high_late, high_early]).demand is high_early
     assert Tariff(demand_charges=[]).demand is None
 

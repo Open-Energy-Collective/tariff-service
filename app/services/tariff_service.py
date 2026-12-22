@@ -92,7 +92,7 @@ def demand_windows_in_force(
 
 
 def _charge_key(charge: TariffDemandCharge) -> tuple:
-    """The published fields of a demand charge: equal keys are the same charge."""
+    """The published fields of a charge's first row: equal keys are the same charge."""
     return (
         charge.period, charge.rate, charge.unit, charge.start, charge.end, charge.days,
         charge.public_holidays, charge.months, charge.measurement_method, charge.peak_period,
