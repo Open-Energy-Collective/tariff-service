@@ -118,8 +118,10 @@ class TariffRateResponse(BaseModel):
     )
     season: str = Field(
         description=(
-            "Season label: 'all' = year-round, 'high' = peak season only. "
-            "When 'high', see season_months for which months apply."
+            "Season label: 'all' = year-round, season_months null; "
+            "'high' = the source's high or peak season; "
+            "'low' = the source's low season, the rest of the year beside a 'high' rate. "
+            "When 'high' or 'low', season_months lists the months that apply."
         )
     )
     season_months: list[int] | None = Field(

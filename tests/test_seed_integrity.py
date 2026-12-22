@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 
 from app.database import Base
 from app.models.tariff import Dnsp, Tariff, TariffDemandCharge, TariffExport, TariffRate
+from app.schemas.tariff import TariffRateResponse
 from app.services.rate_calculator import get_current_rate
 from app.services.window_match import clock_for, window_applies
 from seed import build_db
@@ -322,6 +323,14 @@ def test_populate_rejects_an_export_in_the_rates_shape():
     }
     with Session(engine) as session, pytest.raises(ValueError, match="x/T"):
         populate(session, [seed])
+
+
+def test_season_description_names_every_seeded_season():
+    """The OpenAPI description lists every season value a client can receive (#86)."""
+    description = TariffRateResponse.model_fields["season"].description
+    seeded = {rate.get("season", "all") for t in SEED_TARIFFS for rate in t.get("rates", [])}
+    assert seeded <= {"all", "high", "low"}
+    assert all(f"'{season}'" in description for season in seeded)
 
 
 # ── Every seed key is mapped or declared seed-only (#82) ──
