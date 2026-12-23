@@ -119,7 +119,12 @@ class DemandChargeResponse(BaseModel):
             "being the peak"
         )
     )
-    peak_period: str = Field(description="Period over which the peak is measured, e.g. 'month'")
+    peak_period: str = Field(
+        description=(
+            "Period over which the peak is measured: 'month' = the billing month; "
+            "'rolling_12_months' = the highest over the last 12 months"
+        )
+    )
     billed_months: list[int] | None = Field(
         default=None,
         description="Months (1-12) when the charge is billed. null = the same as months",
@@ -219,7 +224,10 @@ class TariffExportResponse(BaseModel):
 
     free_threshold_period: str | None = Field(
         default=None,
-        description="Period the free export allowance is counted over, e.g. 'day'",
+        description=(
+            "Period the free export allowance is counted over: 'day' or 'year'. "
+            "null when the export pricing has no free allowance"
+        ),
     )
     free_threshold_rollover: str | None = Field(
         default=None,
@@ -227,7 +235,7 @@ class TariffExportResponse(BaseModel):
             "Whether unused allowance carries over: 'none' = no carry over; "
             "'billing_period' = the allowance pools across the billing period; "
             "'billing_period_like_days' = it pools across days of the same kind in the "
-            "billing period"
+            "billing period. null when the export pricing has no free allowance"
         ),
     )
     public_holidays: str | None = Field(
@@ -369,7 +377,9 @@ class DemandChargeInForce(BaseModel):
     period: str = Field(description="Demand period, e.g. 'peak'")
     rate: float = Field(description="Demand charge rate per unit per month")
     unit: str = Field(description="Billing unit: 'kW' or 'kVA'")
-    peak_period: str = Field(description="Period over which the peak is measured")
+    peak_period: str = Field(
+        description="Period over which the peak is measured: 'month' or 'rolling_12_months'"
+    )
     active: bool = Field(description="Whether the datetime falls inside this charge's window")
 
 
@@ -395,7 +405,7 @@ class ExportInForce(BaseModel):
     )
     free_threshold_period: str | None = Field(
         description=(
-            "Period the free export allowance is counted over, e.g. 'day'. "
+            "Period the free export allowance is counted over: 'day' or 'year'. "
             "Null when charge_rate is null"
         )
     )
