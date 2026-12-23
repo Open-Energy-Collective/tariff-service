@@ -5,6 +5,42 @@ All notable changes to this project are documented here. Versioning follows
 2026-08-11 from git history for versions 0.2.0–0.6.0 — no tags existed before
 that date (see `tariff-service@2486cff:.agent/status.md`'s 2026-08-11 entry).
 
+## [0.12.0] - 2026-12-23
+
+### Added
+- `/api/v1/calculate/current-rate` returns `export`: the export credit and charge in force at the
+  instant, with the free allowance terms while a charge applies. null when the tariff has no export
+  pricing. An export rate with no window applies all day: SA Power Networks RSR and BSR charge
+  0.75 c/kWh above 11 kWh a day at any time.
+- Ausgrid EA029 export windows: a 1.232 c/kWh charge from 10:00 to 15:00 above 6.85 kWh a day,
+  pooled over the billing period, and a 3.8551 c/kWh reward from 16:00 to 21:00 in November to March
+  and June to August. Every day, as for residential customers.
+- Demand charges carry `billed_months`, the months a charge is billed when they differ from the
+  months it is measured in, on tariff detail, history and demand-windows `charges`.
+- `public_holidays` value `calendar`: a public holiday takes the weekend window. `measurement_method`
+  value `daily_window_avg`: the average of each day's demand in the window.
+- Essential Energy BLND3AO, BHND3AO and BSSD3AO shoulder and off-peak demand charges, and the
+  Energex 7200 shoulder demand charge. These tariffs now have a demand window at all hours, or all
+  but 11:00 to 13:00 for Energex 7200, so `windows` and `in_demand_window` cover them.
+
+### Changed
+- Demand charge rows sharing a period and months are one charge: one entry in current-rate and
+  demand-windows `charges`, and their window hours add up in demand-surcharge.
+- current-rate lists a demand charge in every month it is billed. SA Power Networks LBAD's peak
+  charge is listed, inactive, April to October.
+- SA Power Networks LBAD peak `measurement_method` is `daily_window_avg`, was `30min_max`, also in
+  the legacy `demand` object. Jemena A230 is `30min_max`, was `rolling_12month_max`; the schedule
+  states no interval.
+- Demand methodology explanations for rolling 12-month charges say "highest over the last 12
+  months", and `daily_window_avg` charges have their own explanation.
+- Rate `period` is a closed set of ten names, listed in the API docs and README. `solar_soak`,
+  `saver` and `solar_sponge` are the same kind of midday window. The seed build refuses any other
+  name, measurement method or holiday rule.
+
+### Documented
+- AusNet NASN12 "ADST" is read as local time. Essential Energy Far West time and Type 5 summer time
+  are not served.
+
 ## [0.11.0] - 2026-12-23
 
 ### Added
