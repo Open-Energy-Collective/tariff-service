@@ -5,6 +5,36 @@ All notable changes to this project are documented here. Versioning follows
 2026-08-11 from git history for versions 0.2.0–0.6.0 — no tags existed before
 that date (see `tariff-service@2486cff:.agent/status.md`'s 2026-08-11 entry).
 
+## [0.12.1] - 2026-12-24
+
+### Fixed
+- Energex 96200 (Residential Two-Way Tariff Trial) serves the trial's seasonal windows, from the
+  2026-27 trial expression of interest and the AER trial notification. Summer is November to
+  March. Peak 17:00 to 20:00 in summer; off-peak 09:00 to 15:00 all year; shoulder at all other
+  times. Export reward 17:00 to 20:00 in summer; export charge 11:00 to 13:00 in April to October,
+  the trial's 10:00 to 13:00 charge with its first hour exempt. Rates are unchanged.
+- Ausgrid EA029's export reward applies 16:00 to 21:00 every day of the year, as the ES7 Network
+  Price Guide (July 2026) section 3.6 states. It applied only in November to March and June to
+  August. The same windows apply to small business customers.
+- The tariff version in force changes at midnight on the DNSP's local clock, not the server's.
+  The tariff list, tariff details, demand-surcharge and demand methodology follow it; a new
+  version starting 1 July is served from 00:00 that day in each DNSP's time zone.
+
+### Documented
+- DATA_SOURCES.md links each source directly, with the links listed under each DNSP so tables
+  read as text. New sources: Ausgrid's ES7 Network Price Guide, Energex's trial documents,
+  United Energy's own 2026-27 Tariff Summary (its seeded rates match), Powercor's revised Tariff
+  Structure Statement 2026-31 and the AER's 2026-27 consolidated report as a cross-check. New
+  notes: Ausgrid's time basis, EA029 assignment and EA030 and EA040 switching, and dedicated
+  circuit switching hours for CitiPower, Powercor and United Energy.
+- The README's tariff field notes and endpoint details are in the API docs: each field and
+  endpoint description in the Swagger UI and OpenAPI spec, with the rules on dates, clocks and
+  tariff versions at the top. The README keeps a one-line endpoint table. The API itself is
+  unchanged.
+
+### Changed
+- The `main` deploy validates the template with the deploy role before building.
+
 ## [0.12.0] - 2026-12-23
 
 ### Added
