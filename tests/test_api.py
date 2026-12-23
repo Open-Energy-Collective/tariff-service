@@ -1,6 +1,7 @@
 """API endpoint tests."""
 
-from datetime import date
+from datetime import UTC, date, datetime, time
+from zoneinfo import ZoneInfo
 
 import pytest
 from fastapi.testclient import TestClient
@@ -9,6 +10,8 @@ from sqlalchemy.orm import Session
 from app.database import engine
 from app.main import app
 from app.models.tariff import Dnsp, Tariff, TariffDemandCharge, TariffRate
+from app.services import tariff_service
+from app.services.tariff_service import dnsp_today
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Health
@@ -892,12 +895,9 @@ def versioned_tariff():
 
 
 def set_today(monkeypatch, today: date) -> None:
-    class FixedDate(date):
-        @classmethod
-        def today(cls):
-            return today
-
-    monkeypatch.setattr("app.services.tariff_service.date", FixedDate)
+    """Fix the clock at noon on `today` in Brisbane, Energex's local date (#98)."""
+    noon = datetime.combine(today, time(12, 0), tzinfo=ZoneInfo("Australia/Brisbane"))
+    monkeypatch.setattr(tariff_service, "_utcnow", lambda: noon.astimezone(UTC))
 
 
 @pytest.mark.parametrize(
@@ -1215,3 +1215,89 @@ def test_tariff_type_description_says_read_export(client):
         description = schemas[name]["properties"]["tariff_type"]["description"]
         assert "does not indicate" in description
         assert "export" in description
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Version in force on the DNSP's local date (#98)
+# ─────────────────────────────────────────────────────────────────────────────
+
+# 00:15 on 1 July in Sydney, 23:45 on 30 June in Darwin.
+CHANGE_INSTANT = datetime(2027, 6, 30, 14, 15, tzinfo=UTC)
+
+
+def test_dnsp_today_follows_the_dnsp_clock():
+    assert dnsp_today("Australia/Sydney", CHANGE_INSTANT) == date(2027, 7, 1)
+    assert dnsp_today("Australia/Darwin", CHANGE_INSTANT) == date(2027, 6, 30)
+
+
+def test_dnsp_today_refuses_a_naive_instant():
+    with pytest.raises(ValueError):
+        dnsp_today("Australia/Sydney", datetime(2027, 6, 30, 14, 15))
+
+
+@pytest.fixture
+def versions_at_midnight(monkeypatch):
+    """A Sydney and a Darwin DNSP, each with tariff X re-versioned on 1 July 2027."""
+    with Session(engine) as session:
+        for code, zone in (("syd", "Australia/Sydney"), ("drw", "Australia/Darwin")):
+            dnsp = Dnsp(code=code, name=code, state="NSW", timezone=zone)
+            session.add(dnsp)
+            session.flush()
+            for start, end, supply in (
+                ("2026-07-01", "2027-07-01", 1.0),
+                ("2027-07-01", None, 2.0),
+            ):
+                tariff = Tariff(
+                    dnsp_id=dnsp.id,
+                    code="X",
+                    name="Versioned",
+                    tariff_type="demand",
+                    tariff_class="residential",
+                    effective_from=start,
+                    effective_to=end,
+                    daily_supply_charge=supply,
+                )
+                session.add(tariff)
+                session.flush()
+                # Each version's demand rate equals its supply charge and its window differs,
+                # so every endpoint shows which version it served.
+                session.add(
+                    TariffDemandCharge(
+                        tariff_id=tariff.id,
+                        period="peak",
+                        unit="kW",
+                        peak_period="month",
+                        rate=supply,
+                        start="00:00" if supply == 1.0 else "16:00",
+                        end="00:00" if supply == 1.0 else "21:00",
+                        days="all",
+                        measurement_method="30min_max",
+                    )
+                )
+        session.commit()
+    monkeypatch.setattr(tariff_service, "_utcnow", lambda: CHANGE_INSTANT)
+
+
+@pytest.mark.parametrize(("dnsp", "supply"), [("syd", 2.0), ("drw", 1.0)])
+def test_version_in_force_changes_at_local_midnight(client, versions_at_midnight, dnsp, supply):
+    detail = client.get(f"/api/v1/tariffs/{dnsp}/X")
+    assert detail.status_code == 200
+    assert detail.json()["daily_supply_charge"] == supply
+    starts = {1.0: "2026-07-01", 2.0: "2027-07-01"}
+    listed = client.get(f"/api/v1/tariffs/{dnsp}").json()
+    assert [t["effective_from"] for t in listed] == [starts[supply]]
+    surcharge = client.get(
+        "/api/v1/calculate/demand-surcharge",
+        params={"dnsp": dnsp, "tariff": "X", "peak_demand_kw": 1.0},
+    )
+    assert surcharge.json()["demand_rate"] == supply
+    methods = client.get("/api/v1/docs/demand-methodology").json()
+    described = next(m for m in methods["dnsps"] if m["dnsp_code"] == dnsp)
+    assert described["tariff_code"] == "X"
+    assert ("16:00" in described["window"]) == (supply == 2.0)
+
+
+def test_explicit_on_date_wins(versions_at_midnight):
+    with Session(engine) as session:
+        version = tariff_service.get_tariff_detail(session, "syd", "X", on=date(2027, 6, 30))
+    assert version.daily_supply_charge == 1.0

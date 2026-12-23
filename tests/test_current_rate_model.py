@@ -330,10 +330,44 @@ EA029_CHARGE = export_in_force(
         ("2027-01-15T12:30:00+11:00", EA029_CHARGE),
         ("2027-01-15T18:00:00+11:00", export_in_force(credit_rate=0.03855)),
         ("2027-01-15T15:30:00+11:00", export_in_force()),
-        # April has no peak period, so no reward; the charge runs all year.
+        # #104: ES7 section 3.6, the charge and the reward apply every day, all year.
         ("2027-04-15T12:30:00+10:00", EA029_CHARGE),
-        ("2027-04-15T18:00:00+10:00", export_in_force()),
+        ("2027-04-15T18:00:00+10:00", export_in_force(credit_rate=0.03855)),
+        ("2027-10-15T18:00:00+11:00", export_in_force(credit_rate=0.03855)),
     ],
 )
 def test_current_rate_export_ausgrid_ea029(seed_client, when, export):
     assert current(seed_client, "ausgrid", "EA029", when)["export"] == export
+
+
+ENERGEX_96200_CREDIT = export_in_force(credit_rate=0.12195)
+ENERGEX_96200_CHARGE = export_in_force(charge_rate=0.0221)
+
+
+# #103: the 2026-27 trial EOI and AER notification windows. Summer is November to March.
+@pytest.mark.parametrize(
+    ("when", "period", "export"),
+    [
+        ("2027-01-15T18:00:00+10:00", "peak", ENERGEX_96200_CREDIT),
+        ("2027-03-31T18:00:00+10:00", "peak", ENERGEX_96200_CREDIT),
+        ("2027-04-01T18:00:00+10:00", "shoulder", export_in_force()),
+        ("2026-10-31T18:00:00+10:00", "shoulder", export_in_force()),
+        ("2026-10-31T12:00:00+10:00", "off_peak", ENERGEX_96200_CHARGE),
+        ("2026-11-01T18:00:00+10:00", "peak", ENERGEX_96200_CREDIT),
+        ("2026-11-01T12:00:00+10:00", "off_peak", export_in_force()),
+        ("2027-01-15T10:00:00+10:00", "off_peak", export_in_force()),
+        ("2027-01-15T12:00:00+10:00", "off_peak", export_in_force()),
+        ("2027-01-15T16:00:00+10:00", "shoulder", export_in_force()),
+        ("2027-01-15T21:00:00+10:00", "shoulder", export_in_force()),
+        ("2027-01-15T08:30:00+10:00", "shoulder", export_in_force()),
+        ("2027-06-15T12:00:00+10:00", "off_peak", ENERGEX_96200_CHARGE),
+        ("2027-06-15T10:30:00+10:00", "off_peak", export_in_force()),
+        ("2027-06-15T13:00:00+10:00", "off_peak", export_in_force()),
+        ("2027-06-15T18:00:00+10:00", "shoulder", export_in_force()),
+        ("2027-06-15T03:00:00+10:00", "shoulder", export_in_force()),
+    ],
+)
+def test_current_rate_energex_96200(seed_client, when, period, export):
+    body = current(seed_client, "energex", "96200", when)
+    assert body["period"] == period
+    assert body["export"] == export

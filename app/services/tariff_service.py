@@ -21,9 +21,32 @@ def get_all_dnsps(db: Session) -> list[Dnsp]:
     return list(db.execute(select(Dnsp).order_by(Dnsp.name)).scalars().all())
 
 
+def _utcnow() -> datetime:
+    """The current instant; tests replace it."""
+    return datetime.now(UTC)
+
+
+def dnsp_today(timezone: str, now: datetime | None = None) -> date:
+    """The date on the DNSP's clock at `now`, an aware instant (default: the current one) (#98)."""
+    instant = now or _utcnow()
+    if instant.tzinfo is None:
+        raise ValueError("dnsp_today needs an aware datetime")
+    return instant.astimezone(ZoneInfo(timezone)).date()
+
+
+def _dnsp_timezone(db: Session, dnsp_code: str) -> str | None:
+    return db.execute(select(Dnsp.timezone).where(Dnsp.code == dnsp_code)).scalars().first()
+
+
 def get_tariffs_for_dnsp(db: Session, dnsp_code: str) -> list[Tariff]:
-    """Return the version in force today of each tariff for a DNSP; the newest start wins."""
-    today = date.today().isoformat()
+    """Return the version in force today, on the DNSP's local date, of each of its tariffs.
+
+    The newest start wins.
+    """
+    timezone = _dnsp_timezone(db, dnsp_code)
+    if timezone is None:
+        return []
+    today = dnsp_today(timezone).isoformat()
     in_force = (
         db.execute(
             select(Tariff)
@@ -47,8 +70,16 @@ def get_dnsp(db: Session, dnsp_code: str) -> Dnsp | None:
 def get_tariff_detail(
     db: Session, dnsp_code: str, tariff_code: str, on: date | None = None
 ) -> Tariff | None:
-    """Return the tariff version in force on a date (default today), relationships loaded."""
-    day = (on or date.today()).isoformat()
+    """Return the tariff version in force on a date, relationships loaded.
+
+    The default date is today on the DNSP's local clock.
+    """
+    if on is None:
+        timezone = _dnsp_timezone(db, dnsp_code)
+        if timezone is None:
+            return None
+        on = dnsp_today(timezone)
+    day = on.isoformat()
     result = db.execute(
         select(Tariff)
         .join(Dnsp)

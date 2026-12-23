@@ -119,7 +119,12 @@ class DemandChargeResponse(BaseModel):
             "being the peak"
         )
     )
-    peak_period: str = Field(description="Period over which the peak is measured, e.g. 'month'")
+    peak_period: str = Field(
+        description=(
+            "Period over which the peak is measured: 'month' = the billing month; "
+            "'rolling_12_months' = the highest over the last 12 months"
+        )
+    )
     billed_months: list[int] | None = Field(
         default=None,
         description="Months (1-12) when the charge is billed. null = the same as months",
@@ -185,20 +190,26 @@ class TariffExportResponse(BaseModel):
         default=None, description="Export credit rate in $/kWh (paid to customer)"
     )
     credit_window_start: str | None = Field(
-        default=None, description="Start of export credit window (HH:MM)"
+        default=None,
+        description=(
+            "Start of export credit window (HH:MM). null with the end = the credit applies all day"
+        ),
     )
     credit_window_end: str | None = Field(
         default=None, description="End of export credit window (HH:MM)"
     )
     credit_season_months: list[int] | None = Field(
-        default=None, description="Months when export credits apply"
+        default=None, description="Months (1-12) when export credits apply; null = every month"
     )
     charge_rate: float | None = Field(
         default=None,
         description="Export charge rate in $/kWh (charged to customer for exporting)",
     )
     charge_window_start: str | None = Field(
-        default=None, description="Start of export charge window (HH:MM)"
+        default=None,
+        description=(
+            "Start of export charge window (HH:MM). null with the end = the charge applies all day"
+        ),
     )
     charge_window_end: str | None = Field(
         default=None, description="End of export charge window (HH:MM)"
@@ -213,7 +224,10 @@ class TariffExportResponse(BaseModel):
 
     free_threshold_period: str | None = Field(
         default=None,
-        description="Period the free export allowance is counted over, e.g. 'day'",
+        description=(
+            "Period the free export allowance is counted over: 'day' or 'year'. "
+            "null when the export pricing has no free allowance"
+        ),
     )
     free_threshold_rollover: str | None = Field(
         default=None,
@@ -221,7 +235,7 @@ class TariffExportResponse(BaseModel):
             "Whether unused allowance carries over: 'none' = no carry over; "
             "'billing_period' = the allowance pools across the billing period; "
             "'billing_period_like_days' = it pools across days of the same kind in the "
-            "billing period"
+            "billing period. null when the export pricing has no free allowance"
         ),
     )
     public_holidays: str | None = Field(
@@ -302,16 +316,19 @@ class TariffDetailResponse(BaseModel):
     demand: TariffDemandResponse | None = Field(
         default=None,
         description=(
-            "Demand charge component. Present only for tariff types "
-            "'tou_demand' and 'demand'. See /api/v1/docs/demand-methodology "
-            "for per-DNSP calculation details."
+            "The highest-rate demand charge, a tie going to the earliest start, with that "
+            "charge's unit ('kW' or 'kVA'). Null when the tariff has no demand charge. Its "
+            "0.8.0 fields are unchanged and a later release removes it: read demand_charges. "
+            "See /api/v1/docs/demand-methodology for per-DNSP calculation details."
         ),
     )
     demand_charges: list[DemandChargeResponse] = Field(
         description=(
             "Every demand charge of the tariff, highest rate first and then earliest start. "
-            "Empty when the tariff has none. Supersedes demand, which stays until a later "
-            "release removes it"
+            "Rows with equal period and months are one charge, measured over each row's "
+            "window, with the same rate, unit, measurement_method, peak_period and "
+            "billed_months. Empty when the tariff has none. Supersedes demand, which stays "
+            "until a later release removes it"
         ),
     )
     time_basis: str = Field(
@@ -331,7 +348,12 @@ class TariffDetailResponse(BaseModel):
         description="Energy consumption rates ($/kWh) by time period"
     )
     export: list[TariffExportResponse] = Field(
-        description="Solar/battery export pricing (empty if not a two-way tariff)"
+        description=(
+            "Solar/battery export pricing (empty if not a two-way tariff). tariff_type does "
+            "not indicate exports: read this list. The service states export allowances and "
+            "does not calculate export charges in dollars; /api/v1/calculate/current-rate "
+            "gives the export pricing in force at an instant"
+        )
     )
     source_url: str | None = Field(
         default=None,
@@ -355,7 +377,9 @@ class DemandChargeInForce(BaseModel):
     period: str = Field(description="Demand period, e.g. 'peak'")
     rate: float = Field(description="Demand charge rate per unit per month")
     unit: str = Field(description="Billing unit: 'kW' or 'kVA'")
-    peak_period: str = Field(description="Period over which the peak is measured")
+    peak_period: str = Field(
+        description="Period over which the peak is measured: 'month' or 'rolling_12_months'"
+    )
     active: bool = Field(description="Whether the datetime falls inside this charge's window")
 
 
@@ -381,7 +405,7 @@ class ExportInForce(BaseModel):
     )
     free_threshold_period: str | None = Field(
         description=(
-            "Period the free export allowance is counted over, e.g. 'day'. "
+            "Period the free export allowance is counted over: 'day' or 'year'. "
             "Null when charge_rate is null"
         )
     )

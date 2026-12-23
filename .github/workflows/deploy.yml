@@ -49,6 +49,8 @@ jobs:
         with:
           role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
+      - name: SAM Validate (CloudFormation, deploy role)
+        run: sam validate --template-file infra/template.yaml --region ap-southeast-2
       - name: SAM Build
         run: sam build --template-file infra/template.yaml
       - name: SAM Deploy

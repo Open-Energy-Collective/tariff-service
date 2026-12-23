@@ -247,7 +247,7 @@
           "credit_rate": 0.03855,
           "credit_window_start": "16:00",
           "credit_window_end": "21:00",
-          "credit_season_months": [1, 2, 3, 6, 7, 8, 11, 12],
+          "credit_season_months": null,
           "charge_rate": 0.01232,
           "charge_window_start": "10:00",
           "charge_window_end": "15:00",
@@ -257,7 +257,7 @@
           "days": "all"
         }
       ],
-      "notes": "Export rates checked 2026-12-23 against knowledge/documents/ausgrid/2026-10-21-network-price-list-2026-27 (charge 1.2320 c/kWh, reward 3.8551 c/kWh, ex GST; it states no windows). Windows and allowance from knowledge/documents/ausgrid/2026-10-21-revised-tss-explanatory-statement-2024-29: charge 10:00-15:00; reward 16:00-21:00 in the peak period, which Table 11 (p. 40) puts in November to March and June to August; basic export level 2,500 kWh a year, set formally as 6.85 kWh per day in the billing period (.pdf, section 4.1, footnote 10), so unused allowance pools across the billing period. days all is the residential peak; a small business customer's peak is working weekdays."
+      "notes": "Export rates checked 2026-12-23 against knowledge/documents/ausgrid/2026-10-21-network-price-list-2026-27 (charge 1.2320 c/kWh, reward 3.8551 c/kWh, ex GST; it states no windows). Windows from knowledge/documents/ausgrid/2026-12-23-es7-network-price-guide-2026-27, section 3.6: the charge applies 10:00-15:00 and the reward 16:00-21:00 every day, with no months and no separate days for small business. Basic export level 6.85 kWh per day times the days in the billing period, so unused allowance pools across the billing period (ES7 section 3.6; knowledge/documents/ausgrid/2026-10-21-revised-tss-explanatory-statement-2024-29, section 4.1, footnote 10)."
     },
     {
       "dnsp": "ausgrid",
