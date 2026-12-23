@@ -172,7 +172,8 @@ class TariffRateResponse(BaseModel):
         description=(
             "How public holidays treat a weekday or weekend window: 'included' = the window "
             "applies on a public holiday as on any other day of its kind; 'excluded' = a "
-            "public holiday is not part of the window. null for a window on every day"
+            "public holiday is not part of the window; 'calendar' = the window follows the "
+            "calendar day and ignores public holidays. null for a window on every day"
         ),
     )
 
@@ -228,7 +229,8 @@ class TariffExportResponse(BaseModel):
         description=(
             "How public holidays treat a weekday or weekend window: 'included' = the window "
             "applies on a public holiday as on any other day of its kind; 'excluded' = a "
-            "public holiday is not part of the window. null for a window on every day"
+            "public holiday is not part of the window; 'calendar' = the window follows the "
+            "calendar day and ignores public holidays. null for a window on every day"
         ),
     )
 

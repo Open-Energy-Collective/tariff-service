@@ -142,8 +142,9 @@ def _window_parts(
     time repeated at its end matches both. TariffClock.spans inverts the same wall()
     window_applies reads, so the two cannot drift. The date alone decides its parts
     of an overnight window, so they never cross midnight. start == end is the whole
-    day. test_matches_is_in_demand_window_every_minute and
-    test_windows_agree_with_active_every_15_minutes_across_transitions guard the match.
+    day. test_matches_is_in_demand_window_every_minute,
+    test_windows_agree_with_active_every_15_minutes_across_transitions and
+    test_export_spans_match_window_applies guard the match.
     """
     if not is_season_match(months, day.month):
         return []
@@ -272,7 +273,8 @@ def export_spans(
     Each is (start, end, kind, rate), kind 'credit' or 'charge', rate in $/kWh.
     Windows are matched on the tariff's clock as demand windows are, half-open,
     clipped to the range and sorted by start, as aware datetimes in the DNSP's local
-    offset. A window missing its start, end or rate gives no span.
+    offset. A missing rate gives no span. A rate whose window has no start or end applies
+    all day, within its season months, days and public holiday rule.
     """
     clock = clock_for(tariff)
     lo, hi = start.astimezone(UTC), end.astimezone(UTC)
@@ -295,8 +297,10 @@ def export_spans(
                 row.charge_season_months,
             ),
         ):
-            if rate is None or ws is None or we is None:
+            if rate is None:
                 continue
+            if ws is None or we is None:
+                ws = we = "00:00"  # start == end is the whole day
             spans: list[tuple[datetime, datetime]] = []
             day = first
             while day <= last:

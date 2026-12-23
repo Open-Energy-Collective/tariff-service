@@ -274,11 +274,66 @@ def test_export_spans_match_window_applies(days, holidays, monday):
         instant += timedelta(hours=1)
 
 
-def test_export_spans_skips_a_missing_window_or_rate():
+def test_export_spans_skips_a_missing_rate():
     tariff = tariff_of()
     tariff.exports = [
-        TariffExport(credit_rate=0.07, days="all"),
-        TariffExport(charge_window_start="10:00", charge_window_end="16:00", days="all"),
+        TariffExport(charge_window_start="10:00", charge_window_end="16:00", days="all")
     ]
     day = datetime(2027, 1, 15, tzinfo=MEL)
     assert export_spans(tariff, day, day + timedelta(days=1)) == []
+
+
+def test_export_spans_runs_a_rate_without_a_window_all_day():
+    tariff = tariff_of()
+    tariff.exports = [
+        TariffExport(
+            charge_rate=0.01,
+            charge_season_months="[1]",
+            days="weekdays",
+            public_holidays="excluded",
+        )
+    ]
+
+    def spans(day: datetime) -> list:
+        return export_spans(tariff, day, day + timedelta(days=1))
+
+    friday = datetime(2027, 1, 15, tzinfo=MEL)
+    assert spans(friday) == [(friday, friday + timedelta(days=1), "charge", 0.01)]
+    assert spans(datetime(2027, 1, 16, tzinfo=MEL)) == []  # Saturday
+    assert spans(datetime(2027, 1, 26, tzinfo=MEL)) == []  # Australia Day
+    assert spans(datetime(2027, 2, 15, tzinfo=MEL)) == []  # outside the season months
+
+
+@pytest.mark.parametrize("clock", ["12:30", "03:00"])
+def test_current_rate_export_sapn_rsr_charges_at_any_time(seed_client, clock):
+    body = current(seed_client, "sapn", "RSR", f"2027-01-15T{clock}:00+10:30")
+    assert body["export"] == export_in_force(
+        charge_rate=0.0075,
+        free_threshold_kwh=11.0,
+        free_threshold_period="day",
+        free_threshold_rollover="billing_period",
+    )
+
+
+EA029_CHARGE = export_in_force(
+    charge_rate=0.01232,
+    free_threshold_kwh=6.85,
+    free_threshold_period="day",
+    free_threshold_rollover="billing_period",
+)
+
+
+# 2027-01-15 and 2027-04-15 are weekdays.
+@pytest.mark.parametrize(
+    ("when", "export"),
+    [
+        ("2027-01-15T12:30:00+11:00", EA029_CHARGE),
+        ("2027-01-15T18:00:00+11:00", export_in_force(credit_rate=0.03855)),
+        ("2027-01-15T15:30:00+11:00", export_in_force()),
+        # April has no peak period, so no reward; the charge runs all year.
+        ("2027-04-15T12:30:00+10:00", EA029_CHARGE),
+        ("2027-04-15T18:00:00+10:00", export_in_force()),
+    ],
+)
+def test_current_rate_export_ausgrid_ea029(seed_client, when, export):
+    assert current(seed_client, "ausgrid", "EA029", when)["export"] == export

@@ -75,7 +75,8 @@ active.
 
 `/api/v1/calculate/current-rate` also returns `export`, the export pricing in force at that time, or
 null when the tariff version has none. `credit_rate` and `charge_rate` are $/kWh, each null outside
-its window, months, `days` and public holiday rule. `charge_rate` applies above the free allowance
+its window, months, `days` and public holiday rule. A rate the tariff gives no window applies all
+day, within its months, `days` and public holiday rule. `charge_rate` applies above the free allowance
 given by `free_threshold_kwh`, `free_threshold_period` and `free_threshold_rollover`, all three null
 when `charge_rate` is null. The allowance balance is the client's: the service holds no metered
 exports.

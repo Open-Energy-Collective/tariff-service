@@ -210,13 +210,26 @@ def validate_tariff_fields(seed_files: list[dict]) -> None:
                     and export.get("free_threshold_period") is None
                 ):
                     raise ValueError(f"{name}: free threshold has no free_threshold_period")
+                windowless = all(
+                    export.get(f"{kind}_window_start") is None
+                    or export.get(f"{kind}_window_end") is None
+                    for kind in ("credit", "charge")
+                )
+                if (
+                    windowless
+                    and export.get("credit_rate") is not None
+                    and export.get("charge_rate") is not None
+                ):
+                    # Both would be in force at every instant.
+                    raise ValueError(f"{name}: export credit and charge both have no window")
 
 
 def validate_charge_groups(seed_files: list[dict]) -> None:
     """Raise ValueError unless the rows of each demand charge agree and it is billed in full.
 
     Rows of one tariff version with equal period and months are one charge. A
-    `billed_months` list holds every month of `months`, null being all twelve.
+    `billed_months` list holds months 1 to 12 only, among them every month of `months`,
+    null being all twelve.
     """
     for data in seed_files:
         for tariff in data.get("tariffs", []):
@@ -231,6 +244,11 @@ def validate_charge_groups(seed_files: list[dict]) -> None:
                             f"{name}: demand charge {charge['period']} rows differ in {field}"
                         )
                 billed = charge.get("billed_months")
+                if any(type(m) is not int or not 1 <= m <= 12 for m in billed or ()):
+                    raise ValueError(
+                        f"{name}: demand charge {charge['period']} billed_months must hold "
+                        "months 1 to 12"
+                    )
                 unbilled = set(charge.get("months") or range(1, 13)) - set(billed or ())
                 if billed and unbilled:
                     raise ValueError(

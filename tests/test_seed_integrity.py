@@ -538,6 +538,29 @@ def test_billed_months_round_trip(client):
     assert by_period["shoulder"]["billed_months"] is None
 
 
+def test_credit_and_charge_both_without_a_window_fail_seed_build():
+    seed = full_seed()
+    tariff = seed["tariffs"][0]
+    tariff["exports"] = [{"credit_rate": 0.07, "charge_rate": 0.01}]
+    assert_populate_rejects(
+        seed,
+        f"{tariff['dnsp']}/{tariff['code']}: export credit and charge both have no window",
+    )
+
+
+@pytest.mark.parametrize("month", [0, 13, "1", 1.0, True])
+def test_billed_months_outside_the_calendar_fails(month):
+    seed = grouped_seed()
+    tariff = seed["tariffs"][0]
+    for row in tariff["demand_charges"]:
+        row["billed_months"] = [*range(1, 13), month]
+    assert_populate_rejects(
+        seed,
+        f"{tariff['dnsp']}/{tariff['code']}: demand charge "
+        f"{tariff['demand_charges'][0]['period']} billed_months must hold months 1 to 12",
+    )
+
+
 # ── Tariff class and closed status are stored (#90) ──
 
 
