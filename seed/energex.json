@@ -656,8 +656,23 @@
         {
           "period_name": "peak",
           "rate": 0.19533,
-          "start_time": "16:00",
-          "end_time": "21:00",
+          "start_time": "17:00",
+          "end_time": "20:00",
+          "days": "all",
+          "season": "high",
+          "season_months": [
+            11,
+            12,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "period_name": "off_peak",
+          "rate": 0.00434,
+          "start_time": "09:00",
+          "end_time": "15:00",
           "days": "all",
           "season": "all",
           "season_months": null
@@ -665,38 +680,82 @@
         {
           "period_name": "shoulder",
           "rate": 0.06069,
-          "start_time": "21:00",
-          "end_time": "00:00",
+          "start_time": "15:00",
+          "end_time": "17:00",
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "season": "high",
+          "season_months": [
+            11,
+            12,
+            1,
+            2,
+            3
+          ]
         },
         {
-          "period_name": "off_peak",
-          "rate": 0.00434,
-          "start_time": "00:00",
-          "end_time": "16:00",
+          "period_name": "shoulder",
+          "rate": 0.06069,
+          "start_time": "20:00",
+          "end_time": "09:00",
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "season": "high",
+          "season_months": [
+            11,
+            12,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "period_name": "shoulder",
+          "rate": 0.06069,
+          "start_time": "15:00",
+          "end_time": "09:00",
+          "days": "all",
+          "season": "low",
+          "season_months": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ]
         }
       ],
       "exports": [
         {
           "credit_rate": 0.12195,
-          "credit_window_start": "16:00",
-          "credit_window_end": "21:00",
-          "credit_season_months": null,
+          "credit_window_start": "17:00",
+          "credit_window_end": "20:00",
+          "credit_season_months": [
+            11,
+            12,
+            1,
+            2,
+            3
+          ],
           "charge_rate": 0.0221,
-          "charge_window_start": "00:00",
-          "charge_window_end": "16:00",
-          "charge_season_months": null,
+          "charge_window_start": "11:00",
+          "charge_window_end": "13:00",
+          "charge_season_months": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
           "free_threshold_kwh": null,
           "free_threshold_period": null,
           "free_threshold_rollover": null,
           "days": "all"
         }
-      ]
+      ],
+      "notes": "Rates checked against knowledge/documents/energex/2026-10-21-network-price-list-2026-27 (it states no windows). Windows from knowledge/documents/energex/2026-12-23-residential-two-way-tariff-trial-eoi-2026-27, matching knowledge/documents/energex/2026-12-23-tariff-trial-notification-2026-27: summer November to March; peak 17:00-20:00 in summer; off-peak 09:00-15:00 all year; shoulder at all other times; export reward 17:00-20:00 in summer; export charge 10:00-13:00 in April to October with exports between 10:00 and 11:00 exempt, held as the charge window 11:00-13:00. The trial runs 1 July 2026 to 30 June 2027 for homes with solar and a battery."
     }
   ]
 }
