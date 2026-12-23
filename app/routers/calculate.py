@@ -100,7 +100,18 @@ def current_rate(
     ),
     db: Session = Depends(get_db),
 ) -> CurrentRateResponse:
-    """Get the active rate for a given DNSP, tariff, and datetime."""
+    """Get the rate, demand charges and export pricing in force at a datetime.
+
+    The tariff version in force on the DNSP's local date at that instant is used, and
+    every window, month and public holiday is judged on the tariff's `time_basis` clock.
+    `period` is `none` and `rate` null when no single rate is in force: the time is
+    outside the tariff's rate windows, the tariff has no energy rates, or the rate
+    depends on consumption. `demand_charges` lists every charge billed on the date;
+    `in_demand_window` is true when any of them is active. `export` gives the credit
+    and charge in force; a rate the tariff gives no window applies all day, within its
+    months, `days` and public holiday rule. The free allowance balance is the
+    client's: the service holds no metered exports.
+    """
     not_found = HTTPException(
         status_code=404, detail=f"Tariff '{tariff}' not found for DNSP '{dnsp}'"
     )
@@ -177,7 +188,13 @@ def demand_surcharge(
     ),
     db: Session = Depends(get_db),
 ) -> DemandSurchargeResponse:
-    """Calculate demand surcharge for given peak demand."""
+    """Calculate the monthly demand charge and its per-kWh surcharge for a peak demand.
+
+    Uses the tariff's highest-rate demand charge in its version in force today, on the
+    DNSP's local date. `peak_demand_kw` is read in the tariff's demand unit, returned
+    as `demand_unit` (`kW` or `kVA`); the parameter keeps its name. A tariff with no
+    demand charge returns 400.
+    """
     tariff_obj = get_tariff_detail(db, dnsp, tariff)
     if not tariff_obj:
         raise HTTPException(

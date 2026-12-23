@@ -16,7 +16,12 @@ class DnspDemandMethodology(BaseModel):
     dnsp_name: str = Field(description="DNSP name")
     has_demand_tariffs: bool = Field(description="Whether this DNSP offers demand tariffs")
     tariff_code: str | None = Field(
-        default=None, description="Code of the tariff this entry describes"
+        default=None,
+        description=(
+            "Code of the tariff this entry describes: of the DNSP's tariffs in force with a "
+            "demand charge, residential first, then open to new customers first, then by "
+            "code. null for a DNSP with no demand tariff"
+        ),
     )
     measurement_method: str | None = Field(
         default=None, description="How peak demand is measured"
@@ -39,7 +44,10 @@ class DnspDemandMethodology(BaseModel):
     )
     rate_units: list[str] | None = Field(
         default=None,
-        description="Every demand rate unit across the DNSP's demand tariffs in force",
+        description=(
+            "Every demand rate unit across the DNSP's demand tariffs in force, sorted. "
+            "null for a DNSP with no demand tariff"
+        ),
     )
     calculation_example: str | None = Field(
         default=None, description="Worked example of how the demand charge is calculated"
@@ -180,7 +188,8 @@ def demand_methodology(db: Session = Depends(get_db)) -> DemandMethodologyRespon
     Demand charges vary significantly between DNSPs in their measurement method,
     time windows, applicable days, and seasonal applicability. This endpoint
     provides a human-readable explanation of each DNSP's methodology to help
-    API consumers correctly interpret and use demand tariff data.
+    API consumers correctly interpret and use demand tariff data. Each entry describes
+    one of the DNSP's tariffs in force today, on its local date, named in `tariff_code`.
     """
     dnsps = db.query(Dnsp).order_by(Dnsp.name).all()
     dnsp_methods = []

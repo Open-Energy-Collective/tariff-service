@@ -126,7 +126,10 @@ def list_tariffs(
     dnsp_code: str = Path(..., json_schema_extra={"example": "energex"}),
     db: Session = Depends(get_db),
 ) -> list[TariffSummaryResponse]:
-    """List all active tariffs for a DNSP."""
+    """List the tariffs in force today for a DNSP, one version per code, ordered by code.
+
+    Today is the DNSP's local date. 404 when the DNSP has no tariff in force.
+    """
     tariffs = get_tariffs_for_dnsp(db, dnsp_code)
     if not tariffs:
         raise HTTPException(status_code=404, detail=f"No tariffs found for DNSP '{dnsp_code}'")
@@ -150,7 +153,11 @@ def get_tariff(
     tariff_code: str = Path(..., json_schema_extra={"example": "3900"}),
     db: Session = Depends(get_db),
 ) -> TariffDetailResponse:
-    """Get full tariff detail (current active version)."""
+    """Get the full detail of a tariff's version in force today, on the DNSP's local date.
+
+    Rates, demand charges and export terms, each window on the tariff's `time_basis`
+    clock. 404 when no version is in force.
+    """
     tariff = get_tariff_detail(db, dnsp_code, tariff_code)
     if not tariff:
         raise HTTPException(
@@ -166,7 +173,7 @@ def get_tariff_versions(
     tariff_code: str = Path(..., json_schema_extra={"example": "3900"}),
     db: Session = Depends(get_db),
 ) -> list[TariffDetailResponse]:
-    """Get all versions of a tariff (newest first)."""
+    """Get every stored version of a tariff, newest `effective_from` first."""
     tariffs = get_tariff_history(db, dnsp_code, tariff_code)
     if not tariffs:
         raise HTTPException(
