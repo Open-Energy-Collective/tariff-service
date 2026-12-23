@@ -17,8 +17,9 @@ that date (see `tariff-service@2486cff:.agent/status.md`'s 2026-08-11 entry).
   and June to August. Every day, as for residential customers.
 - Demand charges carry `billed_months`, the months a charge is billed when they differ from the
   months it is measured in, on tariff detail, history and demand-windows `charges`.
-- `public_holidays` value `calendar`: a public holiday takes the weekend window. `measurement_method`
-  value `daily_window_avg`: the average of each day's demand in the window.
+- `public_holidays` value `calendar`: public holidays are ignored and the window follows the day of
+  the week. `measurement_method` value `daily_window_avg`: the average of each day's demand in the
+  window.
 - Essential Energy BLND3AO, BHND3AO and BSSD3AO shoulder and off-peak demand charges, and the
   Energex 7200 shoulder demand charge. These tariffs now have a demand window at all hours, or all
   but 11:00 to 13:00 for Energex 7200, so `windows` and `in_demand_window` cover them.
@@ -31,8 +32,9 @@ that date (see `tariff-service@2486cff:.agent/status.md`'s 2026-08-11 entry).
 - SA Power Networks LBAD peak `measurement_method` is `daily_window_avg`, was `30min_max`, also in
   the legacy `demand` object. Jemena A230 is `30min_max`, was `rolling_12month_max`; the schedule
   states no interval.
-- Demand methodology explanations for rolling 12-month charges say "highest over the last 12
-  months", and `daily_window_avg` charges have their own explanation.
+- Demand methodology explanations for rolling 12-month charges say the peak is the highest over
+  the last 12 months, not only in the billing month, and `daily_window_avg` charges have their own
+  explanation.
 - Rate `period` is a closed set of ten names, listed in the API docs and README. `solar_soak`,
   `saver` and `solar_sponge` are the same kind of midday window. The seed build refuses any other
   name, measurement method or holiday rule.
