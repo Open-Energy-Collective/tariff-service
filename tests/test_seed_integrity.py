@@ -1179,3 +1179,10 @@ def test_ea025_peak_only_in_the_source_high_season(seed_client, month):
 def test_ea025_peak_window_matches_the_source(seed_client, hhmm, period):
     response = current_rate(seed_client, "ausgrid", "EA025", f"2026-07-18T{hhmm}:00")
     assert response.json()["period"] == period
+
+
+def test_second_export_row_fails_seed_build():
+    seed = full_seed()
+    tariff = seed["tariffs"][0]
+    tariff["exports"] = [{"credit_rate": 0.07}, {"charge_rate": 0.01}]
+    assert_populate_rejects(seed, f"{tariff['dnsp']}/{tariff['code']}: more than one exports row")

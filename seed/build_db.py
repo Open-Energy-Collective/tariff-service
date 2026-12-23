@@ -201,6 +201,9 @@ def validate_tariff_fields(seed_files: list[dict]) -> None:
             if len(units) > 1:
                 raise ValueError(f"{name}: demand charges mix units {sorted(map(str, units))}")
 
+            if len(exports) > 1:
+                # current-rate and its allowance terms describe one row.
+                raise ValueError(f"{name}: more than one exports row")
             for export in exports:
                 if (
                     export.get("free_threshold_kwh") is not None

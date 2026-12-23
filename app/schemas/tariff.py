@@ -357,6 +357,41 @@ class DemandChargeInForce(BaseModel):
     active: bool = Field(description="Whether the datetime falls inside this charge's window")
 
 
+class ExportInForce(BaseModel):
+    credit_rate: float | None = Field(
+        description=(
+            "$/kWh earned per exported kWh at this time. Null outside the credit window, "
+            "its months, days and public holiday rule, or when the tariff pays no credit"
+        )
+    )
+    charge_rate: float | None = Field(
+        description=(
+            "$/kWh charged per exported kWh above the free allowance at this time. Null "
+            "outside the charge window, its months, days and public holiday rule, or when "
+            "the tariff charges nothing"
+        )
+    )
+    free_threshold_kwh: float | None = Field(
+        description=(
+            "Free export allowance before charge_rate applies. The service does not hold "
+            "metered exports, so the client keeps the balance. Null when charge_rate is null"
+        )
+    )
+    free_threshold_period: str | None = Field(
+        description=(
+            "Period the free export allowance is counted over, e.g. 'day'. "
+            "Null when charge_rate is null"
+        )
+    )
+    free_threshold_rollover: str | None = Field(
+        description=(
+            "Whether unused allowance carries over: 'none', 'billing_period' or "
+            "'billing_period_like_days', as on /tariffs/{dnsp}/{code}. "
+            "Null when charge_rate is null"
+        )
+    )
+
+
 class CurrentRateResponse(BaseModel):
     dnsp: str = Field(description="DNSP code")
     tariff: str = Field(description="Tariff code")
@@ -390,6 +425,12 @@ class CurrentRateResponse(BaseModel):
         )
     )
     unit: str = Field(default="$/kWh", description="Unit for the rate field")
+    export: ExportInForce | None = Field(
+        description=(
+            "Export pricing in force at this time. Null when the tariff version has no "
+            "export pricing"
+        )
+    )
 
 
 class DemandSurchargeRequest(BaseModel):

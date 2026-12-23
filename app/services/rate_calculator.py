@@ -125,10 +125,16 @@ def demand_charges_at(
     return in_force
 
 
-def _charge_parts(
-    charge: TariffDemandCharge, day: date, clock: TariffClock
+def _window_parts(
+    start: str,
+    end: str,
+    days: str,
+    public_holidays: str | None,
+    months: str | None,
+    day: date,
+    clock: TariffClock,
 ) -> list[tuple[datetime, datetime]]:
-    """The spans `charge` covers on `day` of `clock`, as instants, each inside that date.
+    """The spans a window covers on `day` of `clock`, as instants, each inside that date.
 
     window_applies as intervals. A window is a set of times on the tariff's clock, and
     an instant is in it when the clock reads `day` and one of those times there. On a
@@ -139,17 +145,32 @@ def _charge_parts(
     day. test_matches_is_in_demand_window_every_minute and
     test_windows_agree_with_active_every_15_minutes_across_transitions guard the match.
     """
-    if not is_season_match(charge.months, day.month):
+    if not is_season_match(months, day.month):
         return []
-    if not day_applies(charge.days, charge.public_holidays, day, clock.state):
+    if not day_applies(days, public_holidays, day, clock.state):
         return []
-    ws, we = parse_time(charge.start), parse_time(charge.end)
+    ws, we = parse_time(start), parse_time(end)
     midnight = time(0, 0)
     if ws == we:
         return clock.spans(day, midnight, None)
     if ws < we:
         return clock.spans(day, ws, we)
     return clock.spans(day, midnight, we) + clock.spans(day, ws, None)
+
+
+def _charge_parts(
+    charge: TariffDemandCharge, day: date, clock: TariffClock
+) -> list[tuple[datetime, datetime]]:
+    """_window_parts of one demand charge row."""
+    return _window_parts(
+        charge.start,
+        charge.end,
+        charge.days,
+        charge.public_holidays,
+        charge.months,
+        day,
+        clock,
+    )
 
 
 def merge_demand_stretches(
@@ -241,6 +262,49 @@ def charge_windows(
         if spans:
             result.append((rows[0], spans))
     return result
+
+
+def export_spans(
+    tariff: Tariff, start: datetime, end: datetime
+) -> list[tuple[datetime, datetime, str, float]]:
+    """The export credit and charge windows of a tariff version within [start, end).
+
+    Each is (start, end, kind, rate), kind 'credit' or 'charge', rate in $/kWh.
+    Windows are matched on the tariff's clock as demand windows are, half-open,
+    clipped to the range and sorted by start, as aware datetimes in the DNSP's local
+    offset. A window missing its start, end or rate gives no span.
+    """
+    clock = clock_for(tariff)
+    lo, hi = start.astimezone(UTC), end.astimezone(UTC)
+    first, last = clock.wall(lo).date(), clock.wall(hi).date()
+    found: list[tuple[datetime, datetime, str, float]] = []
+    for row in tariff.exports:
+        for kind, rate, ws, we, months in (
+            (
+                "credit",
+                row.credit_rate,
+                row.credit_window_start,
+                row.credit_window_end,
+                row.credit_season_months,
+            ),
+            (
+                "charge",
+                row.charge_rate,
+                row.charge_window_start,
+                row.charge_window_end,
+                row.charge_season_months,
+            ),
+        ):
+            if rate is None or ws is None or we is None:
+                continue
+            spans: list[tuple[datetime, datetime]] = []
+            day = first
+            while day <= last:
+                parts = _window_parts(ws, we, row.days, row.public_holidays, months, day, clock)
+                spans += [(max(s, lo), min(e, hi)) for s, e in parts]
+                day += timedelta(days=1)
+            found += [(s, e, kind, rate) for s, e in join_spans(spans, clock.zone)]
+    return sorted(found, key=lambda span: (span[0].astimezone(UTC), span[2]))
 
 
 def _window_hours_per_month(row: TariffDemandCharge, days_in_month: int) -> float:

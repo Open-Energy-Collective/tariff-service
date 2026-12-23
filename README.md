@@ -73,6 +73,13 @@ allowances and does not calculate export charges in dollars.
 is true only inside one of the charge's windows, and `in_demand_window` is true when any entry is
 active.
 
+`/api/v1/calculate/current-rate` also returns `export`, the export pricing in force at that time, or
+null when the tariff version has none. `credit_rate` and `charge_rate` are $/kWh, each null outside
+its window, months, `days` and public holiday rule. `charge_rate` applies above the free allowance
+given by `free_threshold_kwh`, `free_threshold_period` and `free_threshold_rollover`, all three null
+when `charge_rate` is null. The allowance balance is the client's: the service holds no metered
+exports.
+
 `/api/v1/calculate/demand-surcharge` reads `peak_demand_kw` in the tariff's demand unit and returns
 `demand_unit` (`kW` or `kVA`), the unit of `demand_rate`. The parameter keeps its name. A tariff with
 no demand charge returns 400. Each `/api/v1/docs/demand-methodology` entry names the tariff it describes
