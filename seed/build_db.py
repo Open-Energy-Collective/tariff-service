@@ -210,9 +210,10 @@ def validate_tariff_fields(seed_files: list[dict]) -> None:
 
 
 def validate_charge_groups(seed_files: list[dict]) -> None:
-    """Raise ValueError unless the rows of each demand charge agree.
+    """Raise ValueError unless the rows of each demand charge agree and it is billed in full.
 
-    Rows of one tariff version with equal period and months are one charge.
+    Rows of one tariff version with equal period and months are one charge. A
+    `billed_months` list holds every month of `months`, null being all twelve.
     """
     for data in seed_files:
         for tariff in data.get("tariffs", []):
@@ -226,6 +227,13 @@ def validate_charge_groups(seed_files: list[dict]) -> None:
                         raise ValueError(
                             f"{name}: demand charge {charge['period']} rows differ in {field}"
                         )
+                billed = charge.get("billed_months")
+                unbilled = set(charge.get("months") or range(1, 13)) - set(billed or ())
+                if billed and unbilled:
+                    raise ValueError(
+                        f"{name}: demand charge {charge['period']} billed_months omits "
+                        f"months {sorted(unbilled)}"
+                    )
 
 
 def populate(session: Session, seed_files: list[dict]) -> None:

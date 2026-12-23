@@ -587,3 +587,14 @@ def test_group_spans_version_change_once(monkeypatch):
     ]
     got = charges_across_june_30(monkeypatch, *versions)
     assert [(c.start, len(spans)) for c, spans in got] == [("07:00", 4)]
+
+
+def test_version_change_in_a_later_row_is_two_entries(monkeypatch):
+    late, early = shoulder_rows()
+    late.end = "21:00"
+    versions = [
+        (date(2026, 1, 1), tariff_of(*shoulder_rows())),
+        (date(2026, 7, 1), tariff_of(late, early)),
+    ]
+    got = charges_across_june_30(monkeypatch, *versions)
+    assert [(c.start, len(spans)) for c, spans in got] == [("07:00", 2), ("07:00", 2)]

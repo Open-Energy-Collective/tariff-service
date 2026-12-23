@@ -55,11 +55,11 @@ rate depends on consumption.
 |---|---|
 | `tariff_class` | `residential`, `business` or `large`, as the DNSP's price list states it. Also on the list endpoint |
 | `closed_to_new_customers` | True when the price list marks the tariff closed: existing customers keep it, new customers cannot take it. Also on the list endpoint |
-| `demand_charges` | Every demand charge of the tariff. Each has `period`, `rate` ($ per `unit` per month), `unit` (`kW` or `kVA`), `start`, `end`, `days`, `public_holidays`, `months` (null is all year), `measurement_method` and `peak_period` (`month` or `rolling_12_months`). Empty when the tariff has none |
+| `demand_charges` | Every demand charge of the tariff. Each has `period`, `rate` ($ per `unit` per month), `unit` (`kW` or `kVA`), `start`, `end`, `days`, `public_holidays`, `months` (null is all year), `billed_months` (the months the charge is billed, null the same as `months`), `measurement_method` and `peak_period` (`month` or `rolling_12_months`). Rows of one tariff version with equal `period` and `months` are one charge measured over each row's window, with the same `rate`, `unit`, `measurement_method`, `peak_period` and `billed_months`. `public_holidays` is `included`, `excluded` or `calendar` (holidays ignored, the window follows the day of the week), or null for an all-days window. `measurement_method` is `30min_avg`, `30min_max`, `monthly_peak` or `daily_window_avg` (each day's average demand over the window, the highest day being the peak). Empty when the tariff has none |
 | `demand` | The highest-rate charge, a tie going to the earliest start, with that charge's `unit` (`kW` or `kVA`). Null when the tariff has no demand charge. Its 0.8.0 fields are unchanged and a later release removes it. Read `demand_charges` instead |
 | `time_basis` | `local` (daylight saving applies) or `standard` (standard time all year). Applies to every energy, demand and export window of the tariff |
 | `prices_expected_until` | Date until which the prices are expected to hold, or null. Informational. It does not change which version is in force |
-| `rates[].public_holidays`, `export[].public_holidays` | `included` or `excluded`, or null for an all-days window. Whether a weekday or weekend window applies on a public holiday |
+| `rates[].public_holidays`, `export[].public_holidays` | `included`, `excluded` or `calendar`, or null for an all-days window. Whether a weekday or weekend window applies on a public holiday |
 | `export[].charge_season_months` | Months (1 to 12) when the export charge applies, beside `credit_season_months` for the credit. null means every month |
 | `export[].free_threshold_period`, `export[].free_threshold_rollover` | The period the free export allowance is counted over (`day` or `year`), and whether unused allowance carries over (`none`, `billing_period`, `billing_period_like_days`). Both are null when there is no allowance |
 
@@ -68,7 +68,7 @@ allowances and does not calculate export charges in dollars.
 
 `/api/v1/calculate/current-rate` also returns `demand_charges`: every charge billed on the date (by
 `billed_months`, or `months` where null), each with `period`, `rate`, `unit`, `peak_period` and
-`active`. Rows of `demand_charges` sharing `period` and `months` are one charge and one entry. `active`
+`active`. Rows of a tariff's `demand_charges` sharing `period` and `months` are one charge and one entry. `active`
 is true only inside one of the charge's windows, and `in_demand_window` is true when any entry is
 active.
 

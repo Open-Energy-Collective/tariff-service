@@ -69,6 +69,10 @@ MEASUREMENT_EXPLANATIONS = {
         "the demand window during the billing month. This is typically the single "
         "highest 30-minute reading your meter records during peak hours."
     ),
+    "daily_window_avg": (
+        "The average power draw ({unit}) over the demand window on each day. The "
+        "measured peak is the highest daily value during the billing month."
+    ),
 }
 
 # The same methods for a charge whose peak_period is rolling_12_months.
@@ -82,6 +86,11 @@ ROLLING_MEASUREMENT_EXPLANATIONS = {
         "The maximum power draw ({unit}) recorded in any 30-minute interval within "
         "the demand window over the last 12 months. The chargeable value is the highest "
         "30-minute reading in those 12 months, not only in the billing month."
+    ),
+    "daily_window_avg": (
+        "The average power draw ({unit}) over the demand window on each day. The "
+        "measured peak is the highest daily value over the last 12 months, not only in "
+        "the billing month."
     ),
 }
 

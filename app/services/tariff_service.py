@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.models.tariff import Dnsp, Tariff, TariffDemandCharge
 from app.services.rate_calculator import (
+    charge_groups,
     charge_windows,
     demand_charge_order,
     join_spans,
@@ -91,12 +92,15 @@ def demand_windows_in_force(
     return None if per_charge is None else merge_charge_windows(per_charge, tz)
 
 
-def _charge_key(charge: TariffDemandCharge) -> tuple:
-    """The published fields of a charge's first row: equal keys are the same charge."""
-    return (
-        charge.period, charge.rate, charge.unit, charge.start, charge.end, charge.days,
-        charge.public_holidays, charge.months, charge.measurement_method, charge.peak_period,
-        charge.billed_months,
+def _charge_key(rows: list[TariffDemandCharge]) -> frozenset[tuple]:
+    """The published fields of every row of a charge: equal keys are the same charge."""
+    return frozenset(
+        (
+            row.period, row.rate, row.unit, row.start, row.end, row.days,
+            row.public_holidays, row.months, row.measurement_method, row.peak_period,
+            row.billed_months,
+        )
+        for row in rows
     )
 
 
@@ -113,7 +117,7 @@ def demand_charge_windows_in_force(
     lo, hi = start.astimezone(UTC), end.astimezone(UTC)
     last = hi.astimezone(tz).date()
     day = lo.astimezone(tz).date()
-    entries: dict[tuple, tuple[TariffDemandCharge, list[tuple[datetime, datetime]]]] = {}
+    entries: dict[frozenset, tuple[TariffDemandCharge, list[tuple[datetime, datetime]]]] = {}
     while day <= last:
         next_day = day + timedelta(days=1)
         day_start = datetime.combine(day, time(0, 0), tzinfo=tz).astimezone(UTC)
@@ -123,8 +127,9 @@ def demand_charge_windows_in_force(
             version = get_tariff_detail(db, dnsp_code, tariff_code, on=day)
             if version is None:
                 return None
+            keys = {rows[0]: _charge_key(rows) for rows in charge_groups(version)}
             for charge, spans in charge_windows(version, s, e):
-                entries.setdefault(_charge_key(charge), (charge, []))[1].extend(spans)
+                entries.setdefault(keys[charge], (charge, []))[1].extend(spans)
         day = next_day
     joined = [(charge, join_spans(spans, tz)) for charge, spans in entries.values()]
     return sorted(

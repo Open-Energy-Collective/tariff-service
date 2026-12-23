@@ -41,7 +41,10 @@ class TariffDemandResponse(BaseModel):
             "'30min_avg' = average demand over the highest 30-minute interval "
             "(used by Energex); "
             "'30min_max' = maximum demand in any 30-minute interval "
-            "(used by Ausgrid). "
+            "(used by Ausgrid); "
+            "'monthly_peak' = the month's highest demand in the window; "
+            "'daily_window_avg' = each day's average demand over the window, the highest "
+            "day being the peak. "
             "The measured value (in unit, kW or kVA) is multiplied by the rate to produce "
             "the monthly demand charge."
         )

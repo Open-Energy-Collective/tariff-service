@@ -19,7 +19,11 @@ from sqlalchemy.orm import Session
 from app.database import Base
 from app.database import engine as app_engine
 from app.models.tariff import Dnsp, Tariff, TariffDemandCharge, TariffExport, TariffRate
-from app.schemas.tariff import CurrentRateResponse, TariffRateResponse
+from app.schemas.tariff import (
+    CurrentRateResponse,
+    TariffDemandResponse,
+    TariffRateResponse,
+)
 from app.services.rate_calculator import get_current_rate
 from app.services.window_match import clock_for, window_applies
 from seed import build_db
@@ -500,6 +504,23 @@ def test_equal_rows_and_other_months_are_accepted(change):
     with Session(engine) as session:
         populate(session, [grouped_seed(**change)])
         assert session.query(TariffDemandCharge).count() == 2
+
+
+@pytest.mark.parametrize(
+    ("months", "billed"), [([11, 12, 1], [11, 12]), (None, [11, 12, 1, 2, 3])]
+)
+def test_billed_months_omitting_a_charged_month_fails(months, billed):
+    """A month the charge is measured in must be billed; null months is every month."""
+    seed = full_seed()
+    seed["tariffs"][0]["demand_charges"][0].update(months=months, billed_months=billed)
+    assert_populate_rejects(seed, r"x/T.*peak.*billed_months")
+
+
+def test_demand_method_description_names_every_method():
+    """The legacy `demand` object lists every measurement_method a client can receive."""
+    description = TariffDemandResponse.model_fields["measurement_method"].description
+    for method in build_db.MEASUREMENT_METHODS:
+        assert f"'{method}'" in description, method
 
 
 def test_billed_months_round_trip(client):
