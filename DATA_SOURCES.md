@@ -58,7 +58,7 @@ Seasonal peak pricing, no shoulder:
 - **Peak**: 15:00-21:00 in the high season, every day for residential tariffs and working weekdays for small business
 - **High season**: November to March and June to August. April, May, September and October are all off-peak
 - **Off-peak**: all other times
-- **Demand window** (EA111, EA116, EA251, EA256): the peak window, high season only. Maximum 30-minute interval in the window; the price list and TSS state no interval, so the seeded `30min_max` stands
+- **Demand window** (EA111, EA116, EA251, EA256): the peak window, high season only. Monthly maximum demand in any half-hour interval in the window (ES7 section 3.7.2), seeded as `30min_max`
 - **Capacity window** (EA302, EA305, EA310, EA370, EA390): 15:00-21:00 working weekdays, all year, while their peak energy rate stays high season only (revised TSS explanatory statement 2024-29, Table 11 note, p. 40; `knowledge/documents/ausgrid/2026-10-21-revised-tss-explanatory-statement-2024-29.md`)
 - **Capacity unit and peak period**: EA302 per kW; EA305, EA310, EA370 and EA390 per kVA (c/kVA/day x 30 / 100, `unit` `kVA`). All five charge on the highest peak-window demand of the prior 12 months (`peak_period` `rolling_12_months`)
 - **Export (EA029)**: charge 1.2320 c/kWh 10:00-15:00 and reward 3.8551 c/kWh 16:00-21:00, every day, all year, for residential and small business alike (ES7 section 3.6). The charge applies above the basic export level of 6.85 kWh per day times the days in the billing period, seeded as `free_threshold_period` `day` with `billing_period` rollover (ES7 section 3.6; TSS explanatory statement section 4.1, footnote 10). Rates from the price list (`knowledge/documents/ausgrid/2026-10-21-network-price-list-2026-27.md`), which states no windows
@@ -173,8 +173,8 @@ Sun Soaker (SS) tariffs:
 | Source | Notes |
 |--------|-------|
 | **[Tariff Price List 2026-27, v1.0][sapn-price-list] (authoritative)** | NUoS rates, Table 1. PDF. `knowledge/documents/sa-power-networks/2026-10-21-tariff-price-list-2026-27.md` |
-| [Annual Pricing Proposal Overview 2026-27][sapn-app] | AER-approved NUoS schedule. PDF. `knowledge/documents/sa-power-networks/2026-12-23-annual-pricing-proposal-overview-2026-27.md` |
-| Customer overview 2026-27, from the [pricing and tariffs page][sapn-pricing] | Windows and export terms, Tables 2 to 5. PDF. `knowledge/documents/sa-power-networks/2026-10-21-customer-overview-2026-27.md` |
+| [Annual Pricing Proposal Overview 2026-27][sapn-app] | July 2026 edition, with the NUoS schedule in Table 9. PDF. `knowledge/documents/sa-power-networks/2026-12-23-annual-pricing-proposal-overview-2026-27.md` |
+| Annual Pricing Proposal Overview 2026-27, March 2026 edition (the customer overview), from the [pricing and tariffs page][sapn-pricing] | Windows and export terms, Tables 2 to 5. PDF. `knowledge/documents/sa-power-networks/2026-10-21-customer-overview-2026-27.md` |
 
 ### Tariff Codes (SA Power Networks)
 
@@ -206,7 +206,7 @@ time (ACST/ACDT), except BSR, which is standard time (ACST) (#68, Table 4).
 - **RTOU**: off-peak 00:00-06:00, solar sponge 10:00-16:00, peak all other times; no shoulder
 - **RESELE**: peak 17:00-21:00 and solar sponge 10:00-16:00, all days; shoulder all other times; no off-peak (Table 2)
 - **SBTOU, MBTOUD**: peak 17:00-21:00 all days November to March; shoulder 07:00-17:00 workdays November to March and 07:00-21:00 workdays April to October; off-peak all other times
-- **SBELE**: peak 17:00-21:00 all days; shoulder 07:00-10:00 and 16:00-17:00 workdays; off-peak all other times (Table 4). Off-peak $0.1072/kWh and shoulder $0.1875/kWh, from the NUoS schedule's Off-Peak and Shoulder columns (Table 9)
+- **SBELE**: peak 17:00-21:00 all days; shoulder 07:00-10:00 and 16:00-17:00 workdays; off-peak all other times (Table 4). Off-peak $0.1072/kWh and shoulder $0.1875/kWh, from the Off-Peak and Shoulder columns of the overview's NUoS schedule (Table 9)
 - **MBTOUD demand**: anytime, per kVA, highest 30-minute interval in the last 12 months (`peak_period` `rolling_12_months`)
 - **LBAD**: energy peak 07:00-21:00 workdays, off-peak all other times. Peak demand per kVA, 17:00-21:00 all days November to March (non-CBD; CBD 11:00-17:00 workdays), on the highest daily average demand of the last 12 months (`measurement_method` `daily_window_avg`), measured in `months` 11, 12, 1, 2, 3 and billed all year (`billed_months` 1 to 12). Anytime demand 0.0630 $/kVA/day (1.89 $/kVA/month) on the highest 30-minute interval of the last 12 months
 
@@ -316,7 +316,7 @@ decision, not on data.
 Residential CER (CRCER, and PRCER and URCER below), Table 4 of each DNSP's 2026-27 pricing
 document, every day, local time:
 
-- **Peak**: 16:00-21:00, one rate December to February and June to August (season `high`), another March to May and September to November (season `low`). Table 4 labels the second "Peak energy (shoulder)" and United Energy's workbooks "Peak Shld Import"; both are seeded as period `peak`, since they share the window
+- **Peak**: 16:00-21:00, one rate December to February and June to August (season `high`), another March to May and September to November (season `low`). Table 4 labels the second "Peak energy (shoulder)" and United Energy's SCS pricing model "Peak Shld Import"; both are seeded as period `peak`, since they share the window
 - **Saver**: 11:00-16:00
 - **Off-peak**: 21:00-11:00
 - **Peak export credit**: 16:00-21:00, December to February and June to August
@@ -325,8 +325,8 @@ document, every day, local time:
 Dedicated circuits (CDS, and DD1 and LVDed below): seeded with an all-day `controlled_load`
 window, since the Tariff Summary gives the rate in the off-peak column with no window and the
 rate is the same at any hour. Table 4 of each pricing document says the circuit runs on a
-time switch at the site. Powercor's revised TSS 2026-31 gives typical hours: 8 h a day for hot
-water and 10 h for slab heating, at times set by local demand management, daytime or night.
+time switch at the site. For CDS, CitiPower's Table 4 says hot water switching times vary with
+local demand management, and slab heating typically switches between 00:00 and 07:00.
 
 [citipower-pricing]: https://www.aer.gov.au/system/files/2026-05/CitiPower%20%E2%80%93%202026%E2%80%9327%20%E2%80%93%20Pricing%20%E2%80%93%207%20May%202026.pdf
 [citipower-summary]: https://media.powercor.com.au/documents/Network-pricing/CitiPower-FINAL-2026-27-Tariff-Summary-07-May-2026-PUBLIC.xlsx
@@ -363,7 +363,7 @@ Not seeded, as for CitiPower: NDD, NDM, NDMO and every large, HV and sub-transmi
 - **PRSTOU**: the CitiPower CRSTOU windows
 - **PRCER**: the CitiPower CRCER windows, export terms and season months
 - **NDTOU**: peak 09:00-21:00 weekdays (checked against Powercor's TSS compliance document text), off-peak all other times
-- **DD1**: as CitiPower's dedicated circuits; typically 8 h a day for hot water and 10 h for slab heating (revised TSS 2026-31)
+- **DD1**: as CitiPower's dedicated circuits; typically 8 h a day for hot water and 10 h for slab heating, at times set by local demand management, daytime or night (revised TSS 2026-31)
 
 [powercor-pricing]: https://www.aer.gov.au/system/files/2026-05/Powercor%20%E2%80%93%202026%E2%80%9327%20%E2%80%93%20Pricing%20%E2%80%93%207%20May%202026.pdf
 [powercor-summary]: https://media.powercor.com.au/documents/Network-pricing/Powercor-FINAL-2026-27-Tariff-Summary-07-May-2026-PUBLIC.xlsx
@@ -414,8 +414,8 @@ Not seeded, as for CitiPower: LVMKW1R, UMBD, UMBO and every large and HV tariff.
 
 | Source | Notes |
 |--------|-------|
-| **[Schedule of Electricity Network Charges 2026-27][evo-schedule] (authoritative)** | AER-approved schedule. PDF, June 2026, version 2. `knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27.md` |
-| [Schedule of Charges including LFiT][evo-lfit] | The same charges with the LFiT adjustment (3.035 c/kWh). Excel. `knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-incl-lfit-2026-27.md` |
+| **[Schedule of Electricity Network Charges 2026-27][evo-schedule] (authoritative)** | AER-approved schedule. PDF. Every c/kWh charge includes the ACT Large-scale Feed-in Tariff (LFiT) cost, 3.035 c/kWh; no ex-LFiT rate is published. `knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27.md` |
+| [Schedule of Charges including LFiT][evo-lfit] | Excel edition of the same LFiT-inclusive charges. `knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-incl-lfit-2026-27.md` |
 | [Revised TSS 2024-29][evo-tss] | Defines the winter months. `knowledge/documents/evoenergy/2026-10-23-revised-tss-2024-29.md` |
 
 ### Tariff Codes (Evoenergy)

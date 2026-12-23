@@ -27,8 +27,11 @@ def _utcnow() -> datetime:
 
 
 def dnsp_today(timezone: str, now: datetime | None = None) -> date:
-    """The date on the DNSP's clock at `now` (default: the current instant) (#98)."""
-    return (now or _utcnow()).astimezone(ZoneInfo(timezone)).date()
+    """The date on the DNSP's clock at `now`, an aware instant (default: the current one) (#98)."""
+    instant = now or _utcnow()
+    if instant.tzinfo is None:
+        raise ValueError("dnsp_today needs an aware datetime")
+    return instant.astimezone(ZoneInfo(timezone)).date()
 
 
 def _dnsp_timezone(db: Session, dnsp_code: str) -> str | None:

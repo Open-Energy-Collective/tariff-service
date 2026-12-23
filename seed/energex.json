@@ -649,7 +649,7 @@
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.651,
       "source_url": "https://www.energex.com.au/__data/assets/excel_doc/0010/1985968/Energex-2026-27-Network-Price-List-Updated-for-Sch-8.xlsx",
-      "last_verified": "2026-07-20T00:00:00+10:00",
+      "last_verified": "2026-12-24T00:00:00+10:00",
       "verified_by": "official_price_list",
       "demand_charges": [],
       "rates": [
