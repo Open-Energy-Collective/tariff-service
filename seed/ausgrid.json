@@ -238,25 +238,26 @@
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0,
       "source_url": "https://aopt-p-001.sitecorecontenthub.cloud/api/public/content/a6b7b18dc0e84cda9ab067f61a6bbab7?v=21f13674",
-      "last_verified": "2026-07-20T00:00:00+10:00",
+      "last_verified": "2026-12-23T00:00:00+11:00",
       "verified_by": "official_price_list",
       "demand_charges": [],
       "rates": [],
       "exports": [
         {
           "credit_rate": 0.03855,
-          "credit_window_start": null,
-          "credit_window_end": null,
-          "credit_season_months": null,
+          "credit_window_start": "16:00",
+          "credit_window_end": "21:00",
+          "credit_season_months": [1, 2, 3, 6, 7, 8, 11, 12],
           "charge_rate": 0.01232,
-          "charge_window_start": null,
-          "charge_window_end": null,
-          "free_threshold_kwh": null,
-          "free_threshold_period": null,
-          "free_threshold_rollover": null,
+          "charge_window_start": "10:00",
+          "charge_window_end": "15:00",
+          "free_threshold_kwh": 6.85,
+          "free_threshold_period": "day",
+          "free_threshold_rollover": "billing_period",
           "days": "all"
         }
-      ]
+      ],
+      "notes": "Export rates checked 2026-12-23 against knowledge/documents/ausgrid/2026-10-21-network-price-list-2026-27 (charge 1.2320 c/kWh, reward 3.8551 c/kWh, ex GST; it states no windows). Windows and allowance from knowledge/documents/ausgrid/2026-10-21-revised-tss-explanatory-statement-2024-29: charge 10:00-15:00; reward 16:00-21:00 in the peak period, which Table 11 (p. 40) puts in November to March and June to August; basic export level 2,500 kWh a year, set formally as 6.85 kWh per day in the billing period (.pdf, section 4.1, footnote 10), so unused allowance pools across the billing period. days all is the residential peak; a small business customer's peak is working weekdays."
     },
     {
       "dnsp": "ausgrid",

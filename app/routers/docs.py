@@ -69,14 +69,44 @@ MEASUREMENT_EXPLANATIONS = {
         "the demand window during the billing month. This is typically the single "
         "highest 30-minute reading your meter records during peak hours."
     ),
+    "daily_window_avg": (
+        "The average power draw ({unit}) over the demand window on each day. The "
+        "measured peak is the highest daily value during the billing month."
+    ),
+}
+
+# The same methods for a charge whose peak_period is rolling_12_months.
+ROLLING_MEASUREMENT_EXPLANATIONS = {
+    "30min_avg": (
+        "The average power draw ({unit}) over the highest 30-minute interval within "
+        "the demand window over the last 12 months. The chargeable value is the highest "
+        "30-minute average in those 12 months, not only in the billing month."
+    ),
+    "30min_max": (
+        "The maximum power draw ({unit}) recorded in any 30-minute interval within "
+        "the demand window over the last 12 months. The chargeable value is the highest "
+        "30-minute reading in those 12 months, not only in the billing month."
+    ),
+    "daily_window_avg": (
+        "The average power draw ({unit}) over the demand window on each day. The "
+        "measured peak is the highest daily value over the last 12 months, not only in "
+        "the billing month."
+    ),
 }
 
 MEASUREMENT_QUANTITY = {"kW": "power draw", "kVA": "apparent power"}
 
 
-def measurement_explanation(method: str | None, unit: str) -> str | None:
-    """The measurement text for `method`, worded in the tariff's demand unit."""
-    template = MEASUREMENT_EXPLANATIONS.get(method)
+def measurement_explanation(
+    method: str | None, unit: str, peak_period: str = "month"
+) -> str | None:
+    """The measurement text for `method` over `peak_period`, in the tariff's demand unit."""
+    templates = (
+        ROLLING_MEASUREMENT_EXPLANATIONS
+        if peak_period == "rolling_12_months"
+        else MEASUREMENT_EXPLANATIONS
+    )
+    template = templates.get(method)
     if template is None:
         return None
     return template.replace("power draw ({unit})", f"{MEASUREMENT_QUANTITY[unit]} ({unit})")
@@ -180,7 +210,7 @@ def demand_methodology(db: Session = Depends(get_db)) -> DemandMethodologyRespon
                 tariff_code=demand_tariff.code,
                 measurement_method=demand.measurement_method,
                 measurement_explanation=measurement_explanation(
-                    demand.measurement_method, demand.unit
+                    demand.measurement_method, demand.unit, demand.peak_period
                 ),
                 window=(
                     f"{demand.start} to {demand.end} "

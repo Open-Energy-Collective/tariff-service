@@ -10,7 +10,7 @@ seed/build_db.py builds from seed/*.json, not the conftest.py fixtures.
 2. Property sweep over every seeded demand tariff: window edges, season edges,
    day type, and surcharge_per_kwh = rate / window hours per month (#33).
 3. Every demand charge of every seeded demand tariff against its source (#62),
-   and strict xfails for source charges the model cannot hold yet.
+   including the charges held as two windows or a daily average (#70).
 """
 
 import json
@@ -222,7 +222,7 @@ SOURCE_CASES = [
         window=("00:00", "00:00"),
         days="all",
         season_months=None,
-        method="rolling_12month_max",
+        method="30min_max",
         inside="2026-07-22T03:00:00+10:00",
         outside="2026-07-25T12:00:00+10:00",  # anytime: still inside
         outside_expected=True,
@@ -518,6 +518,20 @@ def essential(peak: float) -> list[tuple]:
     return [dc(peak, "17:00", "20:00", "weekdays", holidays="included", unit="kVA")]
 
 
+def essential_three_rate(peak: float, shoulder: float, off_peak: float) -> list[tuple]:
+    """Peak, plus shoulder 07:00-17:00 and 20:00-22:00 weekdays and off-peak
+    22:00-07:00 weekdays and all weekend, each following the calendar day."""
+    return essential(peak) + [
+        dc(rate, start, end, days, holidays="calendar", unit="kVA", period=period)
+        for period, rate, start, end, days in (
+            ("shoulder", shoulder, "07:00", "17:00", "weekdays"),
+            ("shoulder", shoulder, "20:00", "22:00", "weekdays"),
+            ("off_peak", off_peak, "22:00", "07:00", "weekdays"),
+            ("off_peak", off_peak, "00:00", "00:00", "weekends"),
+        )
+    ]
+
+
 def powerwater(on: float, off: float) -> list[tuple]:
     """15:00-21:00 Monday to Friday including public holidays, On and Off Season."""
     return [
@@ -577,15 +591,23 @@ SOURCE_CHARGES: dict[tuple[str, str], tuple[str, list[tuple]]] = {
     # The kW variant, which the guide provides when the meter cannot publish kVA.
     ("energex", "7200"): (ENERGEX, [
         dc(15.459, "17:00", "20:00", "weekdays", holidays="included", method="30min_avg"),
+        *(
+            dc(4.08, start, end, days, holidays="calendar", period="shoulder", method="30min_avg")
+            for start, end, days in (
+                ("13:00", "17:00", "weekdays"),
+                ("20:00", "11:00", "weekdays"),
+                ("13:00", "11:00", "weekends"),
+            )
+        ),
     ]),
     ("energex", "8300"): (ENERGEX, [
         dc(13.913, "00:00", "00:00", unit="kVA", period="anytime", method="30min_avg"),
     ]),
     ("essential", "BLND1AR"): (ESSENTIAL, essential(5.1925)),
     ("essential", "BLND1AB"): (ESSENTIAL, essential(9.7035)),
-    ("essential", "BLND3AO"): (ESSENTIAL, essential(12.039)),
-    ("essential", "BHND3AO"): (ESSENTIAL, essential(11.5026)),
-    ("essential", "BSSD3AO"): (ESSENTIAL, essential(4.4388)),
+    ("essential", "BLND3AO"): (ESSENTIAL, essential_three_rate(12.039, 10.8924, 2.8541)),
+    ("essential", "BHND3AO"): (ESSENTIAL, essential_three_rate(11.5026, 10.4071, 3.1143)),
+    ("essential", "BSSD3AO"): (ESSENTIAL, essential_three_rate(4.4388, 3.1645, 1.2614)),
     ("evoenergy", "023"): (EVOENERGY, [
         dc(6.5424, "17:00", "21:00", "all", EVOENERGY_WINTER),
         dc(3.9249, "17:00", "21:00", "all", EVOENERGY_NON_WINTER),
@@ -595,7 +617,7 @@ SOURCE_CHARGES: dict[tuple[str, str], tuple[str, list[tuple]]] = {
         dc(13.2651, "07:00", "17:00", "weekdays", holidays="included", unit="kVA"),
     ]),
     ("jemena", "A230"): ("jemena/2026-10-21-network-tariff-schedule-2026-27.md", [
-        dc(6.49075, "00:00", "00:00", period="anytime", method="rolling_12month_max",
+        dc(6.49075, "00:00", "00:00", period="anytime", method="30min_max",
            peak_period="rolling_12_months"),
     ]),
     ("powerwater", "T5"): (POWERWATER, powerwater(16.7014, 3.9297)),
@@ -606,7 +628,7 @@ SOURCE_CHARGES: dict[tuple[str, str], tuple[str, list[tuple]]] = {
     ]),
     ("sapn", "LBAD"): (SAPN, [
         dc(10.224, "17:00", "21:00", "all", [11, 12, 1, 2, 3], unit="kVA",
-           peak_period="rolling_12_months"),
+           method="daily_window_avg", peak_period="rolling_12_months"),
         dc(1.89, "00:00", "00:00", unit="kVA", period="anytime",
            peak_period="rolling_12_months"),
     ]),
@@ -624,55 +646,51 @@ def test_demand_charges_match_source(seed_client, dnsp, code):
     assert sorted(map(as_charge, charges)) == sorted(expected)
 
 
-# Source charges the model cannot hold yet, so the seed leaves them out (#70).
-WEEKEND_HOLIDAY_GAP = (
-    "a weekends window that runs on weekend public holidays and not on weekday ones "
-    "has no public_holidays value"
-)
-TWO_WINDOW_GAP = "one charge measured over two windows has no single row"
-UNHELD_CHARGES = [
-    pytest.param(
-        "essential", code, period, rate,
-        marks=pytest.mark.xfail(reason=f"#70: {why}", strict=True),
-        id=f"essential-{code}-{period}",
-    )
+# Charges measured over two windows, which the seed holds as rows of one charge (#70).
+TWO_WINDOW_CHARGES = [
+    pytest.param("essential", code, period, rate, id=f"essential-{code}-{period}")
     for code, shoulder, off_peak in (
         ("BLND3AO", 10.8924, 2.8541),
         ("BHND3AO", 10.4071, 3.1143),
         ("BSSD3AO", 3.1645, 1.2614),
     )
-    for period, rate, why in (
-        ("shoulder", shoulder, f"shoulder 07:00-17:00 and 20:00-22:00 weekdays: {TWO_WINDOW_GAP}"),
-        ("off_peak", off_peak, f"off-peak 22:00-07:00 weekdays and all weekend: "
-                               f"{TWO_WINDOW_GAP}; {WEEKEND_HOLIDAY_GAP}"),
-    )
-] + [
-    pytest.param(
-        "energex", "7200", "shoulder", 4.08,
-        marks=pytest.mark.xfail(
-            reason=f"#70: shoulder 13:00-17:00 and 20:00-11:00 weekdays, 13:00-11:00 weekends: "
-            f"{TWO_WINDOW_GAP}; {WEEKEND_HOLIDAY_GAP}",
-            strict=True,
-        ),
-        id="energex-7200-shoulder",
-    ),
-]
+    for period, rate in (("shoulder", shoulder), ("off_peak", off_peak))
+] + [pytest.param("energex", "7200", "shoulder", 4.08, id="energex-7200-shoulder")]
 
 
-@pytest.mark.parametrize(("dnsp", "code", "period", "rate"), UNHELD_CHARGES)
-def test_source_charge_the_model_cannot_hold(seed_client, dnsp, code, period, rate):
+@pytest.mark.parametrize(("dnsp", "code", "period", "rate"), TWO_WINDOW_CHARGES)
+def test_two_window_source_charge_is_held(seed_client, dnsp, code, period, rate):
     charges = tariff_detail(seed_client, dnsp, code)["demand_charges"]
     assert any(c["period"] == period and c["rate"] == rate for c in charges)
 
 
-@pytest.mark.xfail(
-    reason="#70: LBAD peak demand is the highest daily average in the window, "
-    "which no measurement_method value names",
-    strict=True,
-)
 def test_lbad_peak_demand_is_a_daily_average(seed_client):
     demand = tariff_detail(seed_client, "sapn", "LBAD")["demand"]
-    assert demand["measurement_method"] not in ("30min_max", "30min_avg")
+    assert demand["measurement_method"] == "daily_window_avg"
+
+
+def test_lbad_peak_billed_all_year(seed_client):
+    """Measured November to March, billed every month: listed and inactive in June."""
+    response = seed_client.get(
+        "/api/v1/calculate/current-rate",
+        params={"dnsp": "sapn", "tariff": "LBAD", "datetime": "2027-06-15T18:00:00+09:30"},
+    )
+    assert response.status_code == 200
+    peaks = [c for c in response.json()["demand_charges"] if c["period"] == "peak"]
+    assert [(c["rate"], c["active"]) for c in peaks] == [(10.224, False)]
+
+    windows = seed_client.get(
+        "/api/v1/calculate/demand-windows",
+        params={
+            "dnsp": "sapn",
+            "tariff": "LBAD",
+            "start": "2027-06-15T00:00:00+09:30",
+            "end": "2027-06-16T00:00:00+09:30",
+        },
+    )
+    assert windows.status_code == 200
+    assert [c["period"] for c in windows.json()["charges"]] == ["anytime"]
+    assert [w["rate"] for w in windows.json()["windows"]] == [1.89]
 
 
 def test_weekend_public_holiday_matches_an_ordinary_weekend_day(seed_client):

@@ -21,7 +21,7 @@ from sqlalchemy.pool import StaticPool
 from app.database import Base, get_db
 from app.main import app
 from app.models.tariff import Dnsp, Tariff, TariffDemandCharge, TariffExport, TariffRate
-from app.routers.docs import described_tariff
+from app.routers.docs import described_tariff, measurement_explanation
 from seed.build_db import load_seed_files, populate, validate_tariff_fields
 
 FIXTURE = json.loads(
@@ -36,7 +36,11 @@ def seeded(session: Session, dnsp: str, code: str) -> Tariff:
 
 
 def test_demand_object_matches_0_8_0_for_every_tariff(seed_client):
-    """0.9.0 adds `unit` to `demand` (#71); every 0.8.0 field is unchanged."""
+    """0.9.0 adds `unit` to `demand` (#71); every 0.8.0 field is unchanged.
+
+    Exceptions from 0.12.0 (#70): Jemena A230 serves `30min_max`, was `rolling_12month_max`,
+    and SAPN LBAD serves `daily_window_avg`, was `30min_max`.
+    """
     assert len(FIXTURE["demand"]) == 102
     for key, expected in FIXTURE["demand"].items():
         demand = seed_client.get(f"/api/v1/tariffs/{key}").json()["demand"]
@@ -44,6 +48,10 @@ def test_demand_object_matches_0_8_0_for_every_tariff(seed_client):
             assert demand is None, key
             continue
         assert demand["unit"] in ("kW", "kVA"), key
+        if key == "sapn/LBAD":
+            expected = {**expected, "measurement_method": "daily_window_avg"}
+        if key == "jemena/A230":
+            expected = {**expected, "measurement_method": "30min_max"}
         assert {k: v for k, v in demand.items() if k != "unit"} == expected, key
 
 
@@ -53,7 +61,9 @@ def test_demand_methodology_matches_0_8_0(seed_client):
     Exceptions from 0.11.0 (#76): `tariff_code` and `rate_units` are new and skipped; the
     `sapn` entry is skipped, since it now describes LBAD (covered by
     test_methodology_names_the_described_tariff); the `ausgrid` `calculation_example` is
-    skipped, since it now describes EA111.
+    skipped, since it now describes EA111. From 0.12.0 (#70) the `jemena` entry, which
+    describes A230, serves `30min_max`, was `rolling_12month_max`, and so has that method's
+    `measurement_explanation` for a rolling 12-month peak, was null.
     """
     body = seed_client.get("/api/v1/docs/demand-methodology").json()
     expected = FIXTURE["methodology"]
@@ -71,6 +81,12 @@ def test_demand_methodology_matches_0_8_0(seed_client):
         skip = ("rate_unit", "measurement_explanation", "window", "tariff_code", "rate_units")
         if got["dnsp_code"] == "ausgrid":
             skip += ("calculation_example",)
+        if got["dnsp_code"] == "jemena":
+            want = {
+                **want,
+                "measurement_method": "30min_max",
+                "measurement_explanation": ROLLING_30MIN_MAX,
+            }
         assert {k: v for k, v in got.items() if k not in skip} == {
             k: v for k, v in want.items() if k not in skip
         }
@@ -112,6 +128,8 @@ def test_demand_object_is_highest_rate_charge_tie_to_earliest_start():
     low = _charge(2.0, "07:00")
     high_late = _charge(9.0, "17:00")
     high_early = _charge(9.0, "15:00")
+    # Distinct periods: rows sharing period and months are one charge (#70).
+    low.period, high_late.period, high_early.period = "off_peak", "shoulder", "peak"
     assert Tariff(demand_charges=[low, high_late, high_early]).demand is high_early
     assert Tariff(demand_charges=[]).demand is None
 
@@ -158,7 +176,7 @@ def test_demand_charge_period_follows_the_window(seed_session):
     charges = seed_session.execute(select(TariffDemandCharge)).scalars().all()
     assert charges
     for charge in charges:
-        if charge.start == charge.end:
+        if charge.start == charge.end and charge.days == "all":
             assert charge.period == "anytime"
         else:
             assert charge.period in ("peak", "shoulder", "off_peak")
@@ -421,6 +439,47 @@ def test_methodology_explanation_is_unchanged_for_a_kw_entry(seed_client):
         "in 30-minute blocks; the block with the highest average is your peak demand "
         "for that month."
     )
+
+
+ROLLING_30MIN_MAX = (
+    "The maximum power draw (kW) recorded in any 30-minute interval within "
+    "the demand window over the last 12 months. The chargeable value is the highest "
+    "30-minute reading in those 12 months, not only in the billing month."
+)
+
+
+ROLLING_DAILY_WINDOW_AVG_KVA = (
+    "The average apparent power (kVA) over the demand window on each day. The "
+    "measured peak is the highest daily value over the last 12 months, not only in "
+    "the billing month."
+)
+
+
+@pytest.mark.parametrize(
+    ("dnsp", "want"),
+    [("jemena", ROLLING_30MIN_MAX), ("sapn", ROLLING_DAILY_WINDOW_AVG_KVA)],
+)
+def test_methodology_explanation_states_the_rolling_12_months(seed_client, dnsp, want):
+    """Jemena A230 and SAPN LBAD charge the highest of the last 12 months (#70)."""
+    entry = _methodology(seed_client)[dnsp]
+    assert entry["measurement_explanation"] == want
+    assert "during the billing month" not in entry["measurement_explanation"]
+
+
+def test_daily_window_avg_explanation_for_a_monthly_peak():
+    assert measurement_explanation("daily_window_avg", "kW", "month") == (
+        "The average power draw (kW) over the demand window on each day. The measured "
+        "peak is the highest daily value during the billing month."
+    )
+
+
+@pytest.mark.parametrize("method", ["30min_avg", "30min_max", "daily_window_avg"])
+def test_measurement_explanation_reads_the_peak_period(method):
+    monthly = measurement_explanation(method, "kW", "month")
+    rolling = measurement_explanation(method, "kW", "rolling_12_months")
+    assert "during the billing month" in monthly
+    assert "over the last 12 months" in rolling
+    assert "during the billing month" not in rolling
 
 
 def test_methodology_description_states_both_units(seed_client):

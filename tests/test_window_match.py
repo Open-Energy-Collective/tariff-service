@@ -263,3 +263,15 @@ def test_holiday_is_judged_on_the_tariff_clock():
 
 def test_rate_calculator_keeps_the_time_helpers_under_the_same_names():
     assert rate_calculator.parse_time is window_match.parse_time
+
+
+EASTER_SATURDAY_2026 = date(2026, 4, 4)  # NSW public holiday on a weekend
+
+
+def test_calendar_weekends_runs_on_weekend_holiday_only():
+    assert day_applies("weekends", "calendar", EASTER_SATURDAY_2026, "NSW")
+    assert not day_applies("weekends", "calendar", CHRISTMAS_2026, "NSW")
+
+
+def test_calendar_weekdays_runs_on_weekday_holiday():
+    assert day_applies("weekdays", "calendar", CHRISTMAS_2026, "NSW")

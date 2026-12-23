@@ -497,6 +497,13 @@ def test_unchanged_charge_across_versions_is_one_entry(monkeypatch):
     ]
 
 
+def test_version_change_in_billed_months_only_is_two_entries(monkeypatch):
+    before, after = versions_of(5.0, 5.0)
+    after[1].demand_charges[0].billed_months = "[1, 2, 3]"
+    got = charges_across_june_30(monkeypatch, before, after)
+    assert sorted(c.billed_months or "" for c, _ in got) == ["", "[1, 2, 3]"]
+
+
 @pytest.mark.parametrize("range_name", RANGES)
 @pytest.mark.parametrize(("dnsp_file", "code", "tz_name"), seed_demand_tariffs())
 def test_charge_windows_merge_to_the_demand_windows(dnsp_file, code, tz_name, range_name):
@@ -529,3 +536,65 @@ def test_api_lists_each_charge_with_its_windows(seed_client):
         [{"start": "2026-11-01T00:00:00+10:30", "end": "2026-11-02T00:00:00+10:30"}],
     ]
     assert [w["rate"] for w in body["windows"]] == [1.89, 10.224, 1.89]
+
+
+# Rows sharing period and months are one charge (#70).
+
+
+def row(start: str, end: str, days: str, rate: float = 4.0, period: str = "shoulder", **fields):
+    c = charge(start, end, rate, period, public_holidays="calendar", **fields)
+    c.days = days
+    return c
+
+
+def shoulder_rows(rate: float = 4.0) -> list[TariffDemandCharge]:
+    return [
+        row("20:00", "22:00", "weekdays", rate),
+        row("07:00", "17:00", "weekdays", rate),
+    ]
+
+
+def off_peak_rows() -> list[TariffDemandCharge]:
+    return [
+        row("22:00", "07:00", "weekdays", 1.0, "off_peak"),
+        row("00:00", "00:00", "weekends", 1.0, "off_peak"),
+    ]
+
+
+def test_group_with_different_days_is_one_charge():
+    tariff = tariff_of(*off_peak_rows(), *shoulder_rows())
+    s, e = datetime(2026, 10, 19, tzinfo=MEL), datetime(2026, 10, 26, tzinfo=MEL)
+    got = charge_windows(tariff, s, e)
+    assert [(c.period, c.start) for c, _ in got] == [("shoulder", "07:00"), ("off_peak", "00:00")]
+    assert len(got[0][1]) == 10
+    off_peak = got[1][1]
+    assert len(off_peak) == 6
+    assert off_peak[-1] == (datetime(2026, 10, 23, 22, tzinfo=MEL), e)
+
+
+def test_legacy_demand_is_the_first_row_of_the_highest_rate_group():
+    late, early = shoulder_rows()
+    tariff = tariff_of(*off_peak_rows(), late, early)
+    assert tariff.demand_group == [early, late]
+    assert tariff.demand is early
+    assert tariff_of().demand_group == []
+
+
+def test_group_spans_version_change_once(monkeypatch):
+    versions = [
+        (date(2026, 1, 1), tariff_of(*shoulder_rows())),
+        (date(2026, 7, 1), tariff_of(*shoulder_rows())),
+    ]
+    got = charges_across_june_30(monkeypatch, *versions)
+    assert [(c.start, len(spans)) for c, spans in got] == [("07:00", 4)]
+
+
+def test_version_change_in_a_later_row_is_two_entries(monkeypatch):
+    late, early = shoulder_rows()
+    late.end = "21:00"
+    versions = [
+        (date(2026, 1, 1), tariff_of(*shoulder_rows())),
+        (date(2026, 7, 1), tariff_of(late, early)),
+    ]
+    got = charges_across_june_30(monkeypatch, *versions)
+    assert [(c.start, len(spans)) for c, spans in got] == [("07:00", 2), ("07:00", 2)]

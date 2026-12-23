@@ -1,12 +1,13 @@
 """Calculation endpoints for rate lookup and demand surcharge."""
 
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.models.tariff import Tariff
 from app.routers.tariffs import demand_charge_fields
 from app.schemas.tariff import (
     ChargeWindow,
@@ -17,11 +18,13 @@ from app.schemas.tariff import (
     DemandWindow,
     DemandWindowsResponse,
     ErrorResponse,
+    ExportInForce,
 )
 from app.services.rate_calculator import (
     calculate_demand_surcharge,
     demand_charge_order,
     demand_charges_at,
+    export_spans,
     get_current_rate,
 )
 from app.services.tariff_service import (
@@ -43,6 +46,26 @@ def _errors(bad_request: str) -> dict:
         400: {"model": ErrorResponse, "description": bad_request},
         404: {"model": ErrorResponse, "description": "Tariff not found for the DNSP"},
     }
+
+
+def _export_in_force(tariff: Tariff, at: datetime) -> ExportInForce | None:
+    """The export pricing at an aware instant; None when the version has no export row."""
+    if not tariff.exports:
+        return None
+    instant = at.astimezone(UTC)
+    spans = export_spans(tariff, instant, instant + timedelta(minutes=1))
+    # A window opening later within the probe minute is not in force yet.
+    rates = {kind: rate for start, _, kind, rate in spans if start <= instant}
+    # The seed build refuses a second export row.
+    row = tariff.exports[0]
+    charged = "charge" in rates
+    return ExportInForce(
+        credit_rate=rates.get("credit"),
+        charge_rate=rates.get("charge"),
+        free_threshold_kwh=row.free_threshold_kwh if charged else None,
+        free_threshold_period=row.free_threshold_period if charged else None,
+        free_threshold_rollover=row.free_threshold_rollover if charged else None,
+    )
 
 
 @router.get(
@@ -104,6 +127,10 @@ def current_rate(
         raise not_found
     period_name, rate = get_current_rate(tariff_obj, parsed_dt)
     charges = demand_charges_at(tariff_obj, parsed_dt)
+    try:
+        export = _export_in_force(tariff_obj, parsed_dt)
+    except OverflowError:
+        raise HTTPException(status_code=400, detail=OUT_OF_RANGE)
 
     return CurrentRateResponse(
         dnsp=dnsp,
@@ -111,6 +138,7 @@ def current_rate(
         datetime=dt,
         period=period_name,
         rate=rate,
+        export=export,
         in_demand_window=any(active for _, active in charges),
         demand_charges=[
             DemandChargeInForce(
@@ -163,7 +191,7 @@ def demand_surcharge(
         )
 
     surcharge, monthly_charge, window_hours = calculate_demand_surcharge(
-        tariff_obj.demand, peak_demand_kw
+        tariff_obj.demand_group, peak_demand_kw
     )
 
     return DemandSurchargeResponse(
@@ -236,7 +264,8 @@ def demand_windows_in_range(
     clock: half-open, clipped to the range, sorted, each bound in the DNSP's local
     offset. Where charges overlap the higher rate takes the stretch, and adjacent
     stretches merge only at an equal rate. `charges` lists each demand charge with
-    its own windows, unmerged, so a client measures each charge's peak. Each local
+    its own windows, unmerged, so a client measures each charge's peak; rows sharing
+    `period` and `months` are one charge, listed with its first row's fields. Each local
     date uses the tariff version in force on that date; a range with a date no
     version covers returns 404.
     """

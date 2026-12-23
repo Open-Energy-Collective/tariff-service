@@ -54,6 +54,7 @@ Ausgrid uses **seasonal** peak pricing (no shoulder period):
 - **Capacity window (EA302, EA305, EA310, EA370, EA390)**: 15:00–21:00 working weekdays, all year; their peak energy rate stays high season only. Source: the revised TSS explanatory statement 2024-29, Table 11 note, p. 40 (`knowledge/documents/ausgrid/2026-10-21-revised-tss-explanatory-statement-2024-29.md` in the OEC root)
 - **Capacity unit and peak period**: EA302 is priced per kW, and EA305, EA310, EA370 and EA390 per kVA (c/kVA/day x 30 / 100, `unit` `kVA`). All five charge on the highest peak-window demand of the prior 12 months (`peak_period` `rolling_12_months`)
 - **Demand measurement**: Maximum 30-minute interval in the peak window. The price list and TSS state no interval, so the seeded `30min_max` stands
+- **Export (EA029)**: charge 1.2320 c/kWh 10:00-15:00, every day, all year, above the basic export level. Reward 3.8551 c/kWh 16:00-21:00 in the peak period (November to March and June to August), no threshold. Rates from the price list (`knowledge/documents/ausgrid/2026-10-21-network-price-list-2026-27.md`), which states no windows. Windows and basic export level from the revised TSS explanatory statement 2024-29, section 4.1 (`knowledge/documents/ausgrid/2026-10-21-revised-tss-explanatory-statement-2024-29.md` and its `.pdf`): 2,500 kWh a year, set formally as 6.85 kWh per day in the billing period (footnote 10), seeded as `free_threshold_period` `day` with `billing_period` rollover. The seeded days are the residential peak. A small business customer's peak is working weekdays
 
 ---
 
@@ -139,7 +140,7 @@ PSO-Int (interval meter, default for new connections):
 - **Shoulder**: 7am–5pm (07:00–17:00) and 8pm–10pm (20:00–22:00) weekdays
 - **Off-peak**: All other times (including all weekend)
 - **Public holidays**: times are unchanged when a public holiday falls on a weekday (`public_holidays` `included`)
-- **Demand**: priced per kVA per month (`unit` `kVA`), on the maximum 30-minute clocked kVA in the month. BLND3AO, BHND3AO and BSSD3AO also have shoulder and off-peak demand charges. They are not seeded: one charge over two windows, and a weekend window that ignores weekday public holidays, have no place in the model (#70)
+- **Demand**: priced per kVA per month (`unit` `kVA`), on the maximum 30-minute clocked kVA in the month. BLND3AO, BHND3AO and BSSD3AO also have shoulder and off-peak demand charges ($/kVA/month: 10.8924 and 2.8541, 10.4071 and 3.1143, 3.1645 and 1.2614). Each is one charge held as two `demand_charges` rows: shoulder 07:00–17:00 and 20:00–22:00 weekdays, off-peak 22:00–07:00 weekdays and all weekend (`00:00-00:00` weekends), `public_holidays` `calendar`
 
 Sun Soaker (SS) tariffs:
 - **Peak**: 7am–10am and 3pm–10pm all days
@@ -182,7 +183,7 @@ From the 2026-27 customer overview (Tables 2, 4, 5) and Tariff Price List v1.0 (
 - **RTOU**: off-peak 12am–6am (00:00–06:00), solar sponge 10am–4pm (10:00–16:00), peak all other times; no shoulder
 - **SBTOU, MBTOUD**: peak 5pm–9pm all days November–March; shoulder 7am–5pm workdays November–March and 7am–9pm workdays April–October; off-peak all other times
 - **MBTOUD demand**: anytime, per kVA, highest 30-min interval in the last 12 months (`peak_period` `rolling_12_months`)
-- **LBAD**: energy peak 7am–9pm workdays, off-peak all other times. Peak demand per kVA, 5pm–9pm all days November–March (non-CBD; CBD 11am–5pm workdays), on the highest daily average demand of the last 12 months and billed all year. No `measurement_method` value names a daily average, so the seeded `30min_max` stands (#70). Anytime demand 0.0630 $/kVA/day (1.89 $/kVA/month) on the highest 30-min interval of the last 12 months
+- **LBAD**: energy peak 7am–9pm workdays, off-peak all other times. Peak demand per kVA, 5pm–9pm all days November–March (non-CBD; CBD 11am–5pm workdays), on the highest daily average demand of the last 12 months (`measurement_method` `daily_window_avg`), measured in `months` 11, 12, 1, 2, 3 and billed all year (`billed_months` 1 to 12). Anytime demand 0.0630 $/kVA/day (1.89 $/kVA/month) on the highest 30-min interval of the last 12 months
 
 - **RESELE**: peak 5pm–9pm (17:00–21:00) all days, solar sponge 10am–4pm (10:00–16:00) all days, shoulder all other times (the 14 hours outside peak and solar sponge); no off-peak (customer overview Table 2)
 - **SBELE**: peak 5pm–9pm all days, shoulder 7am–10am and 4pm–5pm workdays, off-peak all other times (customer overview Table 4). Off-peak $0.1072/kWh and shoulder $0.1875/kWh, from the Off-Peak and Shoulder columns of the NUoS schedule (Table 9)
@@ -236,7 +237,7 @@ Export (A10E):
 Business Demand (A230):
 - **Peak**: 7am–11pm weekdays
 - **Off-peak**: All other times
-- **Demand**: 77.889 $/kW p.a., seeded as 6.49075 $/kW/month, any time, on the maximum level of the last 12 months (`peak_period` `rolling_12_months`)
+- **Demand**: 77.889 $/kW p.a., seeded as 6.49075 $/kW/month, any time, on the maximum level of the last 12 months (`peak_period` `rolling_12_months`). Neither the schedule PDF nor its knowledge entry states a measurement interval; `measurement_method` is `30min_max`
 
 ---
 
@@ -534,7 +535,7 @@ Business ToU demand (3800, 7200), from the Energex Network Tariff Guide 2026-27 
 - **Shoulder**: 1pm–5pm and 8pm–11am weekdays, 1pm–11am weekends
 - **Off-peak**: 11am–1pm (11:00–13:00) every day
 - **Public holidays**: weekdays and weekends each include the public holidays that fall on them
-- **7200 demand**: $/kVA/month by default; the kW variant (15.459 $/kW/month peak) is seeded on purpose, because OEC measures and plans in kW (decided 2026-11-10). The shoulder demand charge is not seeded: one charge over two windows, and a weekend window that ignores weekday public holidays, have no place in the model (#70). Off-peak demand is 0
+- **7200 demand**: $/kVA/month by default; the kW variant (15.459 $/kW/month peak) is seeded on purpose, because OEC measures and plans in kW (decided 2026-11-10). The shoulder demand charge (4.08 $/kW/month) is one charge held as three `demand_charges` rows: 13:00–17:00 weekdays, 20:00–11:00 weekdays and 13:00–11:00 weekends, `public_holidays` `calendar`. Off-peak demand is 0
 
 Small Demand (8300): anytime demand on the highest 30-minute kVA in the month, priced per kVA (`unit` `kVA`).
 
@@ -546,10 +547,10 @@ Small Demand (8300): anytime demand on the highest 30-minute kVA in the month, p
 |---|---|---|---|
 | Ausgrid | `ausgrid/2026-10-21-network-price-list-2026-27.md`, `ausgrid/2026-10-21-revised-tss-explanatory-statement-2024-29.md` | Source silent | `local` |
 | Endeavour Energy | `endeavour-energy/2026-10-21-network-price-list-2026-27.md`, sections 6.1 and 6.7 | Periods "apply during both Eastern Standard Time (EST) and Daylight Saving Time (DST)"; "billing data is adjusted by shifting the data forward an hour to accommodate for the time shift during DST" | `local` |
-| Essential Energy | `essential-energy/2026-10-21-price-list-explanatory-notes-2026-27.md`, section 4 | "DAYLIGHT SAVINGS TIME will be applied to all customers with interval read meters and unmetered supplies in determining Network charges." Far West region: "based on either Eastern Standard Time or Summer Time depending on when the meter was installed or programmed" (ambiguous, not modelled) | `local` |
+| Essential Energy | `essential-energy/2026-10-21-price-list-explanatory-notes-2026-27.md`, section 4 | "DAYLIGHT SAVINGS TIME will be applied to all customers with interval read meters and unmetered supplies in determining Network charges." Far West region: "based on either Eastern Standard Time or Summer Time depending on when the meter was installed or programmed" (page 10 of the `.pdf`). Type 5: "SUMMER TIME is the period from the last Sunday in October at 2am to the last Sunday in March at 3am of the following year. Summer time adjustments will be made to Time of Use (ToU) Type 5 (Basic) meters." (section 4 of the `.pdf`). Far West meters on Eastern Standard Time and Type 5 summer time are not served (#79): the seeded time-of-use and demand tariffs are interval-metered and outside the Far West, and such a consumer gets local-time windows | `local` |
 | SA Power Networks | `sa-power-networks/2026-10-21-customer-overview-2026-27.md` and its `.pdf`, Tables 2, 3, 4, 5 | "Interval meter tariff structures are based on local time: ACST/ ACDT." BSR is accumulation-metered and Table 4 says "Accumulation meter tariff structures are based on ACST." (the wording is in the `.pdf`, not the `.md`). RSR is accumulation-metered and Table 2 states nothing for accumulation meters (source silent). Table 3 says "Tariff structures are based on ACST." for OPCL and CL, which are not seeded | BSR `standard`, all other SAPN tariffs `local` (RSR included) |
 | Jemena | `jemena/2026-10-21-network-tariff-schedule-2026-27.md` | A180: "11 pm to 7 am AEST all days". A130, A10E, A210, A230: "(local time)" on each window. A100: "Single rate all times", no window | A180 `standard`, others `local` |
-| AusNet Services | `ausnet/2026-10-21-network-tariff-schedule-2026-27.md`, sheet "Tariff structures" | NASS11, RCER11, NAST12 (structures 21, 20, 17): "* Based on local time". NEE11, NEE33 (structures 1, 19): no window, source silent. NASN12 (structure 15): "3:00PM to 9:00PM ADST Monday to Friday" (ambiguous) | `local` |
+| AusNet Services | `ausnet/2026-10-21-network-tariff-schedule-2026-27.md`, sheet "Tariff structures" | NASS11, RCER11, NAST12 (structures 21, 20, 17): "* Based on local time". NEE11, NEE33 (structures 1, 19): no window, source silent. NASN12 (structure 15): "3:00PM to 9:00PM ADST Monday to Friday", read as local time: structure 8 on the same sheet states "AEDT in summer, AEST all other times" (the wording is in the `.xlsx`, not the `.md`) | `local` |
 | CitiPower | `citipower/2026-10-21-pricing-2026-27.md`, Tables 4 and 5; `citipower/2026-11-10-tariff-summary-2026-27.md` | "All times are local time, except for C2U which is in AEST". C2U is not seeded | `local` |
 | Powercor | `powercor/2026-10-21-pricing-2026-27.md`, Tables 4 and 5; `powercor/2026-11-10-tariff-summary-2026-27.md` | "All times are local time, except for PL2 which is in AEST". PL2 is not seeded | `local` |
 | United Energy | `united-energy/2026-10-21-pricing-2026-27.md`, Tables 4 and 5 | "All times are local time, except for UNMET which is in AEST". UNMET is not seeded | `local` |
@@ -558,7 +559,7 @@ Small Demand (8300): anytime demand on the highest 30-minute kVA in the month, p
 | Energex | `energex/2026-10-21-network-tariff-guide-2026-27.md`, `energex/2026-10-21-residential-tariffs-page.md` | Source silent. Queensland has no daylight saving, so both bases agree | `local` |
 
 - **Public holidays**: looked up by the DNSP's state with the `holidays` Python package (MIT, pinned in `pyproject.toml`), state-wide only. The captured price lists do not name a holiday list, so regional holidays are not modelled.
-- **Treatment**: `public_holidays` on a weekday or weekend window is `excluded` (the window does not apply on a holiday) or `included` (a weekday window applies on a weekday holiday only, a weekend window applies on any holiday). Ausgrid, Endeavour, CitiPower, Powercor and United Energy weekdays are `excluded`, Power and Water weekdays are `included`. Essential and Energex sources keep weekday times on a weekday holiday, so their weekdays are `included`. The AusNet and Evoenergy sources state no treatment for their weekday demand windows, which keep the seeded `included`. Other weekday windows are not checked against their sources here.
+- **Treatment**: `public_holidays` on a weekday or weekend window is `excluded` (the window does not apply on a holiday), `included` (a weekday window applies on a weekday holiday only, a weekend window applies on any holiday) or `calendar` (holidays are ignored, the window follows the day of the week). The Essential shoulder and off-peak demand rows and the Energex 7200 shoulder demand rows are `calendar`. Ausgrid, Endeavour, CitiPower, Powercor and United Energy weekdays are `excluded`, Power and Water weekdays are `included`. Essential and Energex sources keep weekday times on a weekday holiday, so their weekdays are `included`. The AusNet and Evoenergy sources state no treatment for their weekday demand windows, which keep the seeded `included`. Other weekday windows are not checked against their sources here.
 - **Prices expected until**: `prices_expected_until` is 2027-07-01 on every seeded tariff, the day after the 2026-27 price lists end and the next annual price change.
 
 ## Notes

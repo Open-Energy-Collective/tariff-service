@@ -23,7 +23,22 @@ from app.services.public_holidays import is_known_state
 SEED_DIR = Path(__file__).resolve().parent
 TIME_BASES = ("local", "standard")
 DAY_TYPES = ("all", "weekdays", "weekends")
-PUBLIC_HOLIDAY_TREATMENTS = ("included", "excluded")
+PUBLIC_HOLIDAY_TREATMENTS = ("included", "excluded", "calendar")
+MEASUREMENT_METHODS = ("30min_avg", "30min_max", "monthly_peak", "daily_window_avg")
+RATE_PERIODS = (
+    "peak",
+    "shoulder",
+    "off_peak",
+    "anytime",
+    "controlled_load",
+    "solar_soak",
+    "saver",
+    "solar_sponge",
+    "block_1",
+    "block_2",
+)
+# Fields every row of one charge (same period and months) must agree on.
+CHARGE_GROUP_FIELDS = ("rate", "unit", "measurement_method", "peak_period", "billed_months")
 TARIFF_CLASSES = ("residential", "business", "large")
 
 # The keys populate() maps to a column. A key in no list fails the build (#82).
@@ -68,6 +83,7 @@ ROW_KEYS = {
         "days",
         "public_holidays",
         "months",
+        "billed_months",
         "measurement_method",
         "peak_period",
     },
@@ -142,7 +158,8 @@ def validate_tariff_versions(seed_files: list[dict]) -> None:
 
 
 def validate_tariff_fields(seed_files: list[dict]) -> None:
-    """Raise ValueError unless each tariff's class, time basis, windows and units are usable."""
+    """Raise ValueError unless each tariff's class, time basis, windows, units and names are usable.
+    """
     for data in seed_files:
         for dnsp in data.get("dnsps", []):
             if not is_known_state(dnsp["state"]):
@@ -160,22 +177,84 @@ def validate_tariff_fields(seed_files: list[dict]) -> None:
                 days = row.get("days", "all")
                 if days not in DAY_TYPES:
                     raise ValueError(f"{name}: unrecognised days value {days!r}")
-                if days != "all" and row.get("public_holidays") not in PUBLIC_HOLIDAY_TREATMENTS:
+                treatment = row.get("public_holidays")
+                if days != "all" and treatment not in PUBLIC_HOLIDAY_TREATMENTS:
                     raise ValueError(
                         f"{name}: a {days} window needs public_holidays, one of "
                         f"{PUBLIC_HOLIDAY_TREATMENTS}"
+                    )
+                if treatment is not None and treatment not in PUBLIC_HOLIDAY_TREATMENTS:
+                    raise ValueError(
+                        f"{name}: public_holidays must be one of {PUBLIC_HOLIDAY_TREATMENTS}"
+                    )
+
+            for rate in tariff.get("rates", []):
+                if rate.get("period_name") not in RATE_PERIODS:
+                    raise ValueError(f"{name}: rate period must be one of {RATE_PERIODS}")
+            for charge in charges:
+                if charge.get("measurement_method") not in MEASUREMENT_METHODS:
+                    raise ValueError(
+                        f"{name}: measurement_method must be one of {MEASUREMENT_METHODS}"
                     )
 
             units = {charge.get("unit") for charge in charges}
             if len(units) > 1:
                 raise ValueError(f"{name}: demand charges mix units {sorted(map(str, units))}")
 
+            if len(exports) > 1:
+                # current-rate and its allowance terms describe one row.
+                raise ValueError(f"{name}: more than one exports row")
             for export in exports:
                 if (
                     export.get("free_threshold_kwh") is not None
                     and export.get("free_threshold_period") is None
                 ):
                     raise ValueError(f"{name}: free threshold has no free_threshold_period")
+                windowless = all(
+                    export.get(f"{kind}_window_start") is None
+                    or export.get(f"{kind}_window_end") is None
+                    for kind in ("credit", "charge")
+                )
+                if (
+                    windowless
+                    and export.get("credit_rate") is not None
+                    and export.get("charge_rate") is not None
+                ):
+                    # Both would be in force at every instant.
+                    raise ValueError(f"{name}: export credit and charge both have no window")
+
+
+def validate_charge_groups(seed_files: list[dict]) -> None:
+    """Raise ValueError unless the rows of each demand charge agree and it is billed in full.
+
+    Rows of one tariff version with equal period and months are one charge. A
+    `billed_months` list holds months 1 to 12 only, among them every month of `months`,
+    null being all twelve.
+    """
+    for data in seed_files:
+        for tariff in data.get("tariffs", []):
+            name = f"{tariff['dnsp']}/{tariff['code']}"
+            firsts: dict[tuple, dict] = {}
+            for charge in tariff.get("demand_charges", []):
+                key = (charge["period"], tuple(charge.get("months") or ()))
+                first = firsts.setdefault(key, charge)
+                for field in CHARGE_GROUP_FIELDS:
+                    if charge.get(field) != first.get(field):
+                        raise ValueError(
+                            f"{name}: demand charge {charge['period']} rows differ in {field}"
+                        )
+                billed = charge.get("billed_months")
+                if any(type(m) is not int or not 1 <= m <= 12 for m in billed or ()):
+                    raise ValueError(
+                        f"{name}: demand charge {charge['period']} billed_months must hold "
+                        "months 1 to 12"
+                    )
+                unbilled = set(charge.get("months") or range(1, 13)) - set(billed or ())
+                if billed and unbilled:
+                    raise ValueError(
+                        f"{name}: demand charge {charge['period']} billed_months omits "
+                        f"months {sorted(unbilled)}"
+                    )
 
 
 def populate(session: Session, seed_files: list[dict]) -> None:
@@ -183,6 +262,7 @@ def populate(session: Session, seed_files: list[dict]) -> None:
     validate_seed_keys(seed_files)
     validate_tariff_versions(seed_files)
     validate_tariff_fields(seed_files)
+    validate_charge_groups(seed_files)
     dnsp_map: dict[str, Dnsp] = {}
 
     for data in seed_files:
@@ -234,6 +314,11 @@ def populate(session: Session, seed_files: list[dict]) -> None:
                     days=charge_data.get("days", "all"),
                     public_holidays=charge_data.get("public_holidays"),
                     months=json.dumps(charge_data["months"]) if charge_data.get("months") else None,
+                    billed_months=(
+                        json.dumps(charge_data["billed_months"])
+                        if charge_data.get("billed_months")
+                        else None
+                    ),
                     measurement_method=charge_data["measurement_method"],
                     peak_period=charge_data["peak_period"],
                 )
@@ -311,6 +396,7 @@ def build_database() -> None:
     seed_files = load_seed_files()
     validate_tariff_versions(seed_files)
     validate_tariff_fields(seed_files)
+    validate_charge_groups(seed_files)
 
     # Ensure data directory exists
     DATA_DIR.mkdir(parents=True, exist_ok=True)

@@ -17,8 +17,13 @@ from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 
 from app.database import Base
+from app.database import engine as app_engine
 from app.models.tariff import Dnsp, Tariff, TariffDemandCharge, TariffExport, TariffRate
-from app.schemas.tariff import TariffRateResponse
+from app.schemas.tariff import (
+    CurrentRateResponse,
+    TariffDemandResponse,
+    TariffRateResponse,
+)
 from app.services.rate_calculator import get_current_rate
 from app.services.window_match import clock_for, window_applies
 from seed import build_db
@@ -220,6 +225,7 @@ def expected_charge(charge: dict) -> dict:
         "months": charge.get("months") or None,
         "measurement_method": charge["measurement_method"],
         "peak_period": charge["peak_period"],
+        "billed_months": charge.get("billed_months") or None,
     }
 
 
@@ -352,6 +358,20 @@ def test_season_description_names_every_seeded_season():
     assert all(f"'{season}'" in description for season in seeded)
 
 
+@pytest.mark.parametrize(
+    ("model", "extra"), [(TariffRateResponse, ()), (CurrentRateResponse, ("none",))]
+)
+def test_rate_period_description_names_every_period(model, extra):
+    """Both `period` descriptions list the closed set the build enforces (#72)."""
+    description = model.model_fields["period"].description
+    for period in (*build_db.RATE_PERIODS, *extra):
+        assert f"'{period}'" in description, period
+    for midday in ("saver", "solar_sponge"):
+        assert f"'{midday}' = a cheap midday window, the same kind as 'solar_soak'" in description
+    seeded = {rate["period_name"] for t in SEED_TARIFFS for rate in t.get("rates", [])}
+    assert seeded <= set(build_db.RATE_PERIODS)
+
+
 # ── Every seed key is mapped or declared seed-only (#82) ──
 
 
@@ -383,7 +403,7 @@ def full_seed() -> dict:
                         "unit": "kW",
                         "start": "16:00",
                         "end": "21:00",
-                        "measurement_method": "max_30min",
+                        "measurement_method": "30min_avg",
                         "peak_period": "monthly",
                     }
                 ],
@@ -426,6 +446,119 @@ def test_seed_only_tariff_keys_are_accepted():
     with Session(engine) as session:
         populate(session, [seed])
         assert session.query(Tariff).count() == 1
+
+
+# ── Closed value sets and charge groups (#70, #72) ──
+
+
+@pytest.mark.parametrize(
+    ("section", "change", "message"),
+    [
+        (
+            "demand_charges",
+            {"measurement_method": "rolling_12month_max"},
+            r"x/T.*measurement_method",
+        ),
+        ("rates", {"period_name": "midday"}, r"x/T.*period"),
+        ("rates", {"public_holidays": "sometimes"}, r"x/T.*public_holidays"),
+        ("demand_charges", {"public_holidays": "sometimes"}, r"x/T.*public_holidays"),
+        ("exports", {"public_holidays": "sometimes"}, r"x/T.*public_holidays"),
+    ],
+)
+def test_populate_rejects_a_value_outside_its_set(section, change, message):
+    seed = full_seed()
+    seed["tariffs"][0][section][0].update(change)
+    assert_populate_rejects(seed, message)
+
+
+def grouped_seed(**change) -> dict:
+    """full_seed() with two shoulder rows of one charge, `change` made to the second."""
+    seed = full_seed()
+    row = {**seed["tariffs"][0]["demand_charges"][0], "period": "shoulder", "rate": 1.0}
+    second = {**row, "start": "07:00", "end": "09:00", **change}
+    seed["tariffs"][0]["demand_charges"] = [row, second]
+    return seed
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("rate", 2.0),
+        ("unit", "kVA"),
+        ("measurement_method", "30min_max"),
+        ("peak_period", "rolling_12_months"),
+        ("billed_months", [1]),
+    ],
+)
+def test_group_with_an_unequal_field_fails(field, value):
+    seed = grouped_seed(**{field: value})
+    # A tariff mixing units is refused before its groups are compared.
+    message = "mix units" if field == "unit" else rf"x/T.*shoulder rows differ in {field}"
+    assert_populate_rejects(seed, message)
+
+
+@pytest.mark.parametrize("change", [{}, {"months": [1], "rate": 2.0}])
+def test_equal_rows_and_other_months_are_accepted(change):
+    engine = create_engine("sqlite://")
+    Base.metadata.create_all(engine)
+    with Session(engine) as session:
+        populate(session, [grouped_seed(**change)])
+        assert session.query(TariffDemandCharge).count() == 2
+
+
+@pytest.mark.parametrize(
+    ("months", "billed"), [([11, 12, 1], [11, 12]), (None, [11, 12, 1, 2, 3])]
+)
+def test_billed_months_omitting_a_charged_month_fails(months, billed):
+    """A month the charge is measured in must be billed; null months is every month."""
+    seed = full_seed()
+    seed["tariffs"][0]["demand_charges"][0].update(months=months, billed_months=billed)
+    assert_populate_rejects(seed, r"x/T.*peak.*billed_months")
+
+
+def test_demand_method_description_names_every_method():
+    """The legacy `demand` object lists every measurement_method a client can receive."""
+    description = TariffDemandResponse.model_fields["measurement_method"].description
+    for method in build_db.MEASUREMENT_METHODS:
+        assert f"'{method}'" in description, method
+
+
+def test_billed_months_round_trip(client):
+    seed = full_seed()
+    charge = seed["tariffs"][0]["demand_charges"][0]
+    billed = {**charge, "months": [11, 12, 1, 2, 3], "billed_months": list(range(1, 13))}
+    seed["tariffs"][0]["demand_charges"] = [billed, {**charge, "period": "shoulder"}]
+    with Session(app_engine) as session:
+        populate(session, [seed])
+
+    served = client.get("/api/v1/tariffs/x/T").json()["demand_charges"]
+    by_period = {c["period"]: c for c in served}
+    assert by_period["peak"]["months"] == [11, 12, 1, 2, 3]
+    assert by_period["peak"]["billed_months"] == list(range(1, 13))
+    assert by_period["shoulder"]["billed_months"] is None
+
+
+def test_credit_and_charge_both_without_a_window_fail_seed_build():
+    seed = full_seed()
+    tariff = seed["tariffs"][0]
+    tariff["exports"] = [{"credit_rate": 0.07, "charge_rate": 0.01}]
+    assert_populate_rejects(
+        seed,
+        f"{tariff['dnsp']}/{tariff['code']}: export credit and charge both have no window",
+    )
+
+
+@pytest.mark.parametrize("month", [0, 13, "1", 1.0, True])
+def test_billed_months_outside_the_calendar_fails(month):
+    seed = grouped_seed()
+    tariff = seed["tariffs"][0]
+    for row in tariff["demand_charges"]:
+        row["billed_months"] = [*range(1, 13), month]
+    assert_populate_rejects(
+        seed,
+        f"{tariff['dnsp']}/{tariff['code']}: demand charge "
+        f"{tariff['demand_charges'][0]['period']} billed_months must hold months 1 to 12",
+    )
 
 
 # ── Tariff class and closed status are stored (#90) ──
@@ -1069,3 +1202,10 @@ def test_ea025_peak_only_in_the_source_high_season(seed_client, month):
 def test_ea025_peak_window_matches_the_source(seed_client, hhmm, period):
     response = current_rate(seed_client, "ausgrid", "EA025", f"2026-07-18T{hhmm}:00")
     assert response.json()["period"] == period
+
+
+def test_second_export_row_fails_seed_build():
+    seed = full_seed()
+    tariff = seed["tariffs"][0]
+    tariff["exports"] = [{"credit_rate": 0.07}, {"charge_rate": 0.01}]
+    assert_populate_rejects(seed, f"{tariff['dnsp']}/{tariff['code']}: more than one exports row")

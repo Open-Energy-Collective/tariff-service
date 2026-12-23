@@ -231,7 +231,7 @@
       "source_url": "https://www.jemena.com.au/contentassets/a440c960e37a4eca8497cf44990ebe0b/jen-2026-27-network-tariff-schedule.pdf",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
-      "notes": "Demand checked 2026-11-10 against knowledge/documents/jemena/2026-10-21-network-tariff-schedule-2026-27: 77.889 $/kW p.a. (/ 12), charging window any time (local time), on the maximum level of the last 12 months. The schedule states no measurement interval; measurement_method rolling_12month_max is kept as seeded.",
+      "notes": "Demand checked 2026-11-10 against knowledge/documents/jemena/2026-10-21-network-tariff-schedule-2026-27: 77.889 $/kW p.a. (/ 12), charging window any time (local time), on the maximum level of the last 12 months. Neither the entry nor the schedule PDF (knowledge/documents/jemena/2026-10-21-network-tariff-schedule-2026-27.pdf, checked 2026-12-23) states a measurement interval; measurement_method is 30min_max.",
       "demand_charges": [
         {
           "period": "anytime",
@@ -241,7 +241,7 @@
           "end": "00:00",
           "days": "all",
           "months": null,
-          "measurement_method": "rolling_12month_max",
+          "measurement_method": "30min_max",
           "peak_period": "rolling_12_months"
         }
       ],

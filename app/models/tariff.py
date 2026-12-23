@@ -54,9 +54,18 @@ class Tariff(Base):
     )
 
     @property
+    def demand_group(self) -> list["TariffDemandCharge"]:
+        """The rows of the highest-rate charge, a tie going to the earliest start."""
+        # Imported here: rate_calculator imports this module.
+        from app.services.rate_calculator import charge_groups
+
+        groups = charge_groups(self)
+        return groups[0] if groups else []
+
+    @property
     def demand(self) -> "TariffDemandCharge | None":
-        """The charge with the highest rate, a tie going to the earliest start."""
-        return min(self.demand_charges, key=lambda c: (-c.rate, c.start), default=None)
+        """The first row of demand_group."""
+        return next(iter(self.demand_group), None)
 
 
 class TariffDemandCharge(Base):
@@ -74,6 +83,8 @@ class TariffDemandCharge(Base):
     days: Mapped[str] = mapped_column(String(20), default="all")
     public_holidays: Mapped[str | None] = mapped_column(String(20), nullable=True)
     months: Mapped[str | None] = mapped_column(Text, nullable=True)  # JSON array, null all year
+    # JSON array of the months the charge is billed, null the same as months
+    billed_months: Mapped[str | None] = mapped_column(Text, nullable=True)
     measurement_method: Mapped[str] = mapped_column(String(30), nullable=False)
     peak_period: Mapped[str] = mapped_column(String(20), nullable=False)
     created_at: Mapped[str] = mapped_column(String, default=lambda: datetime.now().isoformat())

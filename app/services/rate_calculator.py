@@ -74,32 +74,67 @@ def demand_charge_order(charge: TariffDemandCharge) -> tuple[float, str]:
     return (-charge.rate, charge.start)
 
 
+def charge_groups(tariff: Tariff) -> list[list[TariffDemandCharge]]:
+    """The demand charges of a tariff version, each as its rows.
+
+    Rows with equal `period` and `months` are one charge, as seed/build_db.py
+    validates: they agree on rate, unit, method, peak period and billed months.
+    Rows are sorted by start, groups by demand_charge_order of their first row.
+    """
+    groups: dict[tuple, list[TariffDemandCharge]] = {}
+    for row in tariff.demand_charges:
+        key = (row.period, tuple(_stored_months(row.months) or ()))
+        groups.setdefault(key, []).append(row)
+    return sorted(
+        (sorted(rows, key=lambda r: r.start) for rows in groups.values()),
+        key=lambda rows: demand_charge_order(rows[0]),
+    )
+
+
 def demand_charges_at(
     tariff: Tariff, instant: datetime
 ) -> list[tuple[TariffDemandCharge, bool]]:
-    """Every demand charge in season at an aware instant, with whether it is active.
+    """Every demand charge billed at an aware instant, with whether it is active.
 
-    In season means its months cover the date on the tariff's clock. A charge in
-    season is listed even when its window does not apply, as on a public holiday.
+    One entry per charge group, as its first row. Listed when the date on the
+    tariff's clock is in its `billed_months`, or its `months` where that is null.
+    Active when the date is in its `months` and any row's window applies. A charge
+    is listed even when no window applies, as on a public holiday.
     """
     clock = clock_for(tariff)
     month = clock.wall(instant).month
     in_force = []
-    for charge in tariff.demand_charges:
-        months = _stored_months(charge.months)
-        if months is not None and month not in months:
+    for rows in charge_groups(tariff):
+        first = rows[0]
+        billed = _stored_months(first.billed_months or first.months)
+        if billed is not None and month not in billed:
             continue
-        active = window_applies(
-            charge.start, charge.end, charge.days, charge.public_holidays, months, clock, instant
+        active = any(
+            window_applies(
+                row.start,
+                row.end,
+                row.days,
+                row.public_holidays,
+                _stored_months(row.months),
+                clock,
+                instant,
+            )
+            for row in rows
         )
-        in_force.append((charge, active))
+        in_force.append((first, active))
     return in_force
 
 
-def _charge_parts(
-    charge: TariffDemandCharge, day: date, clock: TariffClock
+def _window_parts(
+    start: str,
+    end: str,
+    days: str,
+    public_holidays: str | None,
+    months: str | None,
+    day: date,
+    clock: TariffClock,
 ) -> list[tuple[datetime, datetime]]:
-    """The spans `charge` covers on `day` of `clock`, as instants, each inside that date.
+    """The spans a window covers on `day` of `clock`, as instants, each inside that date.
 
     window_applies as intervals. A window is a set of times on the tariff's clock, and
     an instant is in it when the clock reads `day` and one of those times there. On a
@@ -107,20 +142,36 @@ def _charge_parts(
     time repeated at its end matches both. TariffClock.spans inverts the same wall()
     window_applies reads, so the two cannot drift. The date alone decides its parts
     of an overnight window, so they never cross midnight. start == end is the whole
-    day. test_matches_is_in_demand_window_every_minute and
-    test_windows_agree_with_active_every_15_minutes_across_transitions guard the match.
+    day. test_matches_is_in_demand_window_every_minute,
+    test_windows_agree_with_active_every_15_minutes_across_transitions and
+    test_export_spans_match_window_applies guard the match.
     """
-    if not is_season_match(charge.months, day.month):
+    if not is_season_match(months, day.month):
         return []
-    if not day_applies(charge.days, charge.public_holidays, day, clock.state):
+    if not day_applies(days, public_holidays, day, clock.state):
         return []
-    ws, we = parse_time(charge.start), parse_time(charge.end)
+    ws, we = parse_time(start), parse_time(end)
     midnight = time(0, 0)
     if ws == we:
         return clock.spans(day, midnight, None)
     if ws < we:
         return clock.spans(day, ws, we)
     return clock.spans(day, midnight, we) + clock.spans(day, ws, None)
+
+
+def _charge_parts(
+    charge: TariffDemandCharge, day: date, clock: TariffClock
+) -> list[tuple[datetime, datetime]]:
+    """_window_parts of one demand charge row."""
+    return _window_parts(
+        charge.start,
+        charge.end,
+        charge.days,
+        charge.public_holidays,
+        charge.months,
+        day,
+        clock,
+    )
 
 
 def merge_demand_stretches(
@@ -191,7 +242,8 @@ def charge_windows(
 ) -> list[tuple[TariffDemandCharge, list[tuple[datetime, datetime]]]]:
     """Each demand charge with its own windows within [start, end), unmerged across charges.
 
-    A charge's windows are half-open, clipped to the range and sorted; spans of the
+    One entry per charge group, as its first row, with the union of its rows'
+    windows. Windows are half-open, clipped to the range and sorted; spans of the
     same charge that touch, as an overnight window at midnight, are one window.
     Charges follow demand_charge_order; a charge with no window in the range is
     left out. demand_windows is these windows merged across charges.
@@ -200,32 +252,73 @@ def charge_windows(
     lo, hi = start.astimezone(UTC), end.astimezone(UTC)
     first, last = clock.wall(lo).date(), clock.wall(hi).date()
     result = []
-    for charge in sorted(tariff.demand_charges, key=demand_charge_order):
+    for rows in charge_groups(tariff):
         spans: list[tuple[datetime, datetime]] = []
         day = first
         while day <= last:
-            spans += [(max(s, lo), min(e, hi)) for s, e in _charge_parts(charge, day, clock)]
+            for row in rows:
+                spans += [(max(s, lo), min(e, hi)) for s, e in _charge_parts(row, day, clock)]
             day += timedelta(days=1)
         spans = join_spans(spans, clock.zone)
         if spans:
-            result.append((charge, spans))
+            result.append((rows[0], spans))
     return result
 
 
-def calculate_demand_surcharge(
-    demand: TariffDemandCharge, peak_demand_kw: float, days_in_month: int = 30
-) -> tuple[float, float, float]:
-    """Calculate demand surcharge.
+def export_spans(
+    tariff: Tariff, start: datetime, end: datetime
+) -> list[tuple[datetime, datetime, str, float]]:
+    """The export credit and charge windows of a tariff version within [start, end).
 
-    Returns:
-        Tuple of (surcharge_per_kwh, monthly_demand_charge, window_hours_per_month)
+    Each is (start, end, kind, rate), kind 'credit' or 'charge', rate in $/kWh.
+    Windows are matched on the tariff's clock as demand windows are, half-open,
+    clipped to the range and sorted by start, as aware datetimes in the DNSP's local
+    offset. A missing rate gives no span. A rate whose window has no start or end applies
+    all day, within its season months, days and public holiday rule.
     """
-    start = parse_time(demand.start)
-    end = parse_time(demand.end)
+    clock = clock_for(tariff)
+    lo, hi = start.astimezone(UTC), end.astimezone(UTC)
+    first, last = clock.wall(lo).date(), clock.wall(hi).date()
+    found: list[tuple[datetime, datetime, str, float]] = []
+    for row in tariff.exports:
+        for kind, rate, ws, we, months in (
+            (
+                "credit",
+                row.credit_rate,
+                row.credit_window_start,
+                row.credit_window_end,
+                row.credit_season_months,
+            ),
+            (
+                "charge",
+                row.charge_rate,
+                row.charge_window_start,
+                row.charge_window_end,
+                row.charge_season_months,
+            ),
+        ):
+            if rate is None:
+                continue
+            if ws is None or we is None:
+                ws = we = "00:00"  # start == end is the whole day
+            spans: list[tuple[datetime, datetime]] = []
+            day = first
+            while day <= last:
+                parts = _window_parts(ws, we, row.days, row.public_holidays, months, day, clock)
+                spans += [(max(s, lo), min(e, hi)) for s, e in parts]
+                day += timedelta(days=1)
+            found += [(s, e, kind, rate) for s, e in join_spans(spans, clock.zone)]
+    return sorted(found, key=lambda span: (span[0].astimezone(UTC), span[2]))
+
+
+def _window_hours_per_month(row: TariffDemandCharge, days_in_month: int) -> float:
+    """Hours one row's window runs in a month."""
+    start = parse_time(row.start)
+    end = parse_time(row.end)
 
     # Calculate window hours per day
     if start == end:
-        # "Applies at all other times" catch-all — the full day.
+        # "Applies at all other times" catch-all, the full day.
         window_hours_per_day = 24.0
     elif start <= end:
         window_hours_per_day = (end.hour + end.minute / 60) - (start.hour + start.minute / 60)
@@ -235,7 +328,7 @@ def calculate_demand_surcharge(
         )
 
     # Days the window runs in the month: weekdays 5/7, weekends 2/7.
-    days = (demand.days or "all").lower()
+    days = (row.days or "all").lower()
     if days in ("weekday", "weekdays"):
         window_days = days_in_month * 5 / 7
     elif days in ("weekend", "weekends"):
@@ -243,9 +336,23 @@ def calculate_demand_surcharge(
     else:
         window_days = days_in_month
 
-    window_hours_per_month = window_hours_per_day * window_days
-    monthly_demand_charge = peak_demand_kw * demand.rate
+    return window_hours_per_day * window_days
+
+
+def calculate_demand_surcharge(
+    group: list[TariffDemandCharge], peak_demand_kw: float, days_in_month: int = 30
+) -> tuple[float, float, float]:
+    """Calculate demand surcharge for one charge, given as its rows.
+
+    The rows share a rate and are billed once; their window hours add up.
+
+    Returns:
+        Tuple of (surcharge_per_kwh, monthly_demand_charge, window_hours_per_month)
+    """
+    rate = group[0].rate
+    window_hours_per_month = sum(_window_hours_per_month(row, days_in_month) for row in group)
+    monthly_demand_charge = peak_demand_kw * rate
     # monthly charge / (peak kW x window hours), which is rate / window hours.
-    surcharge_per_kwh = demand.rate / window_hours_per_month if peak_demand_kw else 0.0
+    surcharge_per_kwh = rate / window_hours_per_month if peak_demand_kw else 0.0
 
     return surcharge_per_kwh, monthly_demand_charge, window_hours_per_month

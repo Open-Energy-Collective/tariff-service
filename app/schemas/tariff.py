@@ -41,7 +41,10 @@ class TariffDemandResponse(BaseModel):
             "'30min_avg' = average demand over the highest 30-minute interval "
             "(used by Energex); "
             "'30min_max' = maximum demand in any 30-minute interval "
-            "(used by Ausgrid). "
+            "(used by Ausgrid); "
+            "'monthly_peak' = the month's highest demand in the window; "
+            "'daily_window_avg' = each day's average demand over the window, the highest "
+            "day being the peak. "
             "The measured value (in unit, kW or kVA) is multiplied by the rate to produce "
             "the monthly demand charge."
         )
@@ -67,6 +70,21 @@ class TariffDemandResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 
+# The closed set of rate period names (seed/build_db.py RATE_PERIODS).
+RATE_PERIOD_VALUES = (
+    "'peak' = the highest priced window; "
+    "'shoulder' = a window priced between peak and off-peak; "
+    "'off_peak' = the low priced window; "
+    "'anytime' = one rate at all times (flat tariffs); "
+    "'controlled_load' = a separately switched load such as hot water; "
+    "'solar_soak' = a cheap midday window; "
+    "'saver' = a cheap midday window, the same kind as 'solar_soak'; "
+    "'solar_sponge' = a cheap midday window, the same kind as 'solar_soak'; "
+    "'block_1' = the first consumption block; "
+    "'block_2' = consumption above the first block."
+)
+
+
 class DemandChargeResponse(BaseModel):
     period: str = Field(description="Demand period, e.g. 'peak'")
     rate: float = Field(description="Demand charge rate per unit per month (excluding GST)")
@@ -79,16 +97,33 @@ class DemandChargeResponse(BaseModel):
     public_holidays: str | None = Field(
         default=None,
         description=(
-            "How public holidays treat a weekday or weekend window: 'included' or "
-            "'excluded'. null for a window on every day"
+            "How public holidays treat a weekday or weekend window. Values: "
+            "'included' = the window applies on a public holiday as on any other day of its "
+            "kind, and a weekends window also runs on a weekday holiday; "
+            "'excluded' = a public holiday is not part of the window; "
+            "'calendar' = the window follows the calendar day and ignores public holidays. "
+            "null for a window on every day"
         ),
     )
     months: list[int] | None = Field(
         default=None,
         description="Months (1-12) when the charge applies. null = all months",
     )
-    measurement_method: str = Field(description="How the peak is measured, e.g. 'monthly_peak'")
+    measurement_method: str = Field(
+        description=(
+            "How the peak is measured. Values: "
+            "'30min_avg' = average demand over the highest 30-minute interval in the window; "
+            "'30min_max' = maximum demand in any 30-minute interval in the window; "
+            "'monthly_peak' = the month's highest demand in the window; "
+            "'daily_window_avg' = each day's average demand over the window, the highest day "
+            "being the peak"
+        )
+    )
     peak_period: str = Field(description="Period over which the peak is measured, e.g. 'month'")
+    billed_months: list[int] | None = Field(
+        default=None,
+        description="Months (1-12) when the charge is billed. null = the same as months",
+    )
 
     model_config = {"from_attributes": True}
 
@@ -96,8 +131,7 @@ class DemandChargeResponse(BaseModel):
 class TariffRateResponse(BaseModel):
     period: str = Field(
         description=(
-            "Rate period name. Common values: 'peak', 'off_peak', 'shoulder', "
-            "'anytime' (flat tariffs). Determines when this rate applies."
+            "Rate period name. Values: " + RATE_PERIOD_VALUES
         )
     )
     rate: float = Field(description="Energy rate in $/kWh (excluding GST)")
@@ -138,7 +172,8 @@ class TariffRateResponse(BaseModel):
         description=(
             "How public holidays treat a weekday or weekend window: 'included' = the window "
             "applies on a public holiday as on any other day of its kind; 'excluded' = a "
-            "public holiday is not part of the window. null for a window on every day"
+            "public holiday is not part of the window; 'calendar' = the window follows the "
+            "calendar day and ignores public holidays. null for a window on every day"
         ),
     )
 
@@ -194,7 +229,8 @@ class TariffExportResponse(BaseModel):
         description=(
             "How public holidays treat a weekday or weekend window: 'included' = the window "
             "applies on a public holiday as on any other day of its kind; 'excluded' = a "
-            "public holiday is not part of the window. null for a window on every day"
+            "public holiday is not part of the window; 'calendar' = the window follows the "
+            "calendar day and ignores public holidays. null for a window on every day"
         ),
     )
 
@@ -323,14 +359,49 @@ class DemandChargeInForce(BaseModel):
     active: bool = Field(description="Whether the datetime falls inside this charge's window")
 
 
+class ExportInForce(BaseModel):
+    credit_rate: float | None = Field(
+        description=(
+            "$/kWh earned per exported kWh at this time. Null outside the credit window, "
+            "its months, days and public holiday rule, or when the tariff pays no credit"
+        )
+    )
+    charge_rate: float | None = Field(
+        description=(
+            "$/kWh charged per exported kWh above the free allowance at this time. Null "
+            "outside the charge window, its months, days and public holiday rule, or when "
+            "the tariff charges nothing"
+        )
+    )
+    free_threshold_kwh: float | None = Field(
+        description=(
+            "Free export allowance before charge_rate applies. The service does not hold "
+            "metered exports, so the client keeps the balance. Null when charge_rate is null"
+        )
+    )
+    free_threshold_period: str | None = Field(
+        description=(
+            "Period the free export allowance is counted over, e.g. 'day'. "
+            "Null when charge_rate is null"
+        )
+    )
+    free_threshold_rollover: str | None = Field(
+        description=(
+            "Whether unused allowance carries over: 'none', 'billing_period' or "
+            "'billing_period_like_days', as on /tariffs/{dnsp}/{code}. "
+            "Null when charge_rate is null"
+        )
+    )
+
+
 class CurrentRateResponse(BaseModel):
     dnsp: str = Field(description="DNSP code")
     tariff: str = Field(description="Tariff code")
     datetime: str = Field(description="The datetime used for calculation")
     period: str = Field(
         description=(
-            "Active rate period at this time: 'peak', 'off_peak', 'shoulder', 'anytime', "
-            "or 'none' when no single rate is in force"
+            "Active rate period at this time. Values: " + RATE_PERIOD_VALUES +
+            " 'none' = no single rate is in force."
         )
     )
     rate: float | None = Field(
@@ -350,9 +421,18 @@ class CurrentRateResponse(BaseModel):
         )
     )
     demand_charges: list[DemandChargeInForce] = Field(
-        description="Every demand charge whose months cover the date on the tariff's clock"
+        description=(
+            "Every demand charge billed on the date on the tariff's clock: by billed_months, "
+            "or months where null. Rows sharing period and months are one entry"
+        )
     )
     unit: str = Field(default="$/kWh", description="Unit for the rate field")
+    export: ExportInForce | None = Field(
+        description=(
+            "Export pricing in force at this time. Null when the tariff version has no "
+            "export pricing"
+        )
+    )
 
 
 class DemandSurchargeRequest(BaseModel):
@@ -443,6 +523,7 @@ class DemandWindowsResponse(BaseModel):
     charges: list[DemandChargeWindows] = Field(
         description=(
             "Each demand charge with a window in the range, with its own windows. "
+            "Rows sharing period and months are one charge, with its first row's fields. "
             "Highest rate first, then earliest start. A charge that changes between "
             "tariff versions in the range has one entry per version. The full charge "
             "list is on /tariffs/{dnsp}/{code}."
