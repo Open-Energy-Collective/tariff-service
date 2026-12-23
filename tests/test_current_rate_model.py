@@ -330,9 +330,10 @@ EA029_CHARGE = export_in_force(
         ("2027-01-15T12:30:00+11:00", EA029_CHARGE),
         ("2027-01-15T18:00:00+11:00", export_in_force(credit_rate=0.03855)),
         ("2027-01-15T15:30:00+11:00", export_in_force()),
-        # April has no peak period, so no reward; the charge runs all year.
+        # #104: ES7 section 3.6, the charge and the reward apply every day, all year.
         ("2027-04-15T12:30:00+10:00", EA029_CHARGE),
-        ("2027-04-15T18:00:00+10:00", export_in_force()),
+        ("2027-04-15T18:00:00+10:00", export_in_force(credit_rate=0.03855)),
+        ("2027-10-15T18:00:00+11:00", export_in_force(credit_rate=0.03855)),
     ],
 )
 def test_current_rate_export_ausgrid_ea029(seed_client, when, export):
