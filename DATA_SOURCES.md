@@ -256,7 +256,7 @@ Exports, 0-30 kW export capacity (price list Table 1; overview Tables 2 and 4):
 
 | Source | Notes |
 |--------|-------|
-| **Network Tariff Schedule 2026-27 (authoritative), from the [network tariffs page][ausnet-tariffs]** | AER-approved tariff schedule. Excel. Standing charges in $/year |
+| **[Network Tariff Schedule 2026-27][ausnet-schedule] (authoritative)** | AER-approved tariff schedule. Excel, file of 15 May 2026, linked from the [network tariffs page][ausnet-tariffs]. Standing charges in $/year. `knowledge/documents/ausnet/2026-12-24-network-tariff-schedule-2026-27.md` |
 
 ### Tariff Codes (AusNet Services)
 
@@ -276,6 +276,7 @@ Exports, 0-30 kW export capacity (price list Table 1; overview Tables 2 and 4):
 - **NAST12** (structure 17): peak 09:00-21:00 weekdays, local time; off-peak all other times
 - **NASN12**: demand window 15:00-21:00 weekdays, all year (structure 15), at 11.473 $/kW/month December to March (`months` 12, 1, 2, 3) and 2.862 $/kW/month April to November (`months` 4 to 11). Energy anytime 16.796 c/kWh (sheet "Network 2026-27")
 
+[ausnet-schedule]: https://cdn.prod.website-files.com/6b2858e34106368f1b507709/6b2a033c0062de4eebfc5b67_AusNet%20-%20Network%20Tariff%20Schedule%202026-27%20-%2020260515.xlsx
 [ausnet-tariffs]: https://www.ausnetservices.com.au/electricity/tariffs-and-charges/network-tariffs
 
 ---
@@ -481,7 +482,7 @@ NT is UTC+9:30 with no daylight saving.
 | **[2026-27 Network Price List][energex-npl] (authoritative)** | AER-approved network tariff schedule. Excel. Breaks NUOS into DUOS, TUOS, jurisdictional and metering. `knowledge/documents/energex/2026-10-21-network-price-list-2026-27.md` |
 | [Network pricing page][energex-pricing] | Where the price list is published. Check annually |
 | [Residential tariffs page][energex-residential] | Residential descriptions, windows and eligibility. `knowledge/documents/energex/2026-10-21-residential-tariffs-page.md` |
-| Network Tariff Guide 2026-27 | Business windows, Table 6 and section 3.3. `knowledge/documents/energex/2026-10-21-network-tariff-guide-2026-27.md` |
+| [Network Tariff Guide 2026-27][energex-guide] | Windows, demand windows and measurement for every tariff; business windows in Table 6 and section 3.3. PDF. `knowledge/documents/energex/2026-10-21-network-tariff-guide-2026-27.md` |
 | [Residential Two-Way Tariff Trial EOI 2026-27][energex-eoi] | 96200 windows, eligibility and trial terms. PDF. `knowledge/documents/energex/2026-12-23-residential-two-way-tariff-trial-eoi-2026-27.md` |
 | [Tariff trial notification 2026-27][energex-trials] | Energex's notice to the AER of its 2026-27 trials, with the same 96200 windows. PDF. `knowledge/documents/energex/2026-12-23-tariff-trial-notification-2026-27.md` |
 | [Amber Electric FY 26-27 tariff rates][amber-rates] (cross-reference only) | Retail pass-through view, for mapping Amber codes to NTCs. Not authoritative for rates |
@@ -547,6 +548,7 @@ Queensland has no daylight saving.
 
 [energex-npl]: https://www.energex.com.au/__data/assets/excel_doc/0010/1985968/Energex-2026-27-Network-Price-List-Updated-for-Sch-8.xlsx
 [energex-pricing]: https://www.energex.com.au/our-network/network-pricing-and-tariffs
+[energex-guide]: https://www.energex.com.au/__data/assets/pdf_file/0011/2058077/Energex-Network-Tariff-Guide-2026-27.pdf
 [energex-residential]: https://www.energex.com.au/manage-your-energy/ways-to-save-for-businesses-and-farms/tariffs/residential-tariffs
 [energex-eoi]: https://www.energex.com.au/__data/assets/pdf_file/0008/1848545/2026-27-Residential-Two-Way-Tariff-Trial-EOI-Energex.pdf
 [energex-trials]: https://www.aer.gov.au/system/files/2026-03/Energex%20-%20Tariff%20trial%20notification%20-%202026-27.pdf
