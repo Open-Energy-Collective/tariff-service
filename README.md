@@ -58,6 +58,7 @@ rate depends on consumption.
 | `demand_charges` | Every demand charge of the tariff. Each has `period`, `rate` ($ per `unit` per month), `unit` (`kW` or `kVA`), `start`, `end`, `days`, `public_holidays`, `months` (null is all year), `billed_months` (the months the charge is billed, null the same as `months`), `measurement_method` and `peak_period` (`month` or `rolling_12_months`). Rows of one tariff version with equal `period` and `months` are one charge measured over each row's window, with the same `rate`, `unit`, `measurement_method`, `peak_period` and `billed_months`. `public_holidays` is `included`, `excluded` or `calendar` (holidays ignored, the window follows the day of the week), or null for an all-days window. `measurement_method` is `30min_avg`, `30min_max`, `monthly_peak` or `daily_window_avg` (each day's average demand over the window, the highest day being the peak). Empty when the tariff has none |
 | `demand` | The highest-rate charge, a tie going to the earliest start, with that charge's `unit` (`kW` or `kVA`). Null when the tariff has no demand charge. Its 0.8.0 fields are unchanged and a later release removes it. Read `demand_charges` instead |
 | `time_basis` | `local` (daylight saving applies) or `standard` (standard time all year). Applies to every energy, demand and export window of the tariff |
+| `rates[].period` | One of `peak`, `shoulder`, `off_peak`, `anytime`, `controlled_load`, `solar_soak`, `saver`, `solar_sponge`, `block_1`, `block_2`. `saver` and `solar_sponge` name the same kind of cheap midday window as `solar_soak`. `current-rate` returns the same set in `period`, plus `none` |
 | `prices_expected_until` | Date until which the prices are expected to hold, or null. Informational. It does not change which version is in force |
 | `rates[].public_holidays`, `export[].public_holidays` | `included`, `excluded` or `calendar`, or null for an all-days window. Whether a weekday or weekend window applies on a public holiday |
 | `export[].charge_season_months` | Months (1 to 12) when the export charge applies, beside `credit_season_months` for the credit. null means every month |
@@ -90,6 +91,12 @@ range has one entry per version.
 
 Windows, months and public holidays are judged on the tariff's `time_basis` clock. A request with no UTC
 offset is read on the distributor's local clock.
+
+Two time bases are not held as their source words them:
+
+- AusNet NASN12 states its demand window in "ADST". It is served as local time.
+- Essential Energy Far West meters on Eastern Standard Time, and Type 5 meters on summer time, are
+  not served. Such a consumer gets local-time windows.
 
 ## Data Sources
 
