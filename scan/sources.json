@@ -1,0 +1,55 @@
+{
+  "aer_proposal": "https://www.aer.gov.au/industry/networks/pricing-proposals/{slug}-{label}-pricing-proposal",
+  "dnsps": {
+    "ausgrid": {
+      "aer_slug": "ausgrid",
+      "pages": [
+        "https://www.ausgrid.com.au/about-us/regulation-and-compliance/network-prices"
+      ]
+    },
+    "endeavour": {
+      "aer_slug": "endeavour-energy",
+      "pages": []
+    },
+    "essential": {
+      "aer_slug": "essential-energy",
+      "pages": []
+    },
+    "sapn": {
+      "aer_slug": "sa-power-networks",
+      "pages": []
+    },
+    "jemena": {
+      "aer_slug": "jemena",
+      "pages": []
+    },
+    "ausnet": {
+      "aer_slug": "ausnet-services",
+      "pages": []
+    },
+    "citipower": {
+      "aer_slug": "citipower",
+      "pages": []
+    },
+    "powercor": {
+      "aer_slug": "powercor",
+      "pages": []
+    },
+    "united_energy": {
+      "aer_slug": "united-energy",
+      "pages": []
+    },
+    "evoenergy": {
+      "aer_slug": "evoenergy",
+      "pages": []
+    },
+    "powerwater": {
+      "aer_slug": "power-and-water-corporation",
+      "pages": []
+    },
+    "energex": {
+      "aer_slug": "energex",
+      "pages": []
+    }
+  }
+}
