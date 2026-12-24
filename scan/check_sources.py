@@ -178,39 +178,53 @@ def page_status(
 
 
 class _Milestones(HTMLParser):
-    """The AER page's sidebar: each milestone's title and the date beneath it."""
+    """The AER page's sidebar: each milestone's title and the date in its own date box.
+
+    The title and the date box each end at their own closing div, so a later <time> on the
+    page is never read as a milestone's date (review of #126).
+    """
 
     def __init__(self) -> None:
         super().__init__()
         self.dates: dict[str, date] = {}
-        self._in_title = False
-        self._in_date = False  # only a time in the milestone's own date box counts
+        self._depth = 0
+        self._title_depth: int | None = None
+        self._date_depth: int | None = None
+        self._text = ""
         self._title: str | None = None
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
-        classes = (attrs.get("class") or "").split()
-        if "milestones__item" in classes:
-            self._title, self._in_date = None, False
-        elif "milestones__title" in classes:
-            self._in_title, self._title = True, ""
-        elif "milestones__date" in classes:
-            self._in_date = True
-        elif tag == "time" and self._in_date and self._title and attrs.get("datetime"):
+        if tag == "div":
+            self._depth += 1
+            classes = (attrs.get("class") or "").split()
+            if "milestones__item" in classes:
+                self._title = None
+            elif "milestones__title" in classes:
+                self._title_depth, self._text = self._depth, ""
+            elif "milestones__date" in classes:
+                self._date_depth = self._depth
+        elif tag == "time" and self._date_depth is not None and self._title:
             try:
-                self.dates.setdefault(self._title, date.fromisoformat(attrs["datetime"][:10]))
+                moment = datetime.fromisoformat(attrs.get("datetime") or "")
             except ValueError:
-                pass
-            self._title, self._in_date = None, False
+                return
+            if moment.tzinfo is not None:
+                moment = moment.astimezone(CLOCK)
+            self.dates.setdefault(self._title, moment.date())
 
     def handle_data(self, data):
-        if self._in_title:
-            self._title += data
+        if self._title_depth is not None:
+            self._text += data
 
     def handle_endtag(self, tag):
-        if tag == "div" and self._in_title:
-            self._in_title = False
-            self._title = " ".join(self._title.split())
+        if tag != "div":
+            return
+        if self._depth == self._title_depth:
+            self._title, self._title_depth = " ".join(self._text.split()), None
+        elif self._depth == self._date_depth:
+            self._title, self._date_depth = None, None
+        self._depth -= 1
 
 
 def aer_milestones(html: str) -> dict[str, date]:
@@ -225,15 +239,16 @@ def aer_status(
     url: str, code: int | None, html: str | None, error: str | None, today: date
 ) -> PageResult:
     """The AER proposal page: approved once its Decision is dated on or before today, proposed
-    otherwise; 404 not found; anything else unreachable (#126)."""
+    when it holds a Proposal milestone; 404 not found; anything else unreachable (#126)."""
     if code == 200:
         milestones = aer_milestones(html or "")
         decision = milestones.get("Decision")
         if decision and decision <= today:
             return PageResult(url, "approved", (url,), f"decision {decision.isoformat()}")
         proposal = milestones.get("Proposal")
-        return PageResult(url, "proposed", (url,),
-                          f"proposal {proposal.isoformat()}" if proposal else None)
+        if proposal is None:
+            return PageResult(url, "unreachable", reason="no Proposal milestone in the page")
+        return PageResult(url, "proposed", (url,), f"proposal {proposal.isoformat()}")
     if code == 404:
         return PageResult(url, "not found")
     return PageResult(url, "unreachable", reason=error or f"HTTP {code}")

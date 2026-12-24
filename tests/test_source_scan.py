@@ -172,10 +172,32 @@ def test_aer_page_without_a_decision_is_proposed():
     assert (result.state, result.reason) == ("proposed", "proposal 2027-03-30")
 
 
-def test_aer_page_with_no_milestones_is_proposed():
-    # A changed layout must not read as approved.
+def test_aer_page_with_no_milestones_is_unreachable():
+    # A changed layout, or a 200 that is not a proposal page, must not read as approved or
+    # proposed (review of #126).
     result = scan.aer_status("u", 200, "<p>Pricing proposal</p>", None, date(2027, 4, 1))
-    assert (result.state, result.reason) == ("proposed", None)
+    assert (result.state, result.reason) == ("unreachable", "no Proposal milestone in the page")
+
+
+def test_aer_decision_box_without_a_date_takes_no_later_date():
+    # Review of #126: an empty Decision date box took the page's next <time> as its date.
+    html = aer_page("2027-03-30", "2027-04-22").replace(
+        '<time datetime="2027-04-22T12:00:00Z">2027-04-22</time>', "TBC"
+    ) + '<time datetime="2027-01-01T12:00:00Z">1 January 2027</time>'
+    assert "Decision" not in scan.aer_milestones(html)
+    assert scan.aer_status("u", 200, html, None, date(2027, 5, 1)).state == "proposed"
+
+
+def test_aer_milestone_date_is_brisbanes():
+    # 14:00 UTC on 21 April is midnight on 22 April in Brisbane.
+    html = aer_page("2027-03-30", "2027-04-22").replace(
+        "2027-04-22T12:00:00Z", "2027-04-21T14:00:00Z")
+    assert scan.aer_milestones(html)["Decision"] == date(2027, 4, 22)
+
+
+def test_aer_page_refusing_the_request_is_unreachable():
+    result = scan.aer_status("u", 403, None, "HTTP 403", date(2027, 4, 1))
+    assert (result.state, result.reason) == ("unreachable", "HTTP 403")
 
 
 @pytest.mark.parametrize(
@@ -312,6 +334,16 @@ def test_blocked_pages_are_listed_to_download_by_hand():
     section = body.split("Download by hand", 1)[1]
     assert "https://energex/prices" in section
     assert "https://aer/x" not in section.split("<!--")[0]
+
+
+def test_approved_dnsp_still_lists_its_blocked_page():
+    aer = "https://aer/x"
+    pages = [scan.PageResult(aer, "approved", (aer,), "decision 2027-04-22"),
+             scan.page_status("https://energex/prices", None, "HTTP 403", TARGET, code=403)]
+    s = scan.DnspStatus("energex", "Energex", scan.dnsp_state(pages), TARGET, pages)
+    body = scan.issue_body(s, [], date(2027, 5, 1))
+    assert s.state == "approved"
+    assert "https://energex/prices" in body.split("Download by hand", 1)[1]
 
 
 def test_no_download_section_when_nothing_is_blocked():
