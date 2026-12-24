@@ -333,10 +333,37 @@ def validate_charge_groups(
                     )
 
 
+def validate_required_keys(seed_files: list[dict], errors: list[SeedError]) -> None:
+    """Report each DNSP, tariff or demand charge missing a key the other checks read."""
+    for data in seed_files:
+        for dnsp in data.get("dnsps", []):
+            for key in ("code", "state"):
+                if not isinstance(dnsp.get(key), str):
+                    _fail(errors, data, f"dnsp {dnsp.get('code')}: missing {key}",
+                          dnsp=dnsp.get("code"), field=key)
+        for tariff in data.get("tariffs", []):
+            dnsp, code = tariff.get("dnsp"), tariff.get("code")
+            for key in ("dnsp", "code", "effective_from"):
+                if not isinstance(tariff.get(key), str):
+                    _fail(errors, data, f"{dnsp}/{code}: missing {key}",
+                          dnsp=dnsp, code=code, field=key)
+            for charge in tariff.get("demand_charges") or []:
+                if not isinstance(charge.get("period"), str):
+                    _fail(errors, data, f"{dnsp}/{code}: demand charge missing period",
+                          dnsp=dnsp, code=code, field="period")
+
+
 def check_seed(seed_files: list[dict]) -> list[SeedError]:
-    """Every seed error, after the omitted end dates are filled (#66, #67)."""
+    """Every seed error, after the omitted end dates are filled (#66, #67).
+
+    A missing required key stops the check after the key checks: the later checks read it.
+    """
     errors: list[SeedError] = []
     validate_seed_keys(seed_files, errors=errors)
+    before = len(errors)
+    validate_required_keys(seed_files, errors)
+    if len(errors) > before:
+        return errors
     fill_version_ends(seed_files)
     validate_tariff_versions(seed_files, errors=errors)
     validate_tariff_fields(seed_files, errors=errors)
@@ -521,12 +548,20 @@ def report_github(errors: list[SeedError]) -> None:
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
         with open(summary, "a") as out:
-            out.write(f"### Seed check: {len(errors)} errors\n\n")
+            out.write(f"### Seed check: {_count(errors)}\n\n")
             out.write("| File | Tariff | Field | Error |\n|---|---|---|---|\n")
             for error in errors:
                 tariff = f"{error.dnsp}/{error.code}" if error.code else (error.dnsp or "")
-                message = error.message.replace("|", "\\|")
-                out.write(f"| {error.file} | {tariff} | {error.field or ''} | {message} |\n")
+                cells = [error.file, tariff, error.field or "", error.message]
+                out.write("| " + " | ".join(_cell(c) for c in cells) + " |\n")
+
+
+def _cell(value: str) -> str:
+    return " ".join(value.split()).replace("|", "\\|")
+
+
+def _count(errors: list[SeedError]) -> str:
+    return f"{len(errors)} error" + ("" if len(errors) == 1 else "s")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -542,10 +577,11 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     errors = check_seed(load_seed_files(args.seed_dir))
     for error in errors:
-        print(f"{error.file}: {error.message}")
+        prefix = "" if error.message.startswith(f"{error.file}: ") else f"{error.file}: "
+        print(prefix + error.message)
     if args.github and errors:
         report_github(errors)
-    print(f"Seed check: {len(errors)} errors")
+    print(f"Seed check: {_count(errors)}")
     return 1 if errors else 0
 
 

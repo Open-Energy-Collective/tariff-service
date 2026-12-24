@@ -1338,3 +1338,31 @@ def test_unknown_keys_are_all_listed():
     seed["tariffs"][0]["rates"][0]["shade"] = "dark"
     fields = {e.field for e in build_db.check_seed([seed])}
     assert fields == {"colour", "shade"}
+
+
+@pytest.mark.parametrize(
+    ("change", "field"),
+    [
+        (lambda t: t.update(effective_form=t.pop("effective_from")), "effective_from"),
+        (lambda t: t["demand_charges"][0].update(perid=t["demand_charges"][0].pop("period")),
+         "period"),
+        (lambda t: t.pop("dnsp"), "dnsp"),
+    ],
+)
+def test_missing_required_key_is_an_error_not_a_crash(change, field):
+    # Review of 0.13.0: a misspelt key raised KeyError before the check could report it.
+    seed = full_seed()
+    change(seed["tariffs"][0])
+    errors = build_db.check_seed([seed])
+    assert field in {e.field for e in errors}
+    with pytest.raises(ValueError, match=field):
+        build_db.raise_seed_errors([full_seed() | {"tariffs": seed["tariffs"]}])
+
+
+def test_summary_escapes_every_cell(tmp_path, monkeypatch):
+    summary = tmp_path / "summary.md"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
+    build_db.report_github([build_db.SeedError("a|b.json", "x", "T", "f|g", "line\nnext | pipe")])
+    table = summary.read_text()
+    assert "1 error\n" in table
+    assert "| a\\|b.json | x/T | f\\|g | line next \\| pipe |" in table
