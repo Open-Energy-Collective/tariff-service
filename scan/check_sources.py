@@ -31,6 +31,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SEED_DIR = ROOT / "seed"
 SOURCES = Path(__file__).resolve().parent / "sources.json"
 LABEL = "source-scan"
+REHEARSAL_LABEL = "source-scan-rehearsal"  # #128: kept apart from the real issues
+REHEARSAL_PREFIX = "[Rehearsal] "
 # The AER's site holds a request open when the agent string carries a URL (2026-12-24).
 USER_AGENT = "oec-tariff-service source scan"
 PRICE_WORDS = re.compile(r"pric|tariff", re.IGNORECASE)
@@ -312,7 +314,7 @@ def _marker(body: str) -> dict[str, str]:
 
 
 def plan_issue_actions(
-    statuses: list[DnspStatus], open_issues: list[dict], today: date
+    statuses: list[DnspStatus], open_issues: list[dict], today: date, title_prefix: str = ""
 ) -> list[Action]:
     """The issue changes this run makes: open, update, comment or close.
 
@@ -322,7 +324,7 @@ def plan_issue_actions(
     actions: list[Action] = []
     for status in statuses:
         target = status.target
-        title = issue_title(status.name, target)
+        title = title_prefix + issue_title(status.name, target)
         issue = None
         for candidate in open_issues:
             marker = _marker(candidate["body"])
@@ -377,8 +379,16 @@ def fetch(url: str) -> tuple[int | None, str | None, str | None]:
         return None, None, str(getattr(error, "reason", error))
 
 
+def year_before(target: Target) -> Target:
+    """The year before: a rehearsal scans the year the seed already holds (#128)."""
+    expiry = target.expiry
+    day = min(expiry.day, calendar.monthrange(expiry.year - 1, expiry.month)[1])
+    return target_for(date(expiry.year - 1, expiry.month, day))
+
+
 def scan(
-    seed_files: list[dict], sources: dict, fetcher=fetch, today: date | None = None
+    seed_files: list[dict], sources: dict, fetcher=fetch, today: date | None = None,
+    year_back: bool = False,
 ) -> list[DnspStatus]:
     today = today or brisbane_today()
     names = {d["code"]: d["name"] for data in seed_files for d in data.get("dnsps", [])}
@@ -387,6 +397,8 @@ def scan(
         target = dnsp_target(seed_files, code)
         if target is None:
             continue
+        if year_back:
+            target = year_before(target)
         url = sources["aer_proposal"].format(slug=source["aer_slug"], label=target.label)
         status_code, html, error = fetcher(url)
         pages = [aer_status(url, status_code, html, error, today)]
@@ -401,13 +413,13 @@ def _gh(*args: str) -> str:
     return subprocess.run(["gh", *args], check=True, capture_output=True, text=True).stdout
 
 
-def apply(actions: list[Action], gh=_gh) -> list[str]:
+def apply(actions: list[Action], gh=_gh, label: str = LABEL) -> list[str]:
     """Make each issue change; return the ones that failed, having tried every one."""
     failures = []
     for action in actions:
         if action.kind == "open":
             args = ["issue", "create", "--title", action.title, "--body", action.body,
-                    "--label", LABEL]
+                    "--label", label]
         elif action.kind == "update":
             args = ["issue", "edit", str(action.number), "--body", action.body]
         elif action.kind == "comment":
@@ -440,10 +452,20 @@ def brisbane_today() -> date:
 def main(argv: list[str] | None = None, today: date | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dry-run", action="store_true", help="print actions; change nothing")
+    parser.add_argument("--rehearsal", action="store_true",
+                        help=f"read and write only {REHEARSAL_LABEL} issues, "
+                        f"titled {REHEARSAL_PREFIX!r}")
+    parser.add_argument("--as-of", type=date.fromisoformat, metavar="YYYY-MM-DD",
+                        help="run as this date (default: today in Brisbane)")
+    parser.add_argument("--year-back", action="store_true",
+                        help="scan the year before each DNSP's next year: the one the seed holds")
     args = parser.parse_args(argv)
-    today = today or brisbane_today()
+    today = args.as_of or today or brisbane_today()
+    label = REHEARSAL_LABEL if args.rehearsal else LABEL
+    prefix = REHEARSAL_PREFIX if args.rehearsal else ""
     seed_files = load_seed()
-    statuses = scan(seed_files, json.loads(SOURCES.read_text()), today=today)
+    statuses = scan(seed_files, json.loads(SOURCES.read_text()), today=today,
+                    year_back=args.year_back)
     table = summary(statuses)
     print(table)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
@@ -452,18 +474,19 @@ def main(argv: list[str] | None = None, today: date | None = None) -> int:
     if args.dry_run:
         open_issues: list[dict] = []
     else:
-        _gh("label", "create", LABEL, "--force", "--color", "c5def5",
-            "--description", "Opened and kept by the scheduled DNSP source scan")
+        _gh("label", "create", label, "--force", "--color", "c5def5",
+            "--description", "Opened and kept by the scheduled DNSP source scan"
+            if label == LABEL else "A manual rehearsal of the DNSP source scan (#128)")
         open_issues = json.loads(
-            _gh("issue", "list", "--label", LABEL, "--state", "open",
+            _gh("issue", "list", "--label", label, "--state", "open",
                 "--json", "number,title,body", "--limit", "100")
         )
-    actions = plan_issue_actions(statuses, open_issues, today)
+    actions = plan_issue_actions(statuses, open_issues, today, prefix)
     for action in actions:
         print(f"{action.kind}: {action.title}" + (f" #{action.number}" if action.number else ""))
     if args.dry_run:
         return 0
-    failures = apply(actions)
+    failures = apply(actions, label=label)
     for failure in failures:
         print(f"::error title=source scan::{failure}")
     return 1 if failures else 0

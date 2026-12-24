@@ -463,3 +463,78 @@ def test_duplicate_issue_for_the_same_year_is_closed_as_a_duplicate():
     actions = scan.plan_issue_actions([status("found")], [first, second], date(2027, 4, 8))
     [close] = [a for a in actions if a.kind == "close"]
     assert (close.number, close.comment) == (8, "Duplicate of #7.")
+
+
+# ── Rehearsal (#128) ──
+
+
+def test_year_back_scans_the_year_the_seed_holds():
+    sources = {"aer_proposal": "https://aer/{slug}-{label}",
+               "dnsps": {"energex": {"aer_slug": "e"}}}
+    calls = []
+
+    def fetcher(url):
+        calls.append(url)
+        return 404, None, "HTTP 404"
+
+    [status] = scan.scan(SEED, sources, fetcher, date(2026, 4, 1), year_back=True)
+    assert calls == ["https://aer/e-2026-27"]
+    assert (status.target.label, status.target.expiry) == ("2026-27", date(2026, 7, 1))
+
+
+def test_rehearsal_titles_are_marked():
+    [action] = scan.plan_issue_actions([status("proposed")], [], date(2027, 1, 10),
+                                       title_prefix="[Rehearsal] ")
+    assert action.title == "[Rehearsal] Energex: 2027-28 prices"
+
+
+def test_apply_opens_with_the_given_label():
+    calls = []
+    scan.apply([scan.Action("open", "energex", "t", body="b")], gh=lambda *a: calls.append(a),
+               label="source-scan-rehearsal")
+    assert calls[0][-2:] == ("--label", "source-scan-rehearsal")
+
+
+def run_main(monkeypatch, argv):
+    """main with the scan and gh stubbed: returns the scan's arguments and the gh calls."""
+    seen, calls = {}, []
+
+    def fake_scan(seed_files, sources, today=None, year_back=False):
+        seen.update(today=today, year_back=year_back)
+        return [status("proposed")]
+
+    def fake_gh(*args):
+        calls.append(args)
+        return "[]" if args[:2] == ("issue", "list") else ""
+
+    monkeypatch.setattr(scan, "scan", fake_scan)
+    monkeypatch.setattr(scan, "_gh", fake_gh)
+    monkeypatch.setattr(scan, "apply", lambda actions, label=scan.LABEL: [
+        fake_gh("issue", "create", "--title", a.title, "--label", label) for a in actions] and [])
+    assert scan.main(argv, today=date(2026, 12, 24)) == 0
+    return seen, calls
+
+
+def test_rehearsal_reads_and_writes_only_rehearsal_issues(monkeypatch):
+    _, calls = run_main(monkeypatch, ["--rehearsal"])
+    assert calls[0][:3] == ("label", "create", "source-scan-rehearsal")
+    assert calls[1][:4] == ("issue", "list", "--label", "source-scan-rehearsal")
+    assert calls[2] == ("issue", "create", "--title", "[Rehearsal] Energex: 2027-28 prices",
+                        "--label", "source-scan-rehearsal")
+
+
+def test_a_normal_run_uses_the_real_label(monkeypatch):
+    _, calls = run_main(monkeypatch, [])
+    assert calls[1][:4] == ("issue", "list", "--label", "source-scan")
+    assert calls[2] == ("issue", "create", "--title", "Energex: 2027-28 prices",
+                        "--label", "source-scan")
+
+
+def test_as_of_and_year_back_reach_the_scan(monkeypatch):
+    seen, _ = run_main(monkeypatch, ["--as-of", "2026-04-01", "--year-back", "--dry-run"])
+    assert seen == {"today": date(2026, 4, 1), "year_back": True}
+
+
+def test_without_as_of_the_scan_runs_as_today(monkeypatch):
+    seen, _ = run_main(monkeypatch, ["--dry-run"])
+    assert seen == {"today": date(2026, 12, 24), "year_back": False}

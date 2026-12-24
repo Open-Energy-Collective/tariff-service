@@ -67,6 +67,9 @@ See `DATA_SOURCES.md` for authoritative tariff data sources and methodology note
    dates only. For the AER's proposed and approved status, run the scan from a host that
    reaches the AER: `python -m scan.check_sources --dry-run` prints the table and the issue
    changes without making them; without `--dry-run` it makes them with your `gh` login.
+   `--as-of YYYY-MM-DD` runs it as another date, `--year-back` scans the year the seed already
+   holds, and `--rehearsal` keeps to issues labelled `source-scan-rehearsal` with titles
+   beginning `[Rehearsal]`, so a rehearsal never touches the real issues (#128).
 2. Capture the price list and add each tariff's new version to `seed/<dnsp>.json` with its
    `effective_from` and `prices_expected_until`. The version before it needs no
    `effective_to`: the build sets it to the new start.
