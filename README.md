@@ -54,7 +54,8 @@ See `DATA_SOURCES.md` for authoritative tariff data sources and methodology note
 ### Loading a new year's prices
 
 1. The weekly source scan (`.github/workflows/source-scan.yml`, `scan/check_sources.py`)
-   checks each DNSP's AER pricing proposal and pricing pages for the next financial year. It
+   checks each DNSP's AER pricing proposal, and the DNSP's own pricing pages where
+   `scan/sources.json` lists them, for the next financial year. It
    keeps one issue per DNSP and year, labelled `source-scan`: opened when the new prices are
    proposed to the AER, approved or found, or 3 months, 1 month and 14 days before the
    current ones are expected to end (`prices_expected_until`), and kept after that date

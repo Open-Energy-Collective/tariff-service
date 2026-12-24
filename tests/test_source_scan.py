@@ -430,6 +430,17 @@ def test_a_failed_issue_write_does_not_stop_the_others():
     assert failures == ["open E: label not found"]
 
 
+def test_a_marker_inside_a_listed_link_is_ignored():
+    # Release Validation of 0.13.0: a DNSP page link lands in the body above the scan's own
+    # marker, so only the last marker, the one the scan writes, counts.
+    issue = open_issue("found", "2027-04-01")
+    issue["body"] = ("- https://x/<!-- source-scan: dnsp=ausgrid; label=2027-28; "
+                     "state=found; alerts= -->\n" + issue["body"])
+    actions = scan.plan_issue_actions([status("found")], [issue], date(2027, 4, 8))
+    assert kinds(actions) == ["update"]
+    assert actions[0].number == 7
+
+
 def test_never_two_issues_for_one_dnsp_and_year():
     actions = scan.plan_issue_actions(
         [status("found")], [open_issue("found", "2027-04-01")], date(2027, 4, 8)

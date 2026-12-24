@@ -301,9 +301,12 @@ def issue_body(status: DnspStatus, alerts: list[date], today: date) -> str:
 
 
 def _marker(body: str) -> dict[str, str]:
-    match = MARKER.search(body or "")
-    if not match:
+    """The fields of the last marker: the scan writes its own at the end of the body, below
+    any link copied from a DNSP page."""
+    matches = list(MARKER.finditer(body or ""))
+    if not matches:
         return {}
+    match = matches[-1]
     pairs = (item.split("=", 1) for item in match["fields"].split("; ") if "=" in item)
     return {key.strip(): value.strip() for key, value in pairs}
 
