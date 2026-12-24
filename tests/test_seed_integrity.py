@@ -1366,3 +1366,37 @@ def test_summary_escapes_every_cell(tmp_path, monkeypatch):
     table = summary.read_text()
     assert "1 error\n" in table
     assert "| a\\|b.json | x/T | f\\|g | line next \\| pipe |" in table
+
+
+def test_missing_key_does_not_hide_the_other_errors():
+    # #120: a misspelt key stopped the check after the key checks.
+    seed = full_seed()
+    broken = seed["tariffs"][0]
+    other = copy.deepcopy(broken)
+    other["code"] = "U"
+    other["tariff_class"] = "industrial"
+    broken["efective_from"] = broken.pop("effective_from")
+    seed["tariffs"].append(other)
+    seed["_file"] = "x.json"
+    errors = build_db.check_seed([seed])
+    assert {(e.code, e.field) for e in errors} == {
+        ("T", "efective_from"), ("T", "effective_from"), ("U", "tariff_class")
+    }
+
+
+def test_messages_do_not_repeat_the_file():
+    # 0.13.0 Validation F4: the file is its own field.
+    seed = full_seed() | {"_file": "x.json"}
+    seed["tariffs"][0]["colour"] = "blue"
+    [error] = build_db.check_seed([seed])
+    assert (error.file, error.message) == ("x.json", "x/T: unknown tariff key 'colour'")
+
+
+def test_invalid_json_is_an_error(tmp_path):
+    # 0.13.0 Validation F5: a file that does not parse is reported; the others are still read.
+    (tmp_path / "a.json").write_text("{not json")
+    (tmp_path / "b.json").write_text(json.dumps(full_seed()))
+    seed_files = build_db.load_seed_files(tmp_path)
+    errors = build_db.check_seed(seed_files)
+    assert [(e.file, e.field) for e in errors] == [("a.json", None)]
+    assert errors[0].message.startswith("not valid JSON")

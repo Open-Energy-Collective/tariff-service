@@ -140,20 +140,21 @@ def load_seed_files(seed_dir: Path | None = None) -> list[dict]:
     data = []
     for f in sorted((seed_dir or SEED_DIR).glob("*.json")):
         print(f"  Loading {f.name}")
-        with open(f) as fp:
-            data.append(json.load(fp))
+        try:
+            with open(f) as fp:
+                data.append(json.load(fp))
+        except json.JSONDecodeError as error:
+            data.append({"_error": f"not valid JSON: {error}"})
         data[-1]["_file"] = f.name
     return data
 
 
-def validate_seed_keys(
-    seed_files: list[dict], source: str = "seed", errors: list[SeedError] | None = None
-) -> None:
+def validate_seed_keys(seed_files: list[dict], errors: list[SeedError] | None = None) -> None:
     """Report each tariff, rate, demand charge or export key populate() does not map."""
     for data in seed_files:
         for tariff in data.get("tariffs", []):
             dnsp, code = tariff.get("dnsp"), tariff.get("code")
-            name = f"{data.get('_file', source)}: {dnsp}/{code}"
+            name = f"{dnsp}/{code}"
             for key in sorted(tariff.keys() - TARIFF_KEYS - SEED_ONLY_TARIFF_KEYS):
                 _fail(errors, data, f"{name}: unknown tariff key {key!r}",
                       dnsp=dnsp, code=code, field=key)
@@ -333,37 +334,57 @@ def validate_charge_groups(
                     )
 
 
-def validate_required_keys(seed_files: list[dict], errors: list[SeedError]) -> None:
-    """Report each DNSP, tariff or demand charge missing a key the other checks read."""
+def checkable(seed_files: list[dict], errors: list[SeedError]) -> list[dict]:
+    """Report each file that did not parse, and each DNSP, tariff or demand charge missing a
+    key the other checks read; return the seed without them, so the rest is still checked.
+    """
+    kept = []
     for data in seed_files:
+        if "_error" in data:
+            _fail(errors, data, data["_error"])
+            continue
+        dnsps = []
         for dnsp in data.get("dnsps", []):
-            for key in ("code", "state"):
-                if not isinstance(dnsp.get(key), str):
-                    _fail(errors, data, f"dnsp {dnsp.get('code')}: missing {key}",
-                          dnsp=dnsp.get("code"), field=key)
+            missing = [k for k in ("code", "state") if not isinstance(dnsp.get(k), str)]
+            for key in missing:
+                _fail(errors, data, f"dnsp {dnsp.get('code')}: missing {key}",
+                      dnsp=dnsp.get("code"), field=key)
+            if not missing:
+                dnsps.append(dnsp)
+        tariffs = []
         for tariff in data.get("tariffs", []):
             dnsp, code = tariff.get("dnsp"), tariff.get("code")
-            for key in ("dnsp", "code", "effective_from"):
-                if not isinstance(tariff.get(key), str):
-                    _fail(errors, data, f"{dnsp}/{code}: missing {key}",
-                          dnsp=dnsp, code=code, field=key)
-            for charge in tariff.get("demand_charges") or []:
-                if not isinstance(charge.get("period"), str):
-                    _fail(errors, data, f"{dnsp}/{code}: demand charge missing period",
-                          dnsp=dnsp, code=code, field="period")
+            missing = [
+                k for k in ("dnsp", "code", "effective_from")
+                if not isinstance(tariff.get(k), str)
+            ]
+            for key in missing:
+                _fail(errors, data, f"{dnsp}/{code}: missing {key}",
+                      dnsp=dnsp, code=code, field=key)
+            charges = tariff.get("demand_charges") or []
+            unnamed = [c for c in charges if not isinstance(c.get("period"), str)]
+            for _ in unnamed:
+                _fail(errors, data, f"{dnsp}/{code}: demand charge missing period",
+                      dnsp=dnsp, code=code, field="period")
+            if missing:
+                continue
+            if unnamed:
+                # A copy: the build never runs with errors, so the seed row stays as written.
+                tariff = tariff | {"demand_charges": [c for c in charges if c not in unnamed]}
+            tariffs.append(tariff)
+        kept.append(data | {"dnsps": dnsps, "tariffs": tariffs})
+    return kept
 
 
 def check_seed(seed_files: list[dict]) -> list[SeedError]:
     """Every seed error, after the omitted end dates are filled (#66, #67).
 
-    A missing required key stops the check after the key checks: the later checks read it.
+    A file that does not parse, or a row missing a key the checks read, is reported and left
+    out of the later checks; every other row is still checked (#120).
     """
     errors: list[SeedError] = []
     validate_seed_keys(seed_files, errors=errors)
-    before = len(errors)
-    validate_required_keys(seed_files, errors)
-    if len(errors) > before:
-        return errors
+    seed_files = checkable(seed_files, errors)
     fill_version_ends(seed_files)
     validate_tariff_versions(seed_files, errors=errors)
     validate_tariff_fields(seed_files, errors=errors)
@@ -375,7 +396,7 @@ def raise_seed_errors(seed_files: list[dict]) -> None:
     """Raise one ValueError listing every seed error, if there is any."""
     errors = check_seed(seed_files)
     if errors:
-        raise ValueError("\n".join(error.message for error in errors))
+        raise ValueError("\n".join(f"{error.file}: {error.message}" for error in errors))
 
 
 def populate(session: Session, seed_files: list[dict]) -> None:
@@ -577,8 +598,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     errors = check_seed(load_seed_files(args.seed_dir))
     for error in errors:
-        prefix = "" if error.message.startswith(f"{error.file}: ") else f"{error.file}: "
-        print(prefix + error.message)
+        print(f"{error.file}: {error.message}")
     if args.github and errors:
         report_github(errors)
     print(f"Seed check: {_count(errors)}")
