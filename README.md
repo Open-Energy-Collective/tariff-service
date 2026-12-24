@@ -56,9 +56,12 @@ See `DATA_SOURCES.md` for authoritative tariff data sources and methodology note
 1. The weekly source scan (`.github/workflows/source-scan.yml`, `scan/check_sources.py`)
    checks each DNSP's AER pricing proposal and pricing pages for the next financial year. It
    keeps one issue per DNSP and year, labelled `source-scan`: opened when the new prices are
-   found, or 3 months, 1 month and 14 days before the current ones are expected to end
-   (`prices_expected_until`), and kept after that date until loaded; closed once every
-   tariff of the DNSP has its new version in the seed.
+   proposed to the AER, approved or found, or 3 months, 1 month and 14 days before the
+   current ones are expected to end (`prices_expected_until`), and kept after that date
+   until loaded; closed once every tariff of the DNSP has its new version in the seed. The
+   issue states whether the AER has approved the prices, and lists under "Download by hand"
+   the DNSP pages that refuse automated requests (Energex, Essential Energy, Power and
+   Water).
 2. Capture the price list and add each tariff's new version to `seed/<dnsp>.json` with its
    `effective_from` and `prices_expected_until`. The version before it needs no
    `effective_to`: the build sets it to the new start.

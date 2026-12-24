@@ -112,16 +112,78 @@ def test_page_with_no_links_is_unreachable():
 
 
 def test_fetch_error_is_unreachable_with_its_reason():
-    result = scan.page_status("u", None, "HTTP 403", TARGET)
-    assert (result.state, result.reason) == ("unreachable", "HTTP 403")
+    result = scan.page_status("u", None, "HTTP 500", TARGET, code=500)
+    assert (result.state, result.reason) == ("unreachable", "HTTP 500")
+
+
+def test_timeout_is_unreachable():
+    result = scan.page_status("u", None, "timed out", TARGET)
+    assert (result.state, result.reason) == ("unreachable", "timed out")
+
+
+def test_refused_page_is_blocked():
+    # #126: Energex, Essential and Power and Water answer 403 to automated requests.
+    result = scan.page_status("u", None, "HTTP 403", TARGET, code=403)
+    assert result.state == "blocked"
+    assert "download by hand" in result.reason
+
+
+def aer_page(proposal: str | None = "2027-03-30", decision: str | None = None) -> str:
+    """The AER proposal page's milestone sidebar, as served on 2026-12-24."""
+
+    def milestone(title: str, day: str | None) -> str:
+        when = (f'<div class="milestones__date"><time datetime="{day}T12:00:00Z">{day}</time>'
+                "</div>") if day else ""
+        return ('<div class="milestones__item"><div class="milestones__milestone">'
+                f'<div class="milestones__title"><a href="/x/{title.lower()}">{title}</a></div>'
+                f"{when}</div></div>")
+
+    items = milestone("Proposal", proposal) + milestone("Decision", decision)
+    return (f'<div class="project-milestones milestones"><h3><a href="/x">Overview</a></h3>'
+            f"{items}</div>"
+            '<div class="field__label">Effective date</div><div class="field__item">'
+            '<time datetime="2027-07-01T12:00:00Z">1 July 2027</time></div>')
+
+
+def test_aer_milestones_read_from_the_sidebar():
+    html = aer_page("2027-03-30", "2027-04-22")
+    assert scan.aer_milestones(html) == {"Proposal": date(2027, 3, 30),
+                                         "Decision": date(2027, 4, 22)}
+
+
+def test_aer_milestone_with_no_date_is_left_out():
+    assert scan.aer_milestones(aer_page("2027-03-30", None)) == {"Proposal": date(2027, 3, 30)}
+
+
+def test_aer_decision_dated_on_or_before_today_is_approved():
+    html = aer_page("2027-03-30", "2027-04-22")
+    result = scan.aer_status("u", 200, html, None, date(2027, 4, 22))
+    assert (result.state, result.reason) == ("approved", "decision 2027-04-22")
+
+
+def test_aer_decision_dated_after_today_is_still_proposed():
+    html = aer_page("2027-03-30", "2027-04-22")
+    result = scan.aer_status("u", 200, html, None, date(2027, 4, 21))
+    assert (result.state, result.reason) == ("proposed", "proposal 2027-03-30")
+
+
+def test_aer_page_without_a_decision_is_proposed():
+    result = scan.aer_status("u", 200, aer_page("2027-03-30"), None, date(2027, 4, 1))
+    assert (result.state, result.reason) == ("proposed", "proposal 2027-03-30")
+
+
+def test_aer_page_with_no_milestones_is_proposed():
+    # A changed layout must not read as approved.
+    result = scan.aer_status("u", 200, "<p>Pricing proposal</p>", None, date(2027, 4, 1))
+    assert (result.state, result.reason) == ("proposed", None)
 
 
 @pytest.mark.parametrize(
     ("code", "state"),
-    [(200, "found"), (404, "not found"), (403, "unreachable"), (None, "unreachable")],
+    [(404, "not found"), (403, "unreachable"), (500, "unreachable"), (None, "unreachable")],
 )
 def test_aer_proposal_status(code, state):
-    assert scan.aer_status("u", code, None).state == state
+    assert scan.aer_status("u", code, None, None, date(2027, 4, 1)).state == state
 
 
 # ── DNSP status ──
@@ -134,6 +196,12 @@ def test_aer_proposal_status(code, state):
         (["unreachable", "found"], "found"),
         (["not found", "unreachable"], "unreachable"),
         (["not found", "not found"], "not found"),
+        (["approved", "found"], "approved"),
+        (["proposed", "found"], "proposed"),
+        (["proposed", "approved"], "approved"),
+        (["not found", "blocked"], "blocked"),
+        (["unreachable", "blocked"], "blocked"),
+        (["proposed", "blocked"], "proposed"),
     ],
 )
 def test_dnsp_state_from_its_pages(states, expected):
@@ -153,9 +221,32 @@ def test_scan_reads_the_aer_address_and_each_page():
             return 404, None, "HTTP 404"
         return 200, page(("/p-2027-28.pdf", "Price list")), None
 
-    [status] = scan.scan(SEED, sources, fetcher)
+    [status] = scan.scan(SEED, sources, fetcher, date(2027, 4, 1))
     assert calls == ["https://aer/energex-2027-28-pricing-proposal", "https://energex/prices"]
     assert (status.name, status.state) == ("Energex", "found")
+
+
+def test_scan_reads_the_aer_decision_and_a_blocked_page():
+    sources = {
+        "aer_proposal": "https://aer/{slug}-{label}-pricing-proposal",
+        "dnsps": {"energex": {"aer_slug": "energex", "pages": ["https://energex/prices"]}},
+    }
+
+    def fetcher(url):
+        if "aer" in url:
+            return 200, aer_page("2027-03-30", "2027-04-22"), None
+        return 403, None, "HTTP 403"
+
+    [status] = scan.scan(SEED, sources, fetcher, date(2027, 5, 1))
+    assert status.state == "approved"
+    assert [p.state for p in status.pages] == ["approved", "blocked"]
+
+
+def test_blocked_dnsps_list_their_pricing_pages():
+    # #126: their pages are scanned so the issue lists them to download by hand.
+    sources = json.loads(scan.SOURCES.read_text())["dnsps"]
+    for code in ("energex", "essential", "powerwater"):
+        assert sources[code]["pages"], code
 
 
 def test_every_seeded_dnsp_has_a_source():
@@ -190,6 +281,49 @@ def test_first_found_opens_an_issue():
     assert (action.kind, action.title) == ("open", "Energex: 2027-28 prices")
     assert action.body.startswith("No story: operations")
     assert "state=found; alerts= -->" in action.body
+
+
+@pytest.mark.parametrize("state", ["proposed", "approved"])
+def test_first_proposal_opens_an_issue(state):
+    [action] = scan.plan_issue_actions([status(state)], [], date(2027, 1, 10))
+    assert action.kind == "open"
+    assert f"state={state};" in action.body
+
+
+def test_blocked_alone_opens_no_issue_before_a_threshold():
+    assert scan.plan_issue_actions([status("blocked")], [], date(2027, 1, 10)) == []
+
+
+def test_approval_comments_as_a_status_change():
+    actions = scan.plan_issue_actions(
+        [status("approved")], [open_issue("proposed")], date(2027, 4, 22)
+    )
+    assert kinds(actions) == ["update", "comment"]
+    assert "Status changed to **approved** (was proposed)" in actions[1].comment
+
+
+def test_blocked_pages_are_listed_to_download_by_hand():
+    aer = "https://aer/x"
+    pages = [scan.PageResult(aer, "proposed", (aer,), "proposal 2027-03-30"),
+             scan.page_status("https://energex/prices", None, "HTTP 403", TARGET, code=403)]
+    s = scan.DnspStatus("energex", "Energex", "proposed", TARGET, pages)
+    body = scan.issue_body(s, [], date(2027, 4, 1))
+    assert "Download by hand" in body
+    section = body.split("Download by hand", 1)[1]
+    assert "https://energex/prices" in section
+    assert "https://aer/x" not in section.split("<!--")[0]
+
+
+def test_no_download_section_when_nothing_is_blocked():
+    body = scan.issue_body(status("found"), [], date(2027, 4, 1))
+    assert "Download by hand" not in body
+
+
+def test_summary_shows_a_blocked_page():
+    s = scan.DnspStatus("energex", "Energex", "blocked", TARGET,
+                        [scan.page_status("https://energex/prices", None, "HTTP 403", TARGET,
+                                          code=403)])
+    assert "download by hand" in scan.summary([s])
 
 
 def test_first_threshold_opens_an_issue_even_when_not_found():

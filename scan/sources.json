@@ -13,7 +13,9 @@
     },
     "essential": {
       "aer_slug": "essential-energy",
-      "pages": []
+      "pages": [
+        "https://www.essentialenergy.com.au/our-network/network-pricing-and-regulatory-reporting/network-pricing"
+      ]
     },
     "sapn": {
       "aer_slug": "sa-power-networks",
@@ -49,11 +51,15 @@
     },
     "powerwater": {
       "aer_slug": "power-and-water-corporation",
-      "pages": []
+      "pages": [
+        "https://www.powerwater.com.au/pricing/electricity-network-regulation-and-pricing"
+      ]
     },
     "energex": {
       "aer_slug": "energex",
-      "pages": []
+      "pages": [
+        "https://www.energex.com.au/our-network/network-pricing-and-tariffs"
+      ]
     }
   }
 }

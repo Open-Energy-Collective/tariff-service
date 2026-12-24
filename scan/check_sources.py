@@ -1,7 +1,8 @@
 """Track each DNSP's next-year prices and alert before the current ones expire (#23, #61).
 
 Run weekly by `.github/workflows/source-scan.yml`. For each seeded DNSP it checks the AER
-pricing proposal address and the DNSP's own pricing pages for the next financial year, and
+pricing proposal page (proposed or approved, #126) and the DNSP's own pricing pages for the
+next financial year, lists the pages that refuse automated requests to download by hand, and
 keeps one GitHub issue per DNSP and year up to date. Each DNSP's year follows its own seed:
 the earliest expected end among its tariffs' newest versions, overdue or not. Stdlib only; a
 fetch error is a status, and a failed issue write is reported without stopping the others.
@@ -36,6 +37,10 @@ PRICE_WORDS = re.compile(r"pric|tariff", re.IGNORECASE)
 MARKER = re.compile(r"<!-- source-scan: (?P<fields>[^>]*?) -->")
 # The schedule's dates are Brisbane's: the cron runs at 07:00 there, 21:00 UTC the day before.
 CLOCK = ZoneInfo("Australia/Brisbane")
+# A DNSP's status is the first of these that any of its pages holds (#126).
+STATES = ("approved", "proposed", "found", "blocked", "unreachable", "not found")
+OPENS_ISSUE = {"approved", "proposed", "found"}
+BLOCKED_REASON = "HTTP 403, the site refuses automated requests: download by hand"
 
 
 @dataclass(frozen=True)
@@ -50,16 +55,16 @@ class Target:
 @dataclass(frozen=True)
 class PageResult:
     url: str
-    state: str  # found, not found, unreachable
+    state: str  # one of STATES
     links: tuple[str, ...] = ()
-    reason: str | None = None
+    reason: str | None = None  # the failure, or the AER milestone date
 
 
 @dataclass
 class DnspStatus:
     code: str
     name: str
-    state: str  # found, not found, unreachable
+    state: str  # one of STATES
     target: Target
     pages: list[PageResult] = field(default_factory=list)
 
@@ -150,8 +155,12 @@ class _Links(HTMLParser):
             self._href = None
 
 
-def page_status(url: str, html: str | None, error: str | None, target: Target) -> PageResult:
-    """found, not found or unreachable for one DNSP pricing page."""
+def page_status(
+    url: str, html: str | None, error: str | None, target: Target, code: int | None = None
+) -> PageResult:
+    """found, not found, blocked (403) or unreachable for one DNSP pricing page."""
+    if code == 403:
+        return PageResult(url, "blocked", reason=BLOCKED_REASON)
     if html is None:
         return PageResult(url, "unreachable", reason=error or "no response")
     parser = _Links()
@@ -168,21 +177,71 @@ def page_status(url: str, html: str | None, error: str | None, target: Target) -
     return PageResult(url, "found", found) if found else PageResult(url, "not found")
 
 
-def aer_status(url: str, code: int | None, error: str | None) -> PageResult:
-    """The AER proposal address: 200 found, 404 not found, anything else unreachable."""
+class _Milestones(HTMLParser):
+    """The AER page's sidebar: each milestone's title and the date beneath it."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.dates: dict[str, date] = {}
+        self._in_title = False
+        self._in_date = False  # only a time in the milestone's own date box counts
+        self._title: str | None = None
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        classes = (attrs.get("class") or "").split()
+        if "milestones__item" in classes:
+            self._title, self._in_date = None, False
+        elif "milestones__title" in classes:
+            self._in_title, self._title = True, ""
+        elif "milestones__date" in classes:
+            self._in_date = True
+        elif tag == "time" and self._in_date and self._title and attrs.get("datetime"):
+            try:
+                self.dates.setdefault(self._title, date.fromisoformat(attrs["datetime"][:10]))
+            except ValueError:
+                pass
+            self._title, self._in_date = None, False
+
+    def handle_data(self, data):
+        if self._in_title:
+            self._title += data
+
+    def handle_endtag(self, tag):
+        if tag == "div" and self._in_title:
+            self._in_title = False
+            self._title = " ".join(self._title.split())
+
+
+def aer_milestones(html: str) -> dict[str, date]:
+    """{"Proposal": date, "Decision": date} from the AER proposal page; a milestone with no
+    date is left out."""
+    parser = _Milestones()
+    parser.feed(html)
+    return parser.dates
+
+
+def aer_status(
+    url: str, code: int | None, html: str | None, error: str | None, today: date
+) -> PageResult:
+    """The AER proposal page: approved once its Decision is dated on or before today, proposed
+    otherwise; 404 not found; anything else unreachable (#126)."""
     if code == 200:
-        return PageResult(url, "found", (url,))
+        milestones = aer_milestones(html or "")
+        decision = milestones.get("Decision")
+        if decision and decision <= today:
+            return PageResult(url, "approved", (url,), f"decision {decision.isoformat()}")
+        proposal = milestones.get("Proposal")
+        return PageResult(url, "proposed", (url,),
+                          f"proposal {proposal.isoformat()}" if proposal else None)
     if code == 404:
         return PageResult(url, "not found")
     return PageResult(url, "unreachable", reason=error or f"HTTP {code}")
 
 
 def dnsp_state(pages: list[PageResult]) -> str:
-    if any(p.state == "found" for p in pages):
-        return "found"
-    if any(p.state == "unreachable" for p in pages):
-        return "unreachable"
-    return "not found"
+    held = {p.state for p in pages}
+    return next((state for state in STATES if state in held), "not found")
 
 
 # ── Issues ──
@@ -205,6 +264,16 @@ def issue_body(status: DnspStatus, alerts: list[date], today: date) -> str:
     for page in status.pages:
         detail = page.reason or ", ".join(page.links) or ""
         lines.append(f"- {page.url}: {page.state}" + (f" ({detail})" if detail else ""))
+    blocked = [page.url for page in status.pages if page.state == "blocked"]
+    if blocked:
+        lines += [
+            "",
+            "**Download by hand.** These pages refuse automated requests. Open each in a "
+            "browser, look for the next year's price list, and capture it into the knowledge "
+            "base:",
+            "",
+            *(f"- {url}" for url in blocked),
+        ]
     lines += [
         "",
         "To load: capture the price list, add the new version rows to the seed (the old "
@@ -255,7 +324,7 @@ def plan_issue_actions(
         passed = [d for d in thresholds(target.expiry) if d <= today]
         body = issue_body(status, passed, today)
         if issue is None:
-            if status.state == "found" or passed:
+            if status.state in OPENS_ISSUE or passed:
                 actions.append(Action("open", status.code, title, body=body))
             continue
         actions.append(Action("update", status.code, title, issue["number"], body=body))
@@ -290,7 +359,10 @@ def fetch(url: str) -> tuple[int | None, str | None, str | None]:
         return None, None, str(getattr(error, "reason", error))
 
 
-def scan(seed_files: list[dict], sources: dict, fetcher=fetch) -> list[DnspStatus]:
+def scan(
+    seed_files: list[dict], sources: dict, fetcher=fetch, today: date | None = None
+) -> list[DnspStatus]:
+    today = today or brisbane_today()
     names = {d["code"]: d["name"] for data in seed_files for d in data.get("dnsps", [])}
     statuses = []
     for code, source in sources["dnsps"].items():
@@ -298,11 +370,11 @@ def scan(seed_files: list[dict], sources: dict, fetcher=fetch) -> list[DnspStatu
         if target is None:
             continue
         url = sources["aer_proposal"].format(slug=source["aer_slug"], label=target.label)
-        status_code, _, error = fetcher(url)
-        pages = [aer_status(url, status_code, error)]
+        status_code, html, error = fetcher(url)
+        pages = [aer_status(url, status_code, html, error, today)]
         for page in source.get("pages", []):
-            _, html, error = fetcher(page)
-            pages.append(page_status(page, html, error, target))
+            status_code, html, error = fetcher(page)
+            pages.append(page_status(page, html, error, target, status_code))
         statuses.append(DnspStatus(code, names.get(code, code), dnsp_state(pages), target, pages))
     return statuses
 
@@ -353,7 +425,7 @@ def main(argv: list[str] | None = None, today: date | None = None) -> int:
     args = parser.parse_args(argv)
     today = today or brisbane_today()
     seed_files = load_seed()
-    statuses = scan(seed_files, json.loads(SOURCES.read_text()))
+    statuses = scan(seed_files, json.loads(SOURCES.read_text()), today=today)
     table = summary(statuses)
     print(table)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
