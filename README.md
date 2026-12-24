@@ -62,7 +62,8 @@ See `DATA_SOURCES.md` for authoritative tariff data sources and methodology note
    until loaded; closed once every tariff of the DNSP has its new version in the seed. The
    issue states whether the AER has approved the prices, and lists under "Download by hand"
    the DNSP pages that refuse automated requests (Energex, Essential Energy, Power and
-   Water).
+   Water). The scan runs on the maintainer's self-hosted runner (`runs-on: [self-hosted,
+   source-scan]`), because the AER does not answer requests from GitHub's hosted runners.
 2. Capture the price list and add each tariff's new version to `seed/<dnsp>.json` with its
    `effective_from` and `prices_expected_until`. The version before it needs no
    `effective_to`: the build sets it to the new start.
