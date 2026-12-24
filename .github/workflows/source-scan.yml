@@ -1,0 +1,29 @@
+name: Source scan
+# Weekly, and daily April to June: checks each DNSP's next-year prices and keeps one issue per
+# DNSP and year (scan/check_sources.py, #23, #61). A fetch error is a status, not a failure.
+on:
+  schedule:
+    - cron: "0 21 * * 0"    # Monday 07:00 Brisbane
+    - cron: "0 21 31 3 *"   # 1 April 07:00 Brisbane (cron months are UTC)
+    - cron: "0 21 * 4-6 *"  # daily, 2 April to 1 July 07:00 Brisbane
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+# Schedules can coincide (Sundays April to June): one run at a time, so a later run sees the
+# issues an earlier one opened.
+concurrency:
+  group: source-scan
+  cancel-in-progress: false
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.12"
+      - name: Scan DNSP sources
+        run: python -m scan.check_sources
+        env:
+          GH_TOKEN: ${{ github.token }}
