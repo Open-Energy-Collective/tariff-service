@@ -17,7 +17,9 @@
     },
     "sapn": {
       "aer_slug": "sa-power-networks",
-      "pages": []
+      "pages": [
+        "https://www.sapowernetworks.com.au/your-power/your-electricity-bill-explained/tariffs-we-charge-to-distribute-your-electricity/"
+      ]
     },
     "jemena": {
       "aer_slug": "jemena",
@@ -25,7 +27,9 @@
     },
     "ausnet": {
       "aer_slug": "ausnet-services",
-      "pages": []
+      "pages": [
+        "https://www.ausnet.com/key-documents"
+      ]
     },
     "citipower": {
       "aer_slug": "citipower",
