@@ -19,7 +19,7 @@ def seed(*tariffs: dict) -> list[dict]:
 
 
 SEED = seed(tariff("T1", "2026-07-01", "2027-07-01"), tariff("T2", "2026-07-01", "2027-07-01"))
-TARGET = scan.target_year(SEED, date(2027, 1, 10))
+TARGET = scan.dnsp_target(SEED, "energex")
 
 
 def page(*links: tuple[str, str]) -> str:
@@ -29,15 +29,39 @@ def page(*links: tuple[str, str]) -> str:
 # ── Target year and alert dates ──
 
 
-def test_target_year_is_the_earliest_expiry_ahead():
+def test_target_is_the_earliest_expiry_of_the_newest_versions():
     assert TARGET.expiry == JULY
     assert TARGET.label == "2027-28"
+
+
+def test_target_moves_on_once_every_tariff_is_loaded():
+    loaded = seed(
+        tariff("T1", "2026-07-01", "2027-07-01"), tariff("T1", "2027-07-01", "2028-07-01"),
+        tariff("T2", "2026-07-01", "2027-07-01"), tariff("T2", "2027-07-01", "2028-07-01"),
+    )
+    assert scan.dnsp_target(loaded, "energex").label == "2028-29"
+
+
+def test_target_stays_while_one_tariff_lacks_its_new_version():
+    partial = seed(
+        tariff("T1", "2026-07-01", "2027-07-01"), tariff("T1", "2027-07-01", "2028-07-01"),
+        tariff("T2", "2026-07-01", "2027-07-01"),
+    )
+    assert scan.dnsp_target(partial, "energex").label == "2027-28"
+
+
+def test_each_dnsp_keeps_its_own_year():
+    # Review of 0.13.0: one DNSP loading must not move another's year on.
+    mixed = seed(tariff("T1", "2027-07-01", "2028-07-01"),
+                 tariff("A1", "2026-07-01", "2027-07-01", dnsp="ausgrid"))
+    assert scan.dnsp_target(mixed, "energex").label == "2028-29"
+    assert scan.dnsp_target(mixed, "ausgrid").label == "2027-28"
 
 
 @pytest.mark.parametrize(
     "text",
     ["Price list 2027-28", "Prices 2027\u201328", "Tariffs 2027/28", "Pricing 2027-2028",
-     "Tariff guide FY28"],
+     "Tariff guide FY28", "Network_Tariffs_FY28.pdf", "prices_2027_28.xlsx"],
 )
 def test_year_labels_match(text):
     assert TARGET.pattern.search(text)
@@ -50,12 +74,16 @@ def test_other_years_do_not_match(text):
     assert not TARGET.pattern.search(text)
 
 
-def test_no_target_when_every_expiry_has_passed():
-    assert scan.target_year(SEED, date(2027, 7, 2)) is None
+def test_no_target_without_an_expected_end():
+    assert scan.dnsp_target(seed(tariff("T1", "2026-07-01", None)), "energex") is None
 
 
 def test_thresholds_for_1_july():
     assert scan.thresholds(JULY) == [date(2027, 4, 1), date(2027, 6, 1), date(2027, 6, 17)]
+
+
+def test_thresholds_clamp_to_the_month_end():
+    assert scan.thresholds(date(2027, 5, 31))[:2] == [date(2027, 2, 28), date(2027, 4, 30)]
 
 
 def test_thresholds_cross_a_year():
@@ -99,23 +127,6 @@ def test_aer_proposal_status(code, state):
 # ── DNSP status ──
 
 
-def test_loaded_when_every_tariff_has_a_later_version():
-    loaded = seed(
-        tariff("T1", "2026-07-01", "2027-07-01"), tariff("T1", "2027-07-01", "2028-07-01"),
-        tariff("T2", "2026-07-01", "2027-07-01"), tariff("T2", "2027-07-01", "2028-07-01"),
-    )
-    found = [scan.PageResult("u", "found", ("u",))]
-    assert scan.dnsp_status("energex", "Energex", loaded, TARGET, found).state == "loaded"
-
-
-def test_not_loaded_while_one_tariff_lacks_its_new_version():
-    partial = seed(
-        tariff("T1", "2026-07-01", "2027-07-01"), tariff("T1", "2027-07-01", "2028-07-01"),
-        tariff("T2", "2026-07-01", "2027-07-01"),
-    )
-    assert not scan.is_loaded(partial, "energex", JULY)
-
-
 @pytest.mark.parametrize(
     ("states", "expected"),
     [
@@ -125,9 +136,8 @@ def test_not_loaded_while_one_tariff_lacks_its_new_version():
         (["not found", "not found"], "not found"),
     ],
 )
-def test_dnsp_status_from_its_pages(states, expected):
-    pages = [scan.PageResult("u", s) for s in states]
-    assert scan.dnsp_status("energex", "Energex", SEED, TARGET, pages).state == expected
+def test_dnsp_state_from_its_pages(states, expected):
+    assert scan.dnsp_state([scan.PageResult("u", s) for s in states]) == expected
 
 
 def test_scan_reads_the_aer_address_and_each_page():
@@ -143,7 +153,7 @@ def test_scan_reads_the_aer_address_and_each_page():
             return 404, None, "HTTP 404"
         return 200, page(("/p-2027-28.pdf", "Price list")), None
 
-    [status] = scan.scan(SEED, sources, TARGET, fetcher)
+    [status] = scan.scan(SEED, sources, fetcher)
     assert calls == ["https://aer/energex-2027-28-pricing-proposal", "https://energex/prices"]
     assert (status.name, status.state) == ("Energex", "found")
 
@@ -157,13 +167,14 @@ def test_every_seeded_dnsp_has_a_source():
 # ── Issue actions ──
 
 
-def status(state: str) -> scan.DnspStatus:
-    return scan.DnspStatus("energex", "Energex", state, [scan.PageResult("u", state)])
+def status(state: str, target: scan.Target = TARGET) -> scan.DnspStatus:
+    return scan.DnspStatus("energex", "Energex", state, target, [scan.PageResult("u", state)])
 
 
-def open_issue(state: str, alerts: str = "", number: int = 7) -> dict:
-    body = f"text\n<!-- source-scan: state={state}; alerts={alerts} -->"
-    return {"number": number, "title": "Energex: 2027-28 prices", "body": body}
+def open_issue(state: str, alerts: str = "", number: int = 7, label: str = "2027-28") -> dict:
+    fields = f"dnsp=energex; label={label}; state={state}; alerts={alerts}"
+    body = f"text\n<!-- source-scan: {fields} -->"
+    return {"number": number, "title": f"Energex: {label} prices", "body": body}
 
 
 def kinds(actions):
@@ -171,25 +182,25 @@ def kinds(actions):
 
 
 def test_quiet_dnsp_with_no_issue_gets_nothing():
-    assert scan.plan_issue_actions([status("not found")], [], TARGET, date(2027, 1, 10)) == []
+    assert scan.plan_issue_actions([status("not found")], [], date(2027, 1, 10)) == []
 
 
 def test_first_found_opens_an_issue():
-    [action] = scan.plan_issue_actions([status("found")], [], TARGET, date(2027, 1, 10))
+    [action] = scan.plan_issue_actions([status("found")], [], date(2027, 1, 10))
     assert (action.kind, action.title) == ("open", "Energex: 2027-28 prices")
     assert action.body.startswith("No story: operations")
     assert "state=found; alerts= -->" in action.body
 
 
 def test_first_threshold_opens_an_issue_even_when_not_found():
-    [action] = scan.plan_issue_actions([status("not found")], [], TARGET, date(2027, 4, 1))
+    [action] = scan.plan_issue_actions([status("not found")], [], date(2027, 4, 1))
     assert action.kind == "open"
     assert "alerts=2027-04-01 -->" in action.body
 
 
 def test_unchanged_issue_is_updated_without_a_comment():
     actions = scan.plan_issue_actions(
-        [status("not found")], [open_issue("not found", "2027-04-01")], TARGET, date(2027, 4, 8)
+        [status("not found")], [open_issue("not found", "2027-04-01")], date(2027, 4, 8)
     )
     assert kinds(actions) == ["update"]
     assert actions[0].number == 7
@@ -197,7 +208,7 @@ def test_unchanged_issue_is_updated_without_a_comment():
 
 def test_status_change_comments():
     actions = scan.plan_issue_actions(
-        [status("found")], [open_issue("not found", "2027-04-01")], TARGET, date(2027, 4, 8)
+        [status("found")], [open_issue("not found", "2027-04-01")], date(2027, 4, 8)
     )
     assert kinds(actions) == ["update", "comment"]
     assert "Status changed to **found** (was not found)" in actions[1].comment
@@ -205,22 +216,56 @@ def test_status_change_comments():
 
 def test_passed_threshold_comments_once():
     issue = open_issue("not found", "2027-04-01")
-    actions = scan.plan_issue_actions([status("not found")], [issue], TARGET, date(2027, 6, 1))
+    actions = scan.plan_issue_actions([status("not found")], [issue], date(2027, 6, 1))
     assert kinds(actions) == ["update", "comment"]
     assert "30 days" in actions[1].comment
     assert "alerts=2027-04-01,2027-06-01 -->" in actions[0].body
 
 
-def test_loaded_closes_the_issue_and_opens_nothing():
+def test_loaded_year_closes_its_issue():
+    # The DNSP's target moved on to 2028-29: the 2027-28 issue is closed, nothing opens yet.
+    next_year = scan.target_for(date(2028, 7, 1))
     actions = scan.plan_issue_actions(
-        [status("loaded")], [open_issue("found")], TARGET, date(2027, 6, 20)
+        [status("not found", next_year)], [open_issue("found")], date(2027, 6, 20)
     )
     assert kinds(actions) == ["close"]
-    assert scan.plan_issue_actions([status("loaded")], [], TARGET, date(2027, 6, 20)) == []
+    assert actions[0].comment == "Loaded: the seed holds the 2027-28 prices."
+
+
+def test_overdue_dnsp_keeps_its_issue():
+    # Review of 0.13.0: after the expected end, the issue is still kept and alerted on once.
+    actions = scan.plan_issue_actions(
+        [status("not found")], [open_issue("not found", "2027-04-01,2027-06-01,2027-06-17")],
+        date(2027, 7, 8),
+    )
+    assert kinds(actions) == ["update"]
+    assert "2027-07-01 (overdue)" in actions[0].body
+
+
+def test_issue_is_found_by_dnsp_code_not_title():
+    renamed = open_issue("found") | {"title": "Energex prices for next year"}
+    actions = scan.plan_issue_actions([status("found")], [renamed], date(2027, 4, 8))
+    assert kinds(actions) == ["update", "comment"]
+    assert actions[0].number == 7
+
+
+def test_a_failed_issue_write_does_not_stop_the_others():
+    calls = []
+
+    def gh(*args):
+        calls.append(args[1])
+        if args[1] == "create":
+            raise scan.subprocess.CalledProcessError(1, "gh", stderr="label not found")
+
+    actions = [scan.Action("open", "energex", "E", body="b"),
+               scan.Action("comment", "ausgrid", "A", 3, comment="c")]
+    failures = scan.apply(actions, gh=gh)
+    assert calls == ["create", "comment"]
+    assert failures == ["open E: label not found"]
 
 
 def test_never_two_issues_for_one_dnsp_and_year():
     actions = scan.plan_issue_actions(
-        [status("found")], [open_issue("found", "2027-04-01")], TARGET, date(2027, 4, 8)
+        [status("found")], [open_issue("found", "2027-04-01")], date(2027, 4, 8)
     )
     assert "open" not in kinds(actions)

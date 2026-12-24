@@ -2,8 +2,9 @@
 
 Run weekly by `.github/workflows/source-scan.yml`. For each seeded DNSP it checks the AER
 pricing proposal address and the DNSP's own pricing pages for the next financial year, and
-keeps one GitHub issue per DNSP and year up to date. Stdlib only; a fetch error is a status,
-never a failure.
+keeps one GitHub issue per DNSP and year up to date. Each DNSP's year follows its own seed:
+the earliest expected end among its tariffs' newest versions, overdue or not. Stdlib only; a
+fetch error is a status, and a failed issue write is reported without stopping the others.
 
 Usage: python -m scan.check_sources [--dry-run]
 """
@@ -11,6 +12,7 @@ Usage: python -m scan.check_sources [--dry-run]
 from __future__ import annotations
 
 import argparse
+import calendar
 import json
 import os
 import re
@@ -19,9 +21,10 @@ import sys
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from html.parser import HTMLParser
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent.parent
 SEED_DIR = ROOT / "seed"
@@ -30,7 +33,9 @@ LABEL = "source-scan"
 # The AER's site holds a request open when the agent string carries a URL (2026-12-24).
 USER_AGENT = "oec-tariff-service source scan"
 PRICE_WORDS = re.compile(r"pric|tariff", re.IGNORECASE)
-MARKER = re.compile(r"<!-- source-scan: state=(?P<state>[^;]*); alerts=(?P<alerts>[^ ]*) -->")
+MARKER = re.compile(r"<!-- source-scan: (?P<fields>[^>]*?) -->")
+# The schedule's dates are Brisbane's: the cron runs at 07:00 there, 21:00 UTC the day before.
+CLOCK = ZoneInfo("Australia/Brisbane")
 
 
 @dataclass(frozen=True)
@@ -54,7 +59,8 @@ class PageResult:
 class DnspStatus:
     code: str
     name: str
-    state: str  # loaded, found, not found, unreachable
+    state: str  # found, not found, unreachable
+    target: Target
     pages: list[PageResult] = field(default_factory=list)
 
 
@@ -75,24 +81,35 @@ def load_seed(seed_dir: Path = SEED_DIR) -> list[dict]:
     return [json.loads(p.read_text()) for p in sorted(seed_dir.glob("*.json"))]
 
 
-def target_year(seed_files: list[dict], today: date) -> Target | None:
-    """The earliest prices_expected_until on or after today, and its year's labels."""
-    dates = sorted(
-        date.fromisoformat(t["prices_expected_until"])
-        for data in seed_files
-        for t in data.get("tariffs", [])
-        if t.get("prices_expected_until") and t["prices_expected_until"] >= today.isoformat()
-    )
-    if not dates:
-        return None
-    expiry = dates[0]
+def target_for(expiry: date) -> Target:
+    """The labels of the financial year starting at `expiry`."""
     start = expiry.year if expiry.month >= 7 else expiry.year - 1
     short = f"{(start + 1) % 100:02d}"
     pattern = re.compile(
-        rf"(?<!\d){start}\s*[-\u2013/]\s*(?:{short}|{start + 1})(?!\d)|\bFY\s?{short}(?!\d)",
+        rf"(?<!\d){start}\s*[-\u2013/_]\s*(?:{short}|{start + 1})(?!\d)"
+        rf"|(?<![A-Za-z])FY[\s_]?{short}(?!\d)",
         re.IGNORECASE,
     )
     return Target(expiry, f"{start}-{short}", pattern)
+
+
+def dnsp_target(seed_files: list[dict], code: str) -> Target | None:
+    """The DNSP's next year: the earliest expected end among its tariffs' newest versions.
+
+    It moves on once every tariff has a later version, which is how a loaded year shows.
+    """
+    newest: dict[str, dict] = {}
+    for data in seed_files:
+        for t in data.get("tariffs", []):
+            if t["dnsp"] != code:
+                continue
+            current = newest.get(t["code"])
+            if current is None or t["effective_from"] > current["effective_from"]:
+                newest[t["code"]] = t
+    ends = sorted(
+        t["prices_expected_until"] for t in newest.values() if t.get("prices_expected_until")
+    )
+    return target_for(date.fromisoformat(ends[0])) if ends else None
 
 
 def thresholds(expiry: date) -> list[date]:
@@ -102,7 +119,8 @@ def thresholds(expiry: date) -> list[date]:
         month = expiry.month - n
         year = expiry.year + (month - 1) // 12
         month = (month - 1) % 12 + 1
-        return expiry.replace(year=year, month=month)
+        day = min(expiry.day, calendar.monthrange(year, month)[1])
+        return date(year, month, day)
 
     return [months_before(3), months_before(1), expiry - timedelta(days=14)]
 
@@ -159,33 +177,12 @@ def aer_status(url: str, code: int | None, error: str | None) -> PageResult:
     return PageResult(url, "unreachable", reason=error or f"HTTP {code}")
 
 
-def is_loaded(seed_files: list[dict], code: str, expiry: date) -> bool:
-    """No tariff of the DNSP has a newest version expiring on or before `expiry`."""
-    newest: dict[str, dict] = {}
-    for data in seed_files:
-        for t in data.get("tariffs", []):
-            if t["dnsp"] != code:
-                continue
-            current = newest.get(t["code"])
-            if current is None or t["effective_from"] > current["effective_from"]:
-                newest[t["code"]] = t
-    return bool(newest) and all(
-        (t.get("prices_expected_until") or "9999") > expiry.isoformat() for t in newest.values()
-    )
-
-
-def dnsp_status(
-    code: str, name: str, seed_files: list[dict], target: Target, pages: list[PageResult]
-) -> DnspStatus:
-    if is_loaded(seed_files, code, target.expiry):
-        state = "loaded"
-    elif any(p.state == "found" for p in pages):
-        state = "found"
-    elif any(p.state == "unreachable" for p in pages):
-        state = "unreachable"
-    else:
-        state = "not found"
-    return DnspStatus(code, name, state, pages)
+def dnsp_state(pages: list[PageResult]) -> str:
+    if any(p.state == "found" for p in pages):
+        return "found"
+    if any(p.state == "unreachable" for p in pages):
+        return "unreachable"
+    return "not found"
 
 
 # ── Issues ──
@@ -195,11 +192,13 @@ def issue_title(name: str, target: Target) -> str:
     return f"{name}: {target.label} prices"
 
 
-def issue_body(status: DnspStatus, target: Target, alerts: list[date], today: date) -> str:
+def issue_body(status: DnspStatus, alerts: list[date], today: date) -> str:
+    target = status.target
+    overdue = " (overdue)" if today >= target.expiry else ""
     lines = [
         "No story: operations",
         "",
-        f"Current prices are expected to end {target.expiry.isoformat()}. "
+        f"Current prices are expected to end {target.expiry.isoformat()}{overdue}. "
         f"Status on {today.isoformat()}: **{status.state}**.",
         "",
     ]
@@ -211,51 +210,61 @@ def issue_body(status: DnspStatus, target: Target, alerts: list[date], today: da
         "To load: capture the price list, add the new version rows to the seed (the old "
         "version needs no end date), and open a PR; CI lists every seed error.",
         "",
-        f"<!-- source-scan: state={status.state}; "
+        f"<!-- source-scan: dnsp={status.code}; label={target.label}; state={status.state}; "
         f"alerts={','.join(d.isoformat() for d in alerts)} -->",
     ]
     return "\n".join(lines)
 
 
-def _marker(body: str) -> tuple[str | None, set[str]]:
+def _marker(body: str) -> dict[str, str]:
     match = MARKER.search(body or "")
     if not match:
-        return None, set()
-    return match["state"], {a for a in match["alerts"].split(",") if a}
+        return {}
+    pairs = (item.split("=", 1) for item in match["fields"].split("; ") if "=" in item)
+    return {key.strip(): value.strip() for key, value in pairs}
 
 
 def plan_issue_actions(
-    statuses: list[DnspStatus], open_issues: list[dict], target: Target, today: date
+    statuses: list[DnspStatus], open_issues: list[dict], today: date
 ) -> list[Action]:
-    """The issue changes this run makes: open, update, comment or close."""
-    passed = [d for d in thresholds(target.expiry) if d <= today]
-    by_title = {issue["title"]: issue for issue in open_issues}
+    """The issue changes this run makes: open, update, comment or close.
+
+    A DNSP's open issues are found by the code in their marker. One for an earlier year than
+    the DNSP's target is closed as loaded; the target only moves once the seed holds it.
+    """
     actions: list[Action] = []
     for status in statuses:
+        target = status.target
         title = issue_title(status.name, target)
-        issue = by_title.get(title)
-        if status.state == "loaded":
-            if issue:
-                actions.append(
-                    Action("close", status.code, title, issue["number"],
-                           comment=f"Loaded: the seed holds the {target.label} prices.")
-                )
-            continue
-        body = issue_body(status, target, passed, today)
+        issue = None
+        for candidate in open_issues:
+            marker = _marker(candidate["body"])
+            if marker.get("dnsp") != status.code:
+                continue
+            if marker.get("label") == target.label and issue is None:
+                issue = candidate
+            else:
+                label = marker.get("label", "earlier")
+                actions.append(Action("close", status.code, candidate["title"],
+                                      candidate["number"],
+                                      comment=f"Loaded: the seed holds the {label} prices."))
+        passed = [d for d in thresholds(target.expiry) if d <= today]
+        body = issue_body(status, passed, today)
         if issue is None:
             if status.state == "found" or passed:
                 actions.append(Action("open", status.code, title, body=body))
             continue
         actions.append(Action("update", status.code, title, issue["number"], body=body))
-        state, alerted = _marker(issue["body"])
+        marker = _marker(issue["body"])
+        alerted = set(marker.get("alerts", "").split(","))
         notes = []
-        if state != status.state:
-            notes.append(f"Status changed to **{status.state}** (was {state}).")
-        for alert in passed:
-            if alert.isoformat() not in alerted:
-                days = (target.expiry - today).days
-                notes.append(f"Alert: current prices are expected to end in {days} days.")
-                break
+        if marker.get("state") != status.state:
+            notes.append(f"Status changed to **{status.state}** (was {marker.get('state')}).")
+        if any(alert.isoformat() not in alerted for alert in passed):
+            days = (target.expiry - today).days
+            when = (f"are expected to end in {days} days" if days > 0
+                    else f"were expected to end on {target.expiry.isoformat()}")
+            notes.append(f"Alert: current prices {when}.")
         if notes:
             actions.append(Action("comment", status.code, title, issue["number"],
                                   comment=" ".join(notes)))
@@ -277,19 +286,20 @@ def fetch(url: str) -> tuple[int | None, str | None, str | None]:
         return None, None, str(getattr(error, "reason", error))
 
 
-def scan(
-    seed_files: list[dict], sources: dict, target: Target, fetcher=fetch
-) -> list[DnspStatus]:
+def scan(seed_files: list[dict], sources: dict, fetcher=fetch) -> list[DnspStatus]:
     names = {d["code"]: d["name"] for data in seed_files for d in data.get("dnsps", [])}
     statuses = []
     for code, source in sources["dnsps"].items():
+        target = dnsp_target(seed_files, code)
+        if target is None:
+            continue
         url = sources["aer_proposal"].format(slug=source["aer_slug"], label=target.label)
         status_code, _, error = fetcher(url)
         pages = [aer_status(url, status_code, error)]
         for page in source.get("pages", []):
             _, html, error = fetcher(page)
             pages.append(page_status(page, html, error, target))
-        statuses.append(dnsp_status(code, names.get(code, code), seed_files, target, pages))
+        statuses.append(DnspStatus(code, names.get(code, code), dnsp_state(pages), target, pages))
     return statuses
 
 
@@ -297,42 +307,50 @@ def _gh(*args: str) -> str:
     return subprocess.run(["gh", *args], check=True, capture_output=True, text=True).stdout
 
 
-def apply(actions: list[Action]) -> None:
+def apply(actions: list[Action], gh=_gh) -> list[str]:
+    """Make each issue change; return the ones that failed, having tried every one."""
+    failures = []
     for action in actions:
         if action.kind == "open":
-            _gh("issue", "create", "--title", action.title, "--body", action.body,
-                "--label", LABEL)
+            args = ["issue", "create", "--title", action.title, "--body", action.body,
+                    "--label", LABEL]
         elif action.kind == "update":
-            _gh("issue", "edit", str(action.number), "--body", action.body)
+            args = ["issue", "edit", str(action.number), "--body", action.body]
         elif action.kind == "comment":
-            _gh("issue", "comment", str(action.number), "--body", action.comment)
-        elif action.kind == "close":
-            _gh("issue", "close", str(action.number), "--comment", action.comment)
+            args = ["issue", "comment", str(action.number), "--body", action.comment]
+        else:
+            args = ["issue", "close", str(action.number), "--comment", action.comment]
+        try:
+            gh(*args)
+        except (subprocess.CalledProcessError, OSError) as error:
+            detail = getattr(error, "stderr", None) or str(error)
+            failures.append(f"{action.kind} {action.title}: {detail.strip()}")
+    return failures
 
 
-def summary(statuses: list[DnspStatus], target: Target) -> str:
-    rows = [f"### Source scan: {target.label} prices (expected end {target.expiry})", "",
-            "| DNSP | Status | Detail |", "|---|---|---|"]
+def summary(statuses: list[DnspStatus]) -> str:
+    rows = ["### Source scan", "", "| DNSP | Year | Expected end | Status | Detail |",
+            "|---|---|---|---|---|"]
     for s in statuses:
         detail = "; ".join(
             f"{p.url}: {p.reason or ', '.join(p.links) or p.state}" for p in s.pages
         ).replace("|", "\\|")
-        rows.append(f"| {s.name} | {s.state} | {detail} |")
+        rows.append(f"| {s.name} | {s.target.label} | {s.target.expiry} | {s.state} | {detail} |")
     return "\n".join(rows) + "\n"
+
+
+def brisbane_today() -> date:
+    return datetime.now(CLOCK).date()
 
 
 def main(argv: list[str] | None = None, today: date | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dry-run", action="store_true", help="print actions; change nothing")
     args = parser.parse_args(argv)
-    today = today or date.today()
+    today = today or brisbane_today()
     seed_files = load_seed()
-    target = target_year(seed_files, today)
-    if target is None:
-        print("No prices_expected_until on or after today: nothing to scan.")
-        return 0
-    statuses = scan(seed_files, json.loads(SOURCES.read_text()), target)
-    table = summary(statuses, target)
+    statuses = scan(seed_files, json.loads(SOURCES.read_text()))
+    table = summary(statuses)
     print(table)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
@@ -340,16 +358,21 @@ def main(argv: list[str] | None = None, today: date | None = None) -> int:
     if args.dry_run:
         open_issues: list[dict] = []
     else:
+        _gh("label", "create", LABEL, "--force", "--color", "c5def5",
+            "--description", "Opened and kept by the scheduled DNSP source scan")
         open_issues = json.loads(
             _gh("issue", "list", "--label", LABEL, "--state", "open",
                 "--json", "number,title,body", "--limit", "100")
         )
-    actions = plan_issue_actions(statuses, open_issues, target, today)
+    actions = plan_issue_actions(statuses, open_issues, today)
     for action in actions:
         print(f"{action.kind}: {action.title}" + (f" #{action.number}" if action.number else ""))
-    if not args.dry_run:
-        apply(actions)
-    return 0
+    if args.dry_run:
+        return 0
+    failures = apply(actions)
+    for failure in failures:
+        print(f"::error title=source scan::{failure}")
+    return 1 if failures else 0
 
 
 if __name__ == "__main__":

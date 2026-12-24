@@ -57,7 +57,8 @@ See `DATA_SOURCES.md` for authoritative tariff data sources and methodology note
    checks each DNSP's AER pricing proposal and pricing pages for the next financial year. It
    keeps one issue per DNSP and year, labelled `source-scan`: opened when the new prices are
    found, or 3 months, 1 month and 14 days before the current ones are expected to end
-   (`prices_expected_until`); closed once the seed holds them.
+   (`prices_expected_until`), and kept after that date until loaded; closed once every
+   tariff of the DNSP has its new version in the seed.
 2. Capture the price list and add each tariff's new version to `seed/<dnsp>.json` with its
    `effective_from` and `prices_expected_until`. The version before it needs no
    `effective_to`: the build sets it to the new start.
