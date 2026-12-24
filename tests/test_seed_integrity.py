@@ -7,6 +7,7 @@
 5. Energy rates and supply charges match the 2026-27 sources, one tariff per DNSP and type.
 """
 
+import copy
 import json
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -27,7 +28,7 @@ from app.schemas.tariff import (
 from app.services.rate_calculator import get_current_rate
 from app.services.window_match import clock_for, window_applies
 from seed import build_db
-from seed.build_db import populate, validate_tariff_versions
+from seed.build_db import fill_version_ends, populate, validate_tariff_versions
 
 SEED_DIR = Path(__file__).resolve().parent.parent / "seed"
 
@@ -155,11 +156,60 @@ def test_versions_are_checked_per_tariff():
     )
 
 
+def test_omitted_end_is_set_to_the_next_start():
+    # #67: a new version is one entry; the build ends the one before it.
+    seed = seed_with(version("2027-07-01", None), version("2026-07-01", None))
+    fill_version_ends(seed)
+    ends = {t["effective_from"]: t["effective_to"] for t in seed[0]["tariffs"]}
+    assert ends == {"2026-07-01": "2027-07-01", "2027-07-01": None}
+    validate_tariff_versions(seed)
+
+
+def test_omitted_end_key_is_set_too():
+    first = {"dnsp": "d", "code": "T1", "effective_from": "2026-07-01"}
+    seed = seed_with(first, version("2027-07-01", None))
+    fill_version_ends(seed)
+    assert first["effective_to"] == "2027-07-01"
+
+
+@pytest.mark.parametrize(
+    "tariffs",
+    [
+        pytest.param([version("2026-07-01", "2027-06-30"), version("2027-07-01", None)], id="gap"),
+        pytest.param(
+            [version("2026-07-01", "2027-07-01"), version("2027-07-01", "2028-07-01")],
+            id="end-on-last-version",
+        ),
+        pytest.param([version("2026-07-01", None), version("2026-07-01", None)], id="same-start"),
+    ],
+)
+def test_filled_versions_still_refuse_misalignment(tariffs):
+    seed = seed_with(*tariffs)
+    fill_version_ends(seed)
+    with pytest.raises(ValueError, match="d/T1"):
+        validate_tariff_versions(seed)
+
+
+def test_populate_accepts_a_new_version_without_editing_the_old():
+    engine = create_engine("sqlite://")
+    Base.metadata.create_all(engine)
+    seed = full_seed()
+    newer = copy.deepcopy(seed["tariffs"][0])
+    newer["effective_from"] = "2027-07-01"
+    seed["tariffs"].append(newer)
+    with Session(engine) as session:
+        populate(session, [seed])
+        ends = sorted(
+            (t.effective_from, t.effective_to) for t in session.execute(select(Tariff)).scalars()
+        )
+    assert ends == [("2026-07-01", "2027-07-01"), ("2027-07-01", None)]
+
+
 def test_populate_rejects_misaligned_versions_before_writing():
     engine = create_engine("sqlite://")
     Base.metadata.create_all(engine)
     dnsp = {"code": "d", "name": "D", "state": "QLD", "timezone": "Australia/Brisbane"}
-    misaligned = [version("2026-07-01", None), version("2027-07-01", None)]
+    misaligned = [version("2026-07-01", "2027-06-30"), version("2027-07-01", None)]
     files = [{"dnsps": [dnsp], "tariffs": misaligned}]
     with Session(engine) as session:
         with pytest.raises(ValueError):
@@ -174,7 +224,7 @@ def test_failed_build_keeps_the_existing_database(tmp_path, monkeypatch):
     monkeypatch.setattr(
         build_db,
         "load_seed_files",
-        lambda: seed_with(version("2026-07-01", None), version("2027-07-01", None)),
+        lambda: seed_with(version("2026-07-01", "2027-06-30"), version("2027-07-01", None)),
     )
     with pytest.raises(ValueError):
         build_db.build_database()
@@ -435,7 +485,7 @@ def test_load_names_the_seed_file_holding_an_unknown_key(tmp_path, monkeypatch):
     (tmp_path / "x.json").write_text(json.dumps(with_unknown_key("rates")))
     monkeypatch.setattr(build_db, "SEED_DIR", tmp_path)
     with pytest.raises(ValueError, match=r"x\.json.*x/T.*'colour'"):
-        build_db.load_seed_files()
+        build_db.raise_seed_errors(build_db.load_seed_files())
 
 
 def test_seed_only_tariff_keys_are_accepted():
@@ -1209,3 +1259,144 @@ def test_second_export_row_fails_seed_build():
     tariff = seed["tariffs"][0]
     tariff["exports"] = [{"credit_rate": 0.07}, {"charge_rate": 0.01}]
     assert_populate_rejects(seed, f"{tariff['dnsp']}/{tariff['code']}: more than one exports row")
+
+
+# ── The seed check lists every error (#66) ──
+
+
+def several_errors() -> dict:
+    seed = full_seed()
+    seed["_file"] = "x.json"
+    tariff = seed["tariffs"][0]
+    tariff["tariff_class"] = "industrial"
+    tariff["rates"][0]["period_name"] = "evening"
+    newer = copy.deepcopy(tariff)
+    newer["tariff_class"] = "residential"
+    newer["rates"][0]["period_name"] = "anytime"
+    newer["effective_from"] = "2027-07-01"
+    tariff["effective_to"] = "2027-06-30"
+    seed["tariffs"].append(newer)
+    return seed
+
+
+def test_check_lists_every_error():
+    errors = build_db.check_seed([several_errors()])
+    assert {(e.file, e.dnsp, e.code, e.field) for e in errors} == {
+        ("x.json", "x", "T", "tariff_class"),
+        ("x.json", "x", "T", "period_name"),
+        ("x.json", "x", "T", "effective_to"),
+    }
+    assert all(e.message.startswith("x/T: ") for e in errors)
+
+
+def test_check_on_the_real_seed_is_empty():
+    assert build_db.check_seed(build_db.load_seed_files()) == []
+
+
+def test_populate_raises_every_error_at_once():
+    engine = create_engine("sqlite://")
+    Base.metadata.create_all(engine)
+    with Session(engine) as session:
+        with pytest.raises(ValueError) as raised:
+            populate(session, [several_errors()])
+    assert all(word in str(raised.value) for word in ("tariff_class", "period", "must end"))
+
+
+def test_check_cli_exit_codes(tmp_path, monkeypatch):
+    db = tmp_path / "tariffs.db"
+    monkeypatch.setattr(build_db, "DB_PATH", db)
+    assert build_db.main(["--check"]) == 0
+    bad = tmp_path / "bad"
+    bad.mkdir()
+    seed = several_errors()
+    del seed["_file"]
+    (bad / "x.json").write_text(json.dumps(seed))
+    assert build_db.main(["--check", "--seed-dir", str(bad)]) == 1
+    assert not db.exists()
+
+
+def test_github_output(tmp_path, monkeypatch, capsys):
+    bad = tmp_path / "bad"
+    bad.mkdir()
+    seed = several_errors()
+    del seed["_file"]
+    (bad / "x.json").write_text(json.dumps(seed))
+    summary = tmp_path / "summary.md"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
+    assert build_db.main(["--check", "--github", "--seed-dir", str(bad)]) == 1
+    lines = [ln for ln in capsys.readouterr().out.splitlines() if ln.startswith("::error ")]
+    assert len(lines) == 3
+    assert all(ln.startswith("::error file=seed/x.json,title=x/T::x/T: ") for ln in lines)
+    table = summary.read_text()
+    assert "| File | Tariff | Field | Error |" in table
+    assert table.count("\n| x.json | x/T |") == 3
+
+
+def test_unknown_keys_are_all_listed():
+    seed = full_seed()
+    seed["tariffs"][0]["colour"] = "blue"
+    seed["tariffs"][0]["rates"][0]["shade"] = "dark"
+    fields = {e.field for e in build_db.check_seed([seed])}
+    assert fields == {"colour", "shade"}
+
+
+@pytest.mark.parametrize(
+    ("change", "field"),
+    [
+        (lambda t: t.update(effective_form=t.pop("effective_from")), "effective_from"),
+        (lambda t: t["demand_charges"][0].update(perid=t["demand_charges"][0].pop("period")),
+         "period"),
+        (lambda t: t.pop("dnsp"), "dnsp"),
+    ],
+)
+def test_missing_required_key_is_an_error_not_a_crash(change, field):
+    # Review of 0.13.0: a misspelt key raised KeyError before the check could report it.
+    seed = full_seed()
+    change(seed["tariffs"][0])
+    errors = build_db.check_seed([seed])
+    assert field in {e.field for e in errors}
+    with pytest.raises(ValueError, match=field):
+        build_db.raise_seed_errors([full_seed() | {"tariffs": seed["tariffs"]}])
+
+
+def test_summary_escapes_every_cell(tmp_path, monkeypatch):
+    summary = tmp_path / "summary.md"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
+    build_db.report_github([build_db.SeedError("a|b.json", "x", "T", "f|g", "line\nnext | pipe")])
+    table = summary.read_text()
+    assert "1 error\n" in table
+    assert "| a\\|b.json | x/T | f\\|g | line next \\| pipe |" in table
+
+
+def test_missing_key_does_not_hide_the_other_errors():
+    # #120: a misspelt key stopped the check after the key checks.
+    seed = full_seed()
+    broken = seed["tariffs"][0]
+    other = copy.deepcopy(broken)
+    other["code"] = "U"
+    other["tariff_class"] = "industrial"
+    broken["efective_from"] = broken.pop("effective_from")
+    seed["tariffs"].append(other)
+    seed["_file"] = "x.json"
+    errors = build_db.check_seed([seed])
+    assert {(e.code, e.field) for e in errors} == {
+        ("T", "efective_from"), ("T", "effective_from"), ("U", "tariff_class")
+    }
+
+
+def test_messages_do_not_repeat_the_file():
+    # 0.13.0 Validation F4: the file is its own field.
+    seed = full_seed() | {"_file": "x.json"}
+    seed["tariffs"][0]["colour"] = "blue"
+    [error] = build_db.check_seed([seed])
+    assert (error.file, error.message) == ("x.json", "x/T: unknown tariff key 'colour'")
+
+
+def test_invalid_json_is_an_error(tmp_path):
+    # 0.13.0 Validation F5: a file that does not parse is reported; the others are still read.
+    (tmp_path / "a.json").write_text("{not json")
+    (tmp_path / "b.json").write_text(json.dumps(full_seed()))
+    seed_files = build_db.load_seed_files(tmp_path)
+    errors = build_db.check_seed(seed_files)
+    assert [(e.file, e.field) for e in errors] == [("a.json", None)]
+    assert errors[0].message.startswith("not valid JSON")

@@ -67,7 +67,7 @@ Seasonal peak pricing, no shoulder:
 
 [ausgrid-npl]: https://aopt-p-001.sitecorecontenthub.cloud/api/public/content/a6b7b18dc0e84cda9ab067f61a6bbab7?v=21f13674
 [ausgrid-es7]: https://aopt-p-001.sitecorecontenthub.cloud/api/public/content/e6269666322946b19e591e5d6af9853c?v=f1b2c1ca
-[ausgrid-prices]: https://www.ausgrid.com.au/prices
+[ausgrid-prices]: https://www.ausgrid.com.au/about-us/regulation-and-compliance/network-prices
 [ausgrid-tou]: https://www.ausgrid.com.au/your-energy-use/smarter-energy-use/understanding-network-tariffs/time-of-use-pricing
 [ausgrid-demand]: https://ausgrid.com.au/your-energy-use/smarter-energy-use/understanding-network-tariffs/demand-pricing
 
@@ -174,7 +174,7 @@ Sun Soaker (SS) tariffs:
 |--------|-------|
 | **[Tariff Price List 2026-27, v1.0][sapn-price-list] (authoritative)** | NUoS rates, Table 1. PDF. `knowledge/documents/sa-power-networks/2026-10-21-tariff-price-list-2026-27.md` |
 | [Annual Pricing Proposal Overview 2026-27][sapn-app] | July 2026 edition, with the NUoS schedule in Table 9. PDF. `knowledge/documents/sa-power-networks/2026-12-23-annual-pricing-proposal-overview-2026-27.md` |
-| Annual Pricing Proposal Overview 2026-27, March 2026 edition (the customer overview), from the [pricing and tariffs page][sapn-pricing] | Windows and export terms, Tables 2 to 5. PDF. `knowledge/documents/sa-power-networks/2026-10-21-customer-overview-2026-27.md` |
+| Annual Pricing Proposal Overview 2026-27, March 2026 edition (the customer overview), from the [network tariffs page][sapn-pricing] | Windows and export terms, Tables 2 to 5. PDF. `knowledge/documents/sa-power-networks/2026-10-21-customer-overview-2026-27.md` |
 
 ### Tariff Codes (SA Power Networks)
 
@@ -219,7 +219,7 @@ Exports, 0-30 kW export capacity (price list Table 1; overview Tables 2 and 4):
 
 [sapn-price-list]: https://www.sapowernetworks.com.au/public/download.jsp?id=338674
 [sapn-app]: https://www.sapowernetworks.com.au/public/download.jsp?id=338670
-[sapn-pricing]: https://www.sapowernetworks.com.au/industry/pricing-and-tariffs/
+[sapn-pricing]: https://www.sapowernetworks.com.au/your-power/your-electricity-bill-explained/tariffs-we-charge-to-distribute-your-electricity/
 
 ---
 
@@ -256,7 +256,7 @@ Exports, 0-30 kW export capacity (price list Table 1; overview Tables 2 and 4):
 
 | Source | Notes |
 |--------|-------|
-| **[Network Tariff Schedule 2026-27][ausnet-schedule] (authoritative)** | AER-approved tariff schedule. Excel, file of 15 May 2026, linked from the [network tariffs page][ausnet-tariffs]. Standing charges in $/year. `knowledge/documents/ausnet/2026-12-24-network-tariff-schedule-2026-27.md` |
+| **[Network Tariff Schedule 2026-27][ausnet-schedule] (authoritative)** | AER-approved tariff schedule. Excel, file of 15 May 2026, linked from the [key documents page][ausnet-tariffs]. Standing charges in $/year. `knowledge/documents/ausnet/2026-12-24-network-tariff-schedule-2026-27.md` |
 
 ### Tariff Codes (AusNet Services)
 
@@ -277,7 +277,7 @@ Exports, 0-30 kW export capacity (price list Table 1; overview Tables 2 and 4):
 - **NASN12**: demand window 15:00-21:00 weekdays, all year (structure 15), at 11.473 $/kW/month December to March (`months` 12, 1, 2, 3) and 2.862 $/kW/month April to November (`months` 4 to 11). Energy anytime 16.796 c/kWh (sheet "Network 2026-27")
 
 [ausnet-schedule]: https://cdn.prod.website-files.com/6b2858e34106368f1b507709/6b2a033c0062de4eebfc5b67_AusNet%20-%20Network%20Tariff%20Schedule%202026-27%20-%2020260515.xlsx
-[ausnet-tariffs]: https://www.ausnetservices.com.au/electricity/tariffs-and-charges/network-tariffs
+[ausnet-tariffs]: https://www.ausnet.com/key-documents
 
 ---
 

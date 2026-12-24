@@ -1,0 +1,65 @@
+{
+  "aer_proposal": "https://www.aer.gov.au/industry/networks/pricing-proposals/{slug}-{label}-pricing-proposal",
+  "dnsps": {
+    "ausgrid": {
+      "aer_slug": "ausgrid",
+      "pages": [
+        "https://www.ausgrid.com.au/about-us/regulation-and-compliance/network-prices"
+      ]
+    },
+    "endeavour": {
+      "aer_slug": "endeavour-energy",
+      "pages": []
+    },
+    "essential": {
+      "aer_slug": "essential-energy",
+      "pages": [
+        "https://www.essentialenergy.com.au/our-network/network-pricing-and-regulatory-reporting/network-pricing"
+      ]
+    },
+    "sapn": {
+      "aer_slug": "sa-power-networks",
+      "pages": [
+        "https://www.sapowernetworks.com.au/your-power/your-electricity-bill-explained/tariffs-we-charge-to-distribute-your-electricity/"
+      ]
+    },
+    "jemena": {
+      "aer_slug": "jemena",
+      "pages": []
+    },
+    "ausnet": {
+      "aer_slug": "ausnet-services",
+      "pages": [
+        "https://www.ausnet.com/key-documents"
+      ]
+    },
+    "citipower": {
+      "aer_slug": "citipower",
+      "pages": []
+    },
+    "powercor": {
+      "aer_slug": "powercor",
+      "pages": []
+    },
+    "united_energy": {
+      "aer_slug": "united-energy",
+      "pages": []
+    },
+    "evoenergy": {
+      "aer_slug": "evoenergy",
+      "pages": []
+    },
+    "powerwater": {
+      "aer_slug": "power-and-water-corporation",
+      "pages": [
+        "https://www.powerwater.com.au/pricing/electricity-network-regulation-and-pricing"
+      ]
+    },
+    "energex": {
+      "aer_slug": "energex",
+      "pages": [
+        "https://www.energex.com.au/our-network/network-pricing-and-tariffs"
+      ]
+    }
+  }
+}
