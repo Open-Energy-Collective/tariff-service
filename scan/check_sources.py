@@ -243,6 +243,10 @@ def plan_issue_actions(
                 continue
             if marker.get("label") == target.label and issue is None:
                 issue = candidate
+            elif marker.get("label") == target.label:
+                actions.append(Action("close", status.code, candidate["title"],
+                                      candidate["number"],
+                                      comment=f"Duplicate of #{issue['number']}."))
             else:
                 label = marker.get("label", "earlier")
                 actions.append(Action("close", status.code, candidate["title"],

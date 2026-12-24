@@ -269,3 +269,11 @@ def test_never_two_issues_for_one_dnsp_and_year():
         [status("found")], [open_issue("found", "2027-04-01")], date(2027, 4, 8)
     )
     assert "open" not in kinds(actions)
+
+
+def test_duplicate_issue_for_the_same_year_is_closed_as_a_duplicate():
+    # 0.13.0 Validation F3: it was closed as "Loaded", which was untrue.
+    first, second = open_issue("found", number=7), open_issue("found", number=8)
+    actions = scan.plan_issue_actions([status("found")], [first, second], date(2027, 4, 8))
+    [close] = [a for a in actions if a.kind == "close"]
+    assert (close.number, close.comment) == (8, "Duplicate of #7.")
