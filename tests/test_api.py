@@ -934,6 +934,44 @@ def test_list_shows_a_superseding_version_once_it_starts(client, versioned_tarif
     assert [t["effective_from"] for t in listed] == ["2027-07-01"]
 
 
+@pytest.fixture
+def ended_newer_version():
+    """#64: Energex V2, a null-end row from 2026-07-01 and a newer row 2027-01-01 to 2027-03-01."""
+    with Session(engine) as session:
+        energex = session.query(Dnsp).filter_by(code="energex").one()
+        rows = [(OLD, "2026-07-01", None), (CURRENT, "2027-01-01", "2027-03-01")]
+        for supply, start, end in rows:
+            session.add(
+                Tariff(
+                    dnsp_id=energex.id,
+                    code="V2",
+                    name="Ended",
+                    tariff_type="flat",
+                    tariff_class="residential",
+                    effective_from=start,
+                    effective_to=end,
+                    daily_supply_charge=supply,
+                )
+            )
+        session.commit()
+
+
+@pytest.mark.parametrize(
+    ("today", "supply"), [(date(2026, 8, 1), OLD), (date(2027, 2, 1), CURRENT)]
+)
+def test_newest_started_version_is_served(client, ended_newer_version, monkeypatch, today, supply):
+    set_today(monkeypatch, today)
+    assert client.get("/api/v1/tariffs/energex/V2").json()["daily_supply_charge"] == supply
+
+
+def test_superseded_version_does_not_return(client, ended_newer_version, monkeypatch):
+    # #64: once the newer version ends, no version is in force; the older one stays superseded.
+    set_today(monkeypatch, date(2027, 4, 1))
+    assert client.get("/api/v1/tariffs/energex/V2").status_code == 404
+    listed = [t for t in client.get("/api/v1/tariffs/energex").json() if t["code"] == "V2"]
+    assert listed == []
+
+
 def test_list_is_ordered_by_code(client, demand_versions):
     codes = [t["code"] for t in client.get("/api/v1/tariffs/energex").json()]
     assert len(codes) > 1

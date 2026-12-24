@@ -7,6 +7,7 @@
 5. Energy rates and supply charges match the 2026-27 sources, one tariff per DNSP and type.
 """
 
+import copy
 import json
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -27,7 +28,7 @@ from app.schemas.tariff import (
 from app.services.rate_calculator import get_current_rate
 from app.services.window_match import clock_for, window_applies
 from seed import build_db
-from seed.build_db import populate, validate_tariff_versions
+from seed.build_db import fill_version_ends, populate, validate_tariff_versions
 
 SEED_DIR = Path(__file__).resolve().parent.parent / "seed"
 
@@ -155,11 +156,60 @@ def test_versions_are_checked_per_tariff():
     )
 
 
+def test_omitted_end_is_set_to_the_next_start():
+    # #67: a new version is one entry; the build ends the one before it.
+    seed = seed_with(version("2027-07-01", None), version("2026-07-01", None))
+    fill_version_ends(seed)
+    ends = {t["effective_from"]: t["effective_to"] for t in seed[0]["tariffs"]}
+    assert ends == {"2026-07-01": "2027-07-01", "2027-07-01": None}
+    validate_tariff_versions(seed)
+
+
+def test_omitted_end_key_is_set_too():
+    first = {"dnsp": "d", "code": "T1", "effective_from": "2026-07-01"}
+    seed = seed_with(first, version("2027-07-01", None))
+    fill_version_ends(seed)
+    assert first["effective_to"] == "2027-07-01"
+
+
+@pytest.mark.parametrize(
+    "tariffs",
+    [
+        pytest.param([version("2026-07-01", "2027-06-30"), version("2027-07-01", None)], id="gap"),
+        pytest.param(
+            [version("2026-07-01", "2027-07-01"), version("2027-07-01", "2028-07-01")],
+            id="end-on-last-version",
+        ),
+        pytest.param([version("2026-07-01", None), version("2026-07-01", None)], id="same-start"),
+    ],
+)
+def test_filled_versions_still_refuse_misalignment(tariffs):
+    seed = seed_with(*tariffs)
+    fill_version_ends(seed)
+    with pytest.raises(ValueError, match="d/T1"):
+        validate_tariff_versions(seed)
+
+
+def test_populate_accepts_a_new_version_without_editing_the_old():
+    engine = create_engine("sqlite://")
+    Base.metadata.create_all(engine)
+    seed = full_seed()
+    newer = copy.deepcopy(seed["tariffs"][0])
+    newer["effective_from"] = "2027-07-01"
+    seed["tariffs"].append(newer)
+    with Session(engine) as session:
+        populate(session, [seed])
+        ends = sorted(
+            (t.effective_from, t.effective_to) for t in session.execute(select(Tariff)).scalars()
+        )
+    assert ends == [("2026-07-01", "2027-07-01"), ("2027-07-01", None)]
+
+
 def test_populate_rejects_misaligned_versions_before_writing():
     engine = create_engine("sqlite://")
     Base.metadata.create_all(engine)
     dnsp = {"code": "d", "name": "D", "state": "QLD", "timezone": "Australia/Brisbane"}
-    misaligned = [version("2026-07-01", None), version("2027-07-01", None)]
+    misaligned = [version("2026-07-01", "2027-06-30"), version("2027-07-01", None)]
     files = [{"dnsps": [dnsp], "tariffs": misaligned}]
     with Session(engine) as session:
         with pytest.raises(ValueError):
@@ -174,7 +224,7 @@ def test_failed_build_keeps_the_existing_database(tmp_path, monkeypatch):
     monkeypatch.setattr(
         build_db,
         "load_seed_files",
-        lambda: seed_with(version("2026-07-01", None), version("2027-07-01", None)),
+        lambda: seed_with(version("2026-07-01", "2027-06-30"), version("2027-07-01", None)),
     )
     with pytest.raises(ValueError):
         build_db.build_database()

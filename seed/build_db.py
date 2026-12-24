@@ -131,6 +131,24 @@ def validate_seed_keys(seed_files: list[dict], source: str = "seed") -> None:
                         raise ValueError(f"{name}: unknown {section} key {sorted(unknown)[0]!r}")
 
 
+def fill_version_ends(seed_files: list[dict]) -> None:
+    """Set each omitted or null end date to the next version's start (#67).
+
+    A new version is then one entry: the version before it ends where it begins. An end given
+    explicitly is left for validate_tariff_versions to check.
+    """
+    versions: dict[tuple[str, str], list[dict]] = defaultdict(list)
+    for data in seed_files:
+        for tariff in data.get("tariffs", []):
+            versions[(tariff["dnsp"], tariff["code"])].append(tariff)
+    for rows in versions.values():
+        rows.sort(key=lambda row: row["effective_from"])
+        for row, following in zip(rows, rows[1:]):
+            later = following["effective_from"] > row["effective_from"]
+            if row.get("effective_to") is None and later:
+                row["effective_to"] = following["effective_from"]
+
+
 def validate_tariff_versions(seed_files: list[dict]) -> None:
     """Raise ValueError unless each version ends on the date the next one starts.
 
@@ -260,6 +278,7 @@ def validate_charge_groups(seed_files: list[dict]) -> None:
 def populate(session: Session, seed_files: list[dict]) -> None:
     """Add every DNSP, tariff, rate, demand charge and export in seed_files, then commit."""
     validate_seed_keys(seed_files)
+    fill_version_ends(seed_files)
     validate_tariff_versions(seed_files)
     validate_tariff_fields(seed_files)
     validate_charge_groups(seed_files)
@@ -394,6 +413,7 @@ def build_database() -> None:
     """Create SQLite database from seed data."""
     # Load and check the seed first: a failed build keeps the existing database
     seed_files = load_seed_files()
+    fill_version_ends(seed_files)
     validate_tariff_versions(seed_files)
     validate_tariff_fields(seed_files)
     validate_charge_groups(seed_files)

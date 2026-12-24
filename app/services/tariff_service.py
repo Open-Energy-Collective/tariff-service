@@ -41,25 +41,31 @@ def _dnsp_timezone(db: Session, dnsp_code: str) -> str | None:
 def get_tariffs_for_dnsp(db: Session, dnsp_code: str) -> list[Tariff]:
     """Return the version in force today, on the DNSP's local date, of each of its tariffs.
 
-    The newest start wins.
+    Each tariff's newest started version, unless it has ended (#64).
     """
     timezone = _dnsp_timezone(db, dnsp_code)
     if timezone is None:
         return []
     today = dnsp_today(timezone).isoformat()
-    in_force = (
+    started = (
         db.execute(
             select(Tariff)
             .join(Dnsp)
             .where(Dnsp.code == dnsp_code)
             .where(Tariff.effective_from <= today)
-            .where((Tariff.effective_to.is_(None)) | (Tariff.effective_to > today))
             .order_by(Tariff.code, Tariff.effective_from.desc())
         )
         .scalars()
         .all()
     )
-    return list({tariff.code: tariff for tariff in reversed(in_force)}.values())[::-1]
+    newest: dict[str, Tariff] = {}
+    for tariff in started:
+        newest.setdefault(tariff.code, tariff)
+    return [t for t in newest.values() if _not_ended(t, today)]
+
+
+def _not_ended(tariff: Tariff, day: str) -> bool:
+    return tariff.effective_to is None or tariff.effective_to > day
 
 
 def get_dnsp(db: Session, dnsp_code: str) -> Dnsp | None:
@@ -72,7 +78,8 @@ def get_tariff_detail(
 ) -> Tariff | None:
     """Return the tariff version in force on a date, relationships loaded.
 
-    The default date is today on the DNSP's local clock.
+    The newest version started on the date, unless it has ended (#64). The default date is
+    today on the DNSP's local clock.
     """
     if on is None:
         timezone = _dnsp_timezone(db, dnsp_code)
@@ -92,10 +99,10 @@ def get_tariff_detail(
         .where(Dnsp.code == dnsp_code)
         .where(Tariff.code == tariff_code)
         .where(Tariff.effective_from <= day)
-        .where((Tariff.effective_to.is_(None)) | (Tariff.effective_to > day))
         .order_by(Tariff.effective_from.desc())
     )
-    return result.scalars().first()
+    newest = result.unique().scalars().first()
+    return newest if newest is not None and _not_ended(newest, day) else None
 
 
 def merge_charge_windows(
