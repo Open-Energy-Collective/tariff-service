@@ -34,7 +34,7 @@ LABEL = "source-scan"
 # The AER's site holds a request open when the agent string carries a URL (2026-12-24).
 USER_AGENT = "oec-tariff-service source scan"
 PRICE_WORDS = re.compile(r"pric|tariff", re.IGNORECASE)
-MARKER = re.compile(r"<!-- source-scan: (?P<fields>[^>]*?) -->")
+MARKER = re.compile(r"<!-- source-scan: (?P<fields>[^<>]*?) -->")
 # The schedule's dates are Brisbane's: the cron runs at 07:00 there, 21:00 UTC the day before.
 CLOCK = ZoneInfo("Australia/Brisbane")
 # A DNSP's status is the first of these that any of its pages holds (#126).
