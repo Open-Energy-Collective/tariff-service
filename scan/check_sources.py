@@ -7,7 +7,9 @@ keeps one GitHub issue per DNSP and year up to date. Each DNSP's year follows it
 the earliest expected end among its tariffs' newest versions, overdue or not. Stdlib only; a
 fetch error is a status, and a failed issue write is reported without stopping the others.
 
-Usage: python -m scan.check_sources [--dry-run]
+Usage: python -m scan.check_sources [--dry-run] [--rehearsal] [--as-of YYYY-MM-DD] [--year-back]
+
+--as-of and --year-back need --rehearsal or --dry-run (#128, #142).
 """
 
 from __future__ import annotations
@@ -462,6 +464,9 @@ def main(argv: list[str] | None = None, today: date | None = None) -> int:
     parser.add_argument("--year-back", action="store_true",
                         help="scan the year before each DNSP's next year: the one the seed holds")
     args = parser.parse_args(argv)
+    if (args.as_of or args.year_back) and not (args.rehearsal or args.dry_run):
+        # #142: a run as another date or year would close or mis-alert the real issues.
+        parser.error("--as-of and --year-back need --rehearsal or --dry-run")
     today = args.as_of or today or brisbane_today()
     label = REHEARSAL_LABEL if args.rehearsal else LABEL
     prefix = REHEARSAL_PREFIX if args.rehearsal else ""

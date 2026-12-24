@@ -557,3 +557,21 @@ def test_a_failed_gh_read_exits_with_gh_s_message(monkeypatch, capsys):
     assert scan.main(["--rehearsal"], today=date(2026, 12, 24)) == 1
     out = capsys.readouterr().out
     assert "::error title=source scan::gh label create failed: gh auth login first" in out
+
+
+@pytest.mark.parametrize("flags", [["--as-of", "2026-04-01"], ["--year-back"]])
+def test_a_shifted_run_on_the_real_issues_is_refused(monkeypatch, flags):
+    # #142: a run as another date or year must never write the real source-scan issues.
+    seen, calls = {}, []
+    monkeypatch.setattr(scan, "scan", lambda *a, **k: seen.setdefault("ran", True) and [])
+    monkeypatch.setattr(scan, "_gh", lambda *a: calls.append(a) or "[]")
+    with pytest.raises(SystemExit) as exit_info:
+        scan.main(flags, today=date(2026, 12, 24))
+    assert exit_info.value.code == 2
+    assert seen == {} and calls == []
+
+
+@pytest.mark.parametrize("extra", [["--rehearsal"], ["--dry-run"]])
+def test_a_shifted_run_is_allowed_in_a_rehearsal_or_dry_run(monkeypatch, extra):
+    seen, _ = run_main(monkeypatch, ["--as-of", "2026-04-01", "--year-back", *extra])
+    assert seen == {"today": date(2026, 4, 1), "year_back": True}
