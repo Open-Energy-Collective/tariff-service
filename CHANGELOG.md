@@ -5,6 +5,32 @@ All notable changes to this project are documented here. Versioning follows
 2026-08-11 from git history for versions 0.2.0–0.6.0 — no tags existed before
 that date (see `tariff-service@2486cff:.agent/status.md`'s 2026-08-11 entry).
 
+## [0.13.0] - 2026-12-24
+
+### Added
+- A source scan checks each DNSP's next-year prices every Monday, and daily from 1 April to
+  1 July, at 07:00 Brisbane time (`scan/check_sources.py`, `.github/workflows/source-scan.yml`).
+  It reads the AER pricing proposal page, reporting the prices as proposed or approved, and the
+  DNSP's own pricing pages. It keeps one GitHub issue per DNSP and year, labelled `source-scan`:
+  opened when the prices are proposed, approved or found, or 3 months, 1 month and 14 days
+  before the current ones are expected to end; closed once the seed holds every tariff's new
+  version. Pages that refuse automated requests (Energex, Essential Energy, Power and Water) are
+  listed in the issue under "Download by hand".
+- `python seed/build_db.py --check` lists every seed error with its file, tariff and field, and
+  builds nothing. CI runs it on every pull request and marks each error on its seed file.
+
+### Changed
+- A tariff version with no `effective_to` in the seed ends where the next version starts, so a
+  new year's prices need only their own rows. Served data is unchanged.
+
+### Fixed
+- The API no longer goes back to serving a superseded tariff version when the version that
+  replaced it has an end date and that date has passed.
+
+### Documented
+- The README states the route for loading a new year's prices.
+- DATA_SOURCES.md links SA Power Networks' and AusNet's pricing pages at their new addresses.
+
 ## [0.12.1] - 2026-12-24
 
 ### Fixed
