@@ -538,3 +538,22 @@ def test_as_of_and_year_back_reach_the_scan(monkeypatch):
 def test_without_as_of_the_scan_runs_as_today(monkeypatch):
     seen, _ = run_main(monkeypatch, ["--dry-run"])
     assert seen == {"today": date(2026, 12, 24), "year_back": False}
+
+
+def test_aer_proposal_dated_after_today_is_not_found():
+    # A rehearsal run as an earlier date must not see a proposal not yet made (#128).
+    result = scan.aer_status("u", 200, aer_page("2027-05-07"), None, date(2027, 4, 1))
+    assert (result.state, result.reason) == ("not found", "proposal 2027-05-07 is later")
+
+
+def test_a_failed_gh_read_exits_with_gh_s_message(monkeypatch, capsys):
+    import subprocess
+
+    def failing_gh(*args):
+        raise subprocess.CalledProcessError(4, ["gh", *args], stderr="gh auth login first\n")
+
+    monkeypatch.setattr(scan, "scan", lambda *a, **k: [status("proposed")])
+    monkeypatch.setattr(scan, "_gh", failing_gh)
+    assert scan.main(["--rehearsal"], today=date(2026, 12, 24)) == 1
+    out = capsys.readouterr().out
+    assert "::error title=source scan::gh label create failed: gh auth login first" in out

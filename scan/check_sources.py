@@ -250,6 +250,8 @@ def aer_status(
         proposal = milestones.get("Proposal")
         if proposal is None:
             return PageResult(url, "unreachable", reason="no Proposal milestone in the page")
+        if proposal > today:  # only a run as an earlier date sees this (#128)
+            return PageResult(url, "not found", reason=f"proposal {proposal.isoformat()} is later")
         return PageResult(url, "proposed", (url,), f"proposal {proposal.isoformat()}")
     if code == 404:
         return PageResult(url, "not found")
@@ -474,13 +476,20 @@ def main(argv: list[str] | None = None, today: date | None = None) -> int:
     if args.dry_run:
         open_issues: list[dict] = []
     else:
-        _gh("label", "create", label, "--force", "--color", "c5def5",
-            "--description", "Opened and kept by the scheduled DNSP source scan"
-            if label == LABEL else "A manual rehearsal of the DNSP source scan (#128)")
-        open_issues = json.loads(
-            _gh("issue", "list", "--label", label, "--state", "open",
-                "--json", "number,title,body", "--limit", "100")
-        )
+        try:
+            _gh("label", "create", label, "--force", "--color", "c5def5",
+                "--description", "Opened and kept by the scheduled DNSP source scan"
+                if label == LABEL else "A manual rehearsal of the DNSP source scan (#128)")
+            open_issues = json.loads(
+                _gh("issue", "list", "--label", label, "--state", "open",
+                    "--json", "number,title,body", "--limit", "100")
+            )
+        except (subprocess.CalledProcessError, OSError) as error:
+            command = " ".join(getattr(error, "cmd", ["gh"])[:3])
+            detail = getattr(error, "stderr", None) or str(error)
+            print(f"::error title=source scan::{command} failed: {detail.strip()}")
+            return 1
+
     actions = plan_issue_actions(statuses, open_issues, today, prefix)
     for action in actions:
         print(f"{action.kind}: {action.title}" + (f" #{action.number}" if action.number else ""))
