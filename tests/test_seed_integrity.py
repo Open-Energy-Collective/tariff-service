@@ -485,7 +485,7 @@ def test_load_names_the_seed_file_holding_an_unknown_key(tmp_path, monkeypatch):
     (tmp_path / "x.json").write_text(json.dumps(with_unknown_key("rates")))
     monkeypatch.setattr(build_db, "SEED_DIR", tmp_path)
     with pytest.raises(ValueError, match=r"x\.json.*x/T.*'colour'"):
-        build_db.load_seed_files()
+        build_db.raise_seed_errors(build_db.load_seed_files())
 
 
 def test_seed_only_tariff_keys_are_accepted():
@@ -1259,3 +1259,82 @@ def test_second_export_row_fails_seed_build():
     tariff = seed["tariffs"][0]
     tariff["exports"] = [{"credit_rate": 0.07}, {"charge_rate": 0.01}]
     assert_populate_rejects(seed, f"{tariff['dnsp']}/{tariff['code']}: more than one exports row")
+
+
+# ── The seed check lists every error (#66) ──
+
+
+def several_errors() -> dict:
+    seed = full_seed()
+    seed["_file"] = "x.json"
+    tariff = seed["tariffs"][0]
+    tariff["tariff_class"] = "industrial"
+    tariff["rates"][0]["period_name"] = "evening"
+    newer = copy.deepcopy(tariff)
+    newer["tariff_class"] = "residential"
+    newer["rates"][0]["period_name"] = "anytime"
+    newer["effective_from"] = "2027-07-01"
+    tariff["effective_to"] = "2027-06-30"
+    seed["tariffs"].append(newer)
+    return seed
+
+
+def test_check_lists_every_error():
+    errors = build_db.check_seed([several_errors()])
+    assert {(e.file, e.dnsp, e.code, e.field) for e in errors} == {
+        ("x.json", "x", "T", "tariff_class"),
+        ("x.json", "x", "T", "period_name"),
+        ("x.json", "x", "T", "effective_to"),
+    }
+    assert all(e.message.startswith("x/T: ") for e in errors)
+
+
+def test_check_on_the_real_seed_is_empty():
+    assert build_db.check_seed(build_db.load_seed_files()) == []
+
+
+def test_populate_raises_every_error_at_once():
+    engine = create_engine("sqlite://")
+    Base.metadata.create_all(engine)
+    with Session(engine) as session:
+        with pytest.raises(ValueError) as raised:
+            populate(session, [several_errors()])
+    assert all(word in str(raised.value) for word in ("tariff_class", "period", "must end"))
+
+
+def test_check_cli_exit_codes(tmp_path, monkeypatch):
+    db = tmp_path / "tariffs.db"
+    monkeypatch.setattr(build_db, "DB_PATH", db)
+    assert build_db.main(["--check"]) == 0
+    bad = tmp_path / "bad"
+    bad.mkdir()
+    seed = several_errors()
+    del seed["_file"]
+    (bad / "x.json").write_text(json.dumps(seed))
+    assert build_db.main(["--check", "--seed-dir", str(bad)]) == 1
+    assert not db.exists()
+
+
+def test_github_output(tmp_path, monkeypatch, capsys):
+    bad = tmp_path / "bad"
+    bad.mkdir()
+    seed = several_errors()
+    del seed["_file"]
+    (bad / "x.json").write_text(json.dumps(seed))
+    summary = tmp_path / "summary.md"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
+    assert build_db.main(["--check", "--github", "--seed-dir", str(bad)]) == 1
+    lines = [ln for ln in capsys.readouterr().out.splitlines() if ln.startswith("::error ")]
+    assert len(lines) == 3
+    assert all(ln.startswith("::error file=seed/x.json,title=x/T::x/T: ") for ln in lines)
+    table = summary.read_text()
+    assert "| File | Tariff | Field | Error |" in table
+    assert table.count("\n| x.json | x/T |") == 3
+
+
+def test_unknown_keys_are_all_listed():
+    seed = full_seed()
+    seed["tariffs"][0]["colour"] = "blue"
+    seed["tariffs"][0]["rates"][0]["shade"] = "dark"
+    fields = {e.field for e in build_db.check_seed([seed])}
+    assert fields == {"colour", "shade"}
