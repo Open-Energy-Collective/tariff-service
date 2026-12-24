@@ -51,6 +51,21 @@ and tariff versions at the top of the Swagger page.
 
 See `DATA_SOURCES.md` for authoritative tariff data sources and methodology notes.
 
+### Loading a new year's prices
+
+1. The weekly source scan (`.github/workflows/source-scan.yml`, `scan/check_sources.py`)
+   checks each DNSP's AER pricing proposal and pricing pages for the next financial year. It
+   keeps one issue per DNSP and year, labelled `source-scan`: opened when the new prices are
+   found, or 3 months, 1 month and 14 days before the current ones are expected to end
+   (`prices_expected_until`); closed once the seed holds them.
+2. Capture the price list and add each tariff's new version to `seed/<dnsp>.json` with its
+   `effective_from` and `prices_expected_until`. The version before it needs no
+   `effective_to`: the build sets it to the new start.
+3. Run `python seed/build_db.py --check` locally, or open a PR: CI lists every seed error
+   with its file, tariff and field.
+4. Merge. The deploy serves the new version from local midnight on its start date in the
+   DNSP's time zone.
+
 ## Tech Stack
 
 - **Runtime**: Python 3.12, FastAPI, SQLAlchemy, SQLite
@@ -64,7 +79,7 @@ See `DATA_SOURCES.md` for authoritative tariff data sources and methodology note
 # Install dependencies
 pip install -e ".[dev]"
 
-# Build database from seed data
+# Build database from seed data (--check lists every seed error and builds nothing)
 python seed/build_db.py
 
 # Run tests
