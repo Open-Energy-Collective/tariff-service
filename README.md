@@ -62,7 +62,16 @@ See `DATA_SOURCES.md` for authoritative tariff data sources and methodology note
    until loaded; closed once every tariff of the DNSP has its new version in the seed. The
    issue states whether the AER has approved the prices, and lists under "Download by hand"
    the DNSP pages that refuse automated requests (Energex, Essential Energy, Power and
-   Water).
+   Water). The AER does not answer requests from GitHub's hosted runners, so the scheduled
+   scan reads every AER page as `unreachable` and opens issues from the DNSP pages and the
+   dates only. For the AER's proposed and approved status, run the scan from a host that
+   reaches the AER: `python -m scan.check_sources --dry-run` prints the table and the issue
+   changes it would make with no issues open, reading and writing none; without `--dry-run`
+   it reads the open issues and makes the changes with your `gh` login.
+   `--as-of YYYY-MM-DD` runs it as another date, `--year-back` scans the year the seed already
+   holds, and `--rehearsal` keeps to issues labelled `source-scan-rehearsal` with titles
+   beginning `[Rehearsal]`, so a rehearsal never touches the real issues (#128). `--as-of`
+   and `--year-back` are refused without `--rehearsal` or `--dry-run` (#142).
 2. Capture the price list and add each tariff's new version to `seed/<dnsp>.json` with its
    `effective_from` and `prices_expected_until`. The version before it needs no
    `effective_to`: the build sets it to the new start.

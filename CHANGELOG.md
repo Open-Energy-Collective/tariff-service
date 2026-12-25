@@ -5,6 +5,25 @@ All notable changes to this project are documented here. Versioning follows
 2026-08-11 from git history for versions 0.2.0–0.6.0 — no tags existed before
 that date (see `tariff-service@2486cff:.agent/status.md`'s 2026-08-11 entry).
 
+## [0.13.1] - 2026-12-25
+
+### Added
+- The source scan takes `--rehearsal`, `--as-of YYYY-MM-DD` and `--year-back` for a manual
+  rehearsal from the command line. `--rehearsal` reads and writes only issues labelled
+  `source-scan-rehearsal`, with titles starting `[Rehearsal]`. `--as-of` runs the scan as that
+  date. `--year-back` scans for the year the seed already holds.
+
+### Fixed
+- A failed `gh` read prints `gh`'s own message and exits 1, in place of a traceback.
+- An AER proposal dated after the scan's date reads as not found.
+- `--as-of` and `--year-back` are refused unless `--rehearsal` or `--dry-run` is given, so a run
+  as another date or year never changes the real `source-scan` issues.
+
+### Documented
+- The AER does not answer GitHub's hosted runners, so the scheduled scan reads every AER page
+  as unreachable. The README says to run the scan by hand from a host that reaches the AER, and
+  what `--dry-run` reads and writes.
+
 ## [0.13.0] - 2026-12-24
 
 ### Added
