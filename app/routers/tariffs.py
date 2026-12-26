@@ -126,9 +126,9 @@ def list_tariffs(
     dnsp_code: str = Path(..., json_schema_extra={"example": "energex"}),
     db: Session = Depends(get_db),
 ) -> list[TariffSummaryResponse]:
-    """List the tariffs in force today for a DNSP, one version per code, ordered by code.
+    """List the tariffs in effect today for a DNSP, one version per code, ordered by code.
 
-    Today is the DNSP's local date. 404 when the DNSP has no tariff in force.
+    Today is the DNSP's local date. 404 when the DNSP has no tariff in effect.
     """
     tariffs = get_tariffs_for_dnsp(db, dnsp_code)
     if not tariffs:
@@ -153,10 +153,10 @@ def get_tariff(
     tariff_code: str = Path(..., json_schema_extra={"example": "3900"}),
     db: Session = Depends(get_db),
 ) -> TariffDetailResponse:
-    """Get the full detail of a tariff's version in force today, on the DNSP's local date.
+    """Get the full detail of a tariff's version in effect today, on the DNSP's local date.
 
     Rates, demand charges and export terms, each window on the tariff's `time_basis`
-    clock. 404 when no version is in force.
+    clock. 404 when no version is in effect.
     """
     tariff = get_tariff_detail(db, dnsp_code, tariff_code)
     if not tariff:

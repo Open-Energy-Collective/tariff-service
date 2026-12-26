@@ -18,7 +18,7 @@ class DnspDemandMethodology(BaseModel):
     tariff_code: str | None = Field(
         default=None,
         description=(
-            "Code of the tariff this entry describes: of the DNSP's tariffs in force with a "
+            "Code of the tariff this entry describes: of the DNSP's tariffs in effect with a "
             "demand charge, residential first, then open to new customers first, then by "
             "code. null for a DNSP with no demand tariff"
         ),
@@ -45,7 +45,7 @@ class DnspDemandMethodology(BaseModel):
     rate_units: list[str] | None = Field(
         default=None,
         description=(
-            "Every demand rate unit across the DNSP's demand tariffs in force, sorted. "
+            "Every demand rate unit across the DNSP's demand tariffs in effect, sorted. "
             "null for a DNSP with no demand tariff"
         ),
     )
@@ -160,7 +160,7 @@ STANDARD_TIME_NAMES = {
 
 
 def described_tariff(tariffs: list[Tariff]) -> Tariff | None:
-    """The tariff a methodology entry describes, from the DNSP's tariffs in force.
+    """The tariff a methodology entry describes, from the DNSP's tariffs in effect.
 
     Of the tariffs with a demand charge: residential first, then open to new customers
     first, then by code. None when no tariff has a demand charge.
@@ -189,14 +189,14 @@ def demand_methodology(db: Session = Depends(get_db)) -> DemandMethodologyRespon
     time windows, applicable days, and seasonal applicability. This endpoint
     provides a human-readable explanation of each DNSP's methodology to help
     API consumers correctly interpret and use demand tariff data. Each entry describes
-    one of the DNSP's tariffs in force today, on its local date, named in `tariff_code`.
+    one of the DNSP's tariffs in effect today, on its local date, named in `tariff_code`.
     """
     dnsps = db.query(Dnsp).order_by(Dnsp.name).all()
     dnsp_methods = []
 
     for dnsp in dnsps:
-        in_force = get_tariffs_for_dnsp(db, dnsp.code)
-        demand_tariff = described_tariff(in_force)
+        in_effect = get_tariffs_for_dnsp(db, dnsp.code)
+        demand_tariff = described_tariff(in_effect)
 
         if demand_tariff is None:
             dnsp_methods.append(
@@ -236,7 +236,7 @@ def demand_methodology(db: Session = Depends(get_db)) -> DemandMethodologyRespon
                 ),
                 rate_unit=f"$/{demand.unit}/month",
                 rate_units=sorted(
-                    {f"$/{c.unit}/month" for t in in_force for c in t.demand_charges}
+                    {f"$/{c.unit}/month" for t in in_effect for c in t.demand_charges}
                 ),
                 calculation_example=CALCULATION_EXAMPLES.get(dnsp.code),
                 source_url=demand_tariff.source_url,

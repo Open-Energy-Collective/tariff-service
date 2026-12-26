@@ -372,7 +372,7 @@ def season_runs(months: list[int] | None) -> list[tuple[int, int]]:
 
 def local(tz: str, month: int, weekday: int, hhmm: str) -> str:
     """ISO datetime with the zone's offset: the first given weekday of a month at hh:mm."""
-    # A month of the 2026-27 tariff year, which the seed versions are in force for.
+    # A month of the 2026-27 tariff year, which the seed versions are in effect for.
     first = datetime(2027 if month < 7 else 2026, month, 1)
     day = first + timedelta(days=(weekday - first.weekday()) % 7)
     hour, minute = map(int, hhmm.split(":"))

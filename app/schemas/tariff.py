@@ -341,7 +341,7 @@ class TariffDetailResponse(BaseModel):
         default=None,
         description=(
             "Date (YYYY-MM-DD) until which these prices are expected to hold. "
-            "Informational: it does not change which version is in force"
+            "Informational: it does not change which version is in effect"
         ),
     )
     rates: list[TariffRateResponse] = Field(
@@ -352,7 +352,7 @@ class TariffDetailResponse(BaseModel):
             "Solar/battery export pricing (empty if not a two-way tariff). tariff_type does "
             "not indicate exports: read this list. The service states export allowances and "
             "does not calculate export charges in dollars; /api/v1/calculate/current-rate "
-            "gives the export pricing in force at an instant"
+            "gives the export pricing in effect at an instant"
         )
     )
     source_url: str | None = Field(
@@ -373,7 +373,7 @@ class CurrentRateRequest(BaseModel):
     datetime: str  # ISO 8601
 
 
-class DemandChargeInForce(BaseModel):
+class DemandChargeInEffect(BaseModel):
     period: str = Field(description="Demand period, e.g. 'peak'")
     rate: float = Field(description="Demand charge rate per unit per month")
     unit: str = Field(description="Billing unit: 'kW' or 'kVA'")
@@ -383,7 +383,7 @@ class DemandChargeInForce(BaseModel):
     active: bool = Field(description="Whether the datetime falls inside this charge's window")
 
 
-class ExportInForce(BaseModel):
+class ExportInEffect(BaseModel):
     credit_rate: float | None = Field(
         description=(
             "$/kWh earned per exported kWh at this time. Null outside the credit window, "
@@ -425,7 +425,7 @@ class CurrentRateResponse(BaseModel):
     period: str = Field(
         description=(
             "Active rate period at this time. Values: " + RATE_PERIOD_VALUES +
-            " 'none' = no single rate is in force."
+            " 'none' = no single rate is in effect."
         )
     )
     rate: float | None = Field(
@@ -444,16 +444,16 @@ class CurrentRateResponse(BaseModel):
             "True when any entry of demand_charges is active."
         )
     )
-    demand_charges: list[DemandChargeInForce] = Field(
+    demand_charges: list[DemandChargeInEffect] = Field(
         description=(
             "Every demand charge billed on the date on the tariff's clock: by billed_months, "
             "or months where null. Rows sharing period and months are one entry"
         )
     )
     unit: str = Field(default="$/kWh", description="Unit for the rate field")
-    export: ExportInForce | None = Field(
+    export: ExportInEffect | None = Field(
         description=(
-            "Export pricing in force at this time. Null when the tariff version has no "
+            "Export pricing in effect at this time. Null when the tariff version has no "
             "export pricing"
         )
     )

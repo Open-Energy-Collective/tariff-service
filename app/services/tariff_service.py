@@ -39,7 +39,7 @@ def _dnsp_timezone(db: Session, dnsp_code: str) -> str | None:
 
 
 def get_tariffs_for_dnsp(db: Session, dnsp_code: str) -> list[Tariff]:
-    """Return the version in force today, on the DNSP's local date, of each of its tariffs.
+    """Return the version in effect today, on the DNSP's local date, of each of its tariffs.
 
     Each tariff's newest started version, unless it has ended (#64).
     """
@@ -76,7 +76,7 @@ def get_dnsp(db: Session, dnsp_code: str) -> Dnsp | None:
 def get_tariff_detail(
     db: Session, dnsp_code: str, tariff_code: str, on: date | None = None
 ) -> Tariff | None:
-    """Return the tariff version in force on a date, relationships loaded.
+    """Return the tariff version in effect on a date, relationships loaded.
 
     The newest version started on the date, unless it has ended (#64). The default date is
     today on the DNSP's local clock.
@@ -118,15 +118,15 @@ def merge_charge_windows(
     )
 
 
-def demand_windows_in_force(
+def demand_windows_in_effect(
     db: Session, dnsp_code: str, tariff_code: str, tz: ZoneInfo, start: datetime, end: datetime
 ) -> list[tuple[datetime, datetime, float]] | None:
-    """Demand windows over [start, end), each local date using the version in force that day.
+    """Demand windows over [start, end), each local date using the version in effect that day.
 
-    merge_charge_windows over demand_charge_windows_in_force, the path the endpoint
-    uses. None when any date in the range has no version in force.
+    merge_charge_windows over demand_charge_windows_in_effect, the path the endpoint
+    uses. None when any date in the range has no version in effect.
     """
-    per_charge = demand_charge_windows_in_force(db, dnsp_code, tariff_code, tz, start, end)
+    per_charge = demand_charge_windows_in_effect(db, dnsp_code, tariff_code, tz, start, end)
     return None if per_charge is None else merge_charge_windows(per_charge, tz)
 
 
@@ -142,15 +142,15 @@ def _charge_key(rows: list[TariffDemandCharge]) -> frozenset[tuple]:
     )
 
 
-def demand_charge_windows_in_force(
+def demand_charge_windows_in_effect(
     db: Session, dnsp_code: str, tariff_code: str, tz: ZoneInfo, start: datetime, end: datetime
 ) -> list[tuple[TariffDemandCharge, list[tuple[datetime, datetime]]]] | None:
-    """Each demand charge with its own windows over [start, end), by the version in force.
+    """Each demand charge with its own windows over [start, end), by the version in effect.
 
-    Each local date uses the version in force that day. A charge whose published
+    Each local date uses the version in effect that day. A charge whose published
     fields are the same in two versions is one entry; one that changes is an entry
     per version. Entries follow demand_charge_order, then their first window.
-    None when any date in the range has no version in force.
+    None when any date in the range has no version in effect.
     """
     lo, hi = start.astimezone(UTC), end.astimezone(UTC)
     last = hi.astimezone(tz).date()

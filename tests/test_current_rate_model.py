@@ -1,4 +1,4 @@
-"""/calculate/current-rate on the demand model: charges in force, tariff clock, holidays."""
+"""/calculate/current-rate on the demand model: charges in effect, tariff clock, holidays."""
 
 from datetime import UTC, datetime, timedelta
 
@@ -28,7 +28,7 @@ def current(client, dnsp: str, code: str, at: str) -> dict:
         ("2026-12-09T17:00:00+11:00", 11.473, True),
     ],
 )
-def test_nasn12_charge_in_force(seed_client, when, rate, active):
+def test_nasn12_charge_in_effect(seed_client, when, rate, active):
     body = current(seed_client, "ausnet", "NASN12", when)
     assert body["demand_charges"] == [
         {"period": "peak", "rate": rate, "unit": "kW", "peak_period": "month", "active": active}
@@ -187,7 +187,7 @@ def test_billed_only_month_is_listed_never_active():
         assert [(c.rate, on) for c, on in got] == [(10.0, False)], hour
 
 
-def export_in_force(**values) -> dict:
+def export_in_effect(**values) -> dict:
     fields = (
         "credit_rate",
         "charge_rate",
@@ -198,7 +198,7 @@ def export_in_force(**values) -> dict:
     return {field: values.get(field) for field in fields}
 
 
-CRCER_CHARGE = export_in_force(
+CRCER_CHARGE = export_in_effect(
     charge_rate=0.01,
     free_threshold_kwh=1.0,
     free_threshold_period="day",
@@ -210,13 +210,13 @@ CRCER_CHARGE = export_in_force(
     ("when", "export"),
     [
         ("2027-01-15T12:30:00+11:00", CRCER_CHARGE),
-        ("2027-01-15T18:00:00+11:00", export_in_force(credit_rate=0.07)),
+        ("2027-01-15T18:00:00+11:00", export_in_effect(credit_rate=0.07)),
         # No export charge in July, and outside the credit window.
-        ("2027-07-15T12:30:00+10:00", export_in_force()),
+        ("2027-07-15T12:30:00+10:00", export_in_effect()),
         # Windows are half-open: the charge starts at 11:00 and ends at 16:00.
-        ("2027-01-15T10:59:30+11:00", export_in_force()),
+        ("2027-01-15T10:59:30+11:00", export_in_effect()),
         ("2027-01-15T11:00:00+11:00", CRCER_CHARGE),
-        ("2027-01-15T16:00:00+11:00", export_in_force(credit_rate=0.07)),
+        ("2027-01-15T16:00:00+11:00", export_in_effect(credit_rate=0.07)),
     ],
 )
 def test_current_rate_export_crcer(seed_client, when, export):
@@ -307,7 +307,7 @@ def test_export_spans_runs_a_rate_without_a_window_all_day():
 @pytest.mark.parametrize("clock", ["12:30", "03:00"])
 def test_current_rate_export_sapn_rsr_charges_at_any_time(seed_client, clock):
     body = current(seed_client, "sapn", "RSR", f"2027-01-15T{clock}:00+10:30")
-    assert body["export"] == export_in_force(
+    assert body["export"] == export_in_effect(
         charge_rate=0.0075,
         free_threshold_kwh=11.0,
         free_threshold_period="day",
@@ -315,7 +315,7 @@ def test_current_rate_export_sapn_rsr_charges_at_any_time(seed_client, clock):
     )
 
 
-EA029_CHARGE = export_in_force(
+EA029_CHARGE = export_in_effect(
     charge_rate=0.01232,
     free_threshold_kwh=6.85,
     free_threshold_period="day",
@@ -328,20 +328,20 @@ EA029_CHARGE = export_in_force(
     ("when", "export"),
     [
         ("2027-01-15T12:30:00+11:00", EA029_CHARGE),
-        ("2027-01-15T18:00:00+11:00", export_in_force(credit_rate=0.03855)),
-        ("2027-01-15T15:30:00+11:00", export_in_force()),
+        ("2027-01-15T18:00:00+11:00", export_in_effect(credit_rate=0.03855)),
+        ("2027-01-15T15:30:00+11:00", export_in_effect()),
         # #104: ES7 section 3.6, the charge and the reward apply every day, all year.
         ("2027-04-15T12:30:00+10:00", EA029_CHARGE),
-        ("2027-04-15T18:00:00+10:00", export_in_force(credit_rate=0.03855)),
-        ("2027-10-15T18:00:00+11:00", export_in_force(credit_rate=0.03855)),
+        ("2027-04-15T18:00:00+10:00", export_in_effect(credit_rate=0.03855)),
+        ("2027-10-15T18:00:00+11:00", export_in_effect(credit_rate=0.03855)),
     ],
 )
 def test_current_rate_export_ausgrid_ea029(seed_client, when, export):
     assert current(seed_client, "ausgrid", "EA029", when)["export"] == export
 
 
-ENERGEX_96200_CREDIT = export_in_force(credit_rate=0.12195)
-ENERGEX_96200_CHARGE = export_in_force(charge_rate=0.0221)
+ENERGEX_96200_CREDIT = export_in_effect(credit_rate=0.12195)
+ENERGEX_96200_CHARGE = export_in_effect(charge_rate=0.0221)
 
 
 # #103: the 2026-27 trial EOI and AER notification windows. Summer is November to March.
@@ -350,21 +350,21 @@ ENERGEX_96200_CHARGE = export_in_force(charge_rate=0.0221)
     [
         ("2027-01-15T18:00:00+10:00", "peak", ENERGEX_96200_CREDIT),
         ("2027-03-31T18:00:00+10:00", "peak", ENERGEX_96200_CREDIT),
-        ("2027-04-01T18:00:00+10:00", "shoulder", export_in_force()),
-        ("2026-10-31T18:00:00+10:00", "shoulder", export_in_force()),
+        ("2027-04-01T18:00:00+10:00", "shoulder", export_in_effect()),
+        ("2026-10-31T18:00:00+10:00", "shoulder", export_in_effect()),
         ("2026-10-31T12:00:00+10:00", "off_peak", ENERGEX_96200_CHARGE),
         ("2026-11-01T18:00:00+10:00", "peak", ENERGEX_96200_CREDIT),
-        ("2026-11-01T12:00:00+10:00", "off_peak", export_in_force()),
-        ("2027-01-15T10:00:00+10:00", "off_peak", export_in_force()),
-        ("2027-01-15T12:00:00+10:00", "off_peak", export_in_force()),
-        ("2027-01-15T16:00:00+10:00", "shoulder", export_in_force()),
-        ("2027-01-15T21:00:00+10:00", "shoulder", export_in_force()),
-        ("2027-01-15T08:30:00+10:00", "shoulder", export_in_force()),
+        ("2026-11-01T12:00:00+10:00", "off_peak", export_in_effect()),
+        ("2027-01-15T10:00:00+10:00", "off_peak", export_in_effect()),
+        ("2027-01-15T12:00:00+10:00", "off_peak", export_in_effect()),
+        ("2027-01-15T16:00:00+10:00", "shoulder", export_in_effect()),
+        ("2027-01-15T21:00:00+10:00", "shoulder", export_in_effect()),
+        ("2027-01-15T08:30:00+10:00", "shoulder", export_in_effect()),
         ("2027-06-15T12:00:00+10:00", "off_peak", ENERGEX_96200_CHARGE),
-        ("2027-06-15T10:30:00+10:00", "off_peak", export_in_force()),
-        ("2027-06-15T13:00:00+10:00", "off_peak", export_in_force()),
-        ("2027-06-15T18:00:00+10:00", "shoulder", export_in_force()),
-        ("2027-06-15T03:00:00+10:00", "shoulder", export_in_force()),
+        ("2027-06-15T10:30:00+10:00", "off_peak", export_in_effect()),
+        ("2027-06-15T13:00:00+10:00", "off_peak", export_in_effect()),
+        ("2027-06-15T18:00:00+10:00", "shoulder", export_in_effect()),
+        ("2027-06-15T03:00:00+10:00", "shoulder", export_in_effect()),
     ],
 )
 def test_current_rate_energex_96200(seed_client, when, period, export):

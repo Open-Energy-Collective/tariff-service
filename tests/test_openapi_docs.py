@@ -1,6 +1,11 @@
-"""The API docs carry every field and endpoint description (#117)."""
+"""The API docs carry every field and endpoint description (#117), in "in effect" wording (#144)."""
+
+import json
+from pathlib import Path
 
 from app.main import app
+
+ROOT = Path(__file__).resolve().parent.parent
 
 
 def test_every_response_field_has_a_description():
@@ -24,3 +29,15 @@ def test_every_endpoint_has_a_description():
         if not op.get("description")
     ]
     assert missing == []
+
+
+def test_the_api_docs_say_in_effect_not_in_force():
+    spec = app.openapi()
+    text = json.dumps(spec).lower()
+    assert "in " + "force" not in text
+    assert "in" + "force" not in text
+    assert {"ExportInEffect", "DemandChargeInEffect"} <= spec["components"]["schemas"].keys()
+
+
+def test_the_readme_says_in_effect_not_in_force():
+    assert "in " + "force" not in (ROOT / "README.md").read_text().lower()
