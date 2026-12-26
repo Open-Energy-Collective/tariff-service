@@ -4,6 +4,8 @@ from pydantic import BaseModel, Field
 
 
 class DnspResponse(BaseModel):
+    """A distribution network service provider (DNSP), from /api/v1/dnsps."""
+
     code: str = Field(description="Unique DNSP identifier, e.g. 'energex', 'ausgrid'")
     name: str = Field(description="Full DNSP name, e.g. 'Energex', 'Ausgrid'")
     state: str = Field(description="Australian state abbreviation, e.g. 'QLD', 'NSW'")
@@ -16,6 +18,11 @@ class DnspResponse(BaseModel):
 
 
 class TariffDemandResponse(BaseModel):
+    """
+    The tariff's highest-rate demand charge, in its 0.8.0 shape. Superseded by demand_charges,
+    and removed in a later release.
+    """
+
     rate: float = Field(
         description=(
             "Demand charge rate in $ per unit per month, unit being kW or kVA as "
@@ -86,6 +93,11 @@ RATE_PERIOD_VALUES = (
 
 
 class DemandChargeResponse(BaseModel):
+    """
+    One demand charge of a tariff version: its rate, unit, window, days, months and how the
+    demand is measured.
+    """
+
     period: str = Field(description="Demand period, e.g. 'peak'")
     rate: float = Field(description="Demand charge rate per unit per month (excluding GST)")
     unit: str = Field(description="Billing unit: 'kW' or 'kVA'")
@@ -134,6 +146,8 @@ class DemandChargeResponse(BaseModel):
 
 
 class TariffRateResponse(BaseModel):
+    """One energy rate of a tariff version: its period, $/kWh rate, time window, days and season."""
+
     period: str = Field(
         description=(
             "Rate period name. Values: " + RATE_PERIOD_VALUES
@@ -186,6 +200,11 @@ class TariffRateResponse(BaseModel):
 
 
 class TariffExportResponse(BaseModel):
+    """
+    Export terms of a tariff version for one set of days: the credit and charge for energy sent
+    to the grid, with their windows and seasons, and any free export allowance.
+    """
+
     credit_rate: float | None = Field(
         default=None, description="Export credit rate in $/kWh (paid to customer)"
     )
@@ -252,6 +271,11 @@ class TariffExportResponse(BaseModel):
 
 
 class TariffSummaryResponse(BaseModel):
+    """
+    A tariff in a DNSP's list: the version in effect today, without its rates, from
+    /api/v1/tariffs/{dnsp}.
+    """
+
     code: str = Field(description="Network Tariff Code (NTC)")
     name: str = Field(description="Human-readable tariff name")
     tariff_type: str = Field(
@@ -283,6 +307,12 @@ class TariffSummaryResponse(BaseModel):
 
 
 class TariffDetailResponse(BaseModel):
+    """
+    A tariff version with all its prices: supply charge, energy rates, demand charges and export
+    terms. From /api/v1/tariffs/{dnsp}/{tariff} (the version in effect today) and its /history
+    (every version).
+    """
+
     dnsp: str = Field(description="DNSP code this tariff belongs to")
     code: str = Field(description="Network Tariff Code (NTC)")
     name: str = Field(description="Human-readable tariff name")
@@ -374,6 +404,11 @@ class CurrentRateRequest(BaseModel):
 
 
 class DemandChargeInEffect(BaseModel):
+    """
+    A demand charge of the tariff version in effect at the requested datetime, and whether the
+    datetime falls inside its window.
+    """
+
     period: str = Field(description="Demand period, e.g. 'peak'")
     rate: float = Field(description="Demand charge rate per unit per month")
     unit: str = Field(description="Billing unit: 'kW' or 'kVA'")
@@ -384,6 +419,11 @@ class DemandChargeInEffect(BaseModel):
 
 
 class ExportInEffect(BaseModel):
+    """
+    The export credit and charge in effect at the requested datetime, with the free export
+    allowance.
+    """
+
     credit_rate: float | None = Field(
         description=(
             "$/kWh earned per exported kWh at this time. Null outside the credit window, "
@@ -419,6 +459,11 @@ class ExportInEffect(BaseModel):
 
 
 class CurrentRateResponse(BaseModel):
+    """
+    The energy rate, demand charges and export pricing in effect at a datetime, from
+    /api/v1/calculate/current-rate.
+    """
+
     dnsp: str = Field(description="DNSP code")
     tariff: str = Field(description="Tariff code")
     datetime: str = Field(description="The datetime used for calculation")
@@ -466,6 +511,11 @@ class DemandSurchargeRequest(BaseModel):
 
 
 class DemandSurchargeResponse(BaseModel):
+    """
+    A peak demand expressed as a monthly demand charge and an equivalent $/kWh surcharge over
+    the demand window hours, from /api/v1/calculate/demand-surcharge.
+    """
+
     dnsp: str = Field(description="DNSP code")
     tariff: str = Field(description="Tariff code")
     peak_demand_kw: float = Field(
@@ -502,6 +552,8 @@ class DemandSurchargeResponse(BaseModel):
 
 
 class DemandWindow(BaseModel):
+    """A stretch of time inside a demand window, with the highest demand rate covering it."""
+
     start: str = Field(
         description="Window start, ISO 8601 in the DNSP's local offset; inclusive"
     )
@@ -514,6 +566,8 @@ class DemandWindow(BaseModel):
 
 
 class ChargeWindow(BaseModel):
+    """A stretch of time inside one demand charge's window."""
+
     start: str = Field(
         description="Window start, ISO 8601 in the DNSP's local offset; inclusive"
     )
@@ -523,6 +577,8 @@ class ChargeWindow(BaseModel):
 
 
 class DemandChargeWindows(DemandChargeResponse):
+    """A demand charge with its own windows in the requested range."""
+
     windows: list[ChargeWindow] = Field(
         description=(
             "This charge's own windows within [start, end): half-open, clipped to the "
@@ -532,6 +588,11 @@ class DemandChargeWindows(DemandChargeResponse):
 
 
 class DemandWindowsResponse(BaseModel):
+    """
+    The demand windows of a tariff over a time range, merged and per charge, from
+    /api/v1/calculate/demand-windows.
+    """
+
     dnsp: str = Field(description="DNSP code")
     tariff: str = Field(description="Tariff code")
     start: str = Field(description="Range start, as requested")
@@ -556,4 +617,6 @@ class DemandWindowsResponse(BaseModel):
 
 
 class ErrorResponse(BaseModel):
+    """An error returned instead of the requested resource."""
+
     detail: str = Field(description="What was wrong with the request")

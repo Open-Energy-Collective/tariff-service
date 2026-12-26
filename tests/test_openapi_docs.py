@@ -41,3 +41,14 @@ def test_the_api_docs_say_in_effect_not_in_force():
 
 def test_the_readme_says_in_effect_not_in_force():
     assert "in " + "force" not in (ROOT / "README.md").read_text().lower()
+
+
+def test_every_response_schema_describes_its_entity():
+    schemas = app.openapi()["components"]["schemas"]
+    missing = [
+        name
+        for name, schema in schemas.items()
+        if name not in ("HTTPValidationError", "ValidationError")
+        and not schema.get("description")
+    ]
+    assert missing == []

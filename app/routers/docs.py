@@ -12,6 +12,8 @@ router = APIRouter(prefix="/api/v1/docs", tags=["Documentation"])
 
 
 class DnspDemandMethodology(BaseModel):
+    """How one DNSP measures and bills demand charges."""
+
     dnsp_code: str = Field(description="DNSP code")
     dnsp_name: str = Field(description="DNSP name")
     has_demand_tariffs: bool = Field(description="Whether this DNSP offers demand tariffs")
@@ -58,6 +60,8 @@ class DnspDemandMethodology(BaseModel):
 
 
 class DemandMethodologyResponse(BaseModel):
+    """How each DNSP calculates demand charges, from /api/v1/docs/demand-methodology."""
+
     title: str = Field(description="Document title")
     description: str = Field(description="Overview of demand charges")
     dnsps: list[DnspDemandMethodology] = Field(
