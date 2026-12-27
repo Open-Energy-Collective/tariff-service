@@ -39,10 +39,10 @@ and tariff versions at the top of the Swagger page.
 |--------|------|-------------|
 | GET | `/api/v1/health` | Service health check |
 | GET | `/api/v1/dnsps` | List all DNSPs with tariff counts |
-| GET | `/api/v1/tariffs/{dnsp}` | List the tariffs in force for a DNSP |
-| GET | `/api/v1/tariffs/{dnsp}/{tariff}` | Full detail of a tariff's version in force: rates, demand charges and export terms |
+| GET | `/api/v1/tariffs/{dnsp}` | List the tariffs in effect for a DNSP |
+| GET | `/api/v1/tariffs/{dnsp}/{tariff}` | Full detail of a tariff's version in effect: rates, demand charges and export terms |
 | GET | `/api/v1/tariffs/{dnsp}/{tariff}/history` | Every version of a tariff, newest first |
-| GET | `/api/v1/calculate/current-rate` | Rate, demand charges and export pricing in force at a datetime |
+| GET | `/api/v1/calculate/current-rate` | Rate, demand charges and export pricing that apply at a requested datetime |
 | GET | `/api/v1/calculate/demand-surcharge` | Monthly demand charge and per-kWh surcharge for a peak demand in the tariff's unit (kW or kVA) |
 | GET | `/api/v1/calculate/demand-windows` | Demand windows of a tariff over a time range (at most 31 days) |
 | GET | `/api/v1/docs/demand-methodology` | Per-DNSP demand charge methodology |

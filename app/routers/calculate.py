@@ -12,13 +12,13 @@ from app.routers.tariffs import demand_charge_fields
 from app.schemas.tariff import (
     ChargeWindow,
     CurrentRateResponse,
-    DemandChargeInForce,
+    DemandChargeInEffect,
     DemandChargeWindows,
     DemandSurchargeResponse,
     DemandWindow,
     DemandWindowsResponse,
     ErrorResponse,
-    ExportInForce,
+    ExportInEffect,
 )
 from app.services.rate_calculator import (
     calculate_demand_surcharge,
@@ -28,7 +28,7 @@ from app.services.rate_calculator import (
     get_current_rate,
 )
 from app.services.tariff_service import (
-    demand_charge_windows_in_force,
+    demand_charge_windows_in_effect,
     get_dnsp,
     get_tariff_detail,
     get_tariff_history,
@@ -48,18 +48,18 @@ def _errors(bad_request: str) -> dict:
     }
 
 
-def _export_in_force(tariff: Tariff, at: datetime) -> ExportInForce | None:
+def _export_in_effect(tariff: Tariff, at: datetime) -> ExportInEffect | None:
     """The export pricing at an aware instant; None when the version has no export row."""
     if not tariff.exports:
         return None
     instant = at.astimezone(UTC)
     spans = export_spans(tariff, instant, instant + timedelta(minutes=1))
-    # A window opening later within the probe minute is not in force yet.
+    # A window opening later within the probe minute is not in effect yet.
     rates = {kind: rate for start, _, kind, rate in spans if start <= instant}
     # The seed build refuses a second export row.
     row = tariff.exports[0]
     charged = "charge" in rates
-    return ExportInForce(
+    return ExportInEffect(
         credit_rate=rates.get("credit"),
         charge_rate=rates.get("charge"),
         free_threshold_kwh=row.free_threshold_kwh if charged else None,
@@ -75,7 +75,9 @@ def _export_in_force(tariff: Tariff, at: datetime) -> ExportInForce | None:
         **_errors("Invalid datetime, or outside the supported date range"),
         404: {
             "model": ErrorResponse,
-            "description": "Tariff not found for the DNSP, or no version in force on that date",
+            "description": (
+                "Tariff not found for the DNSP, or no version in effect on that local date"
+            ),
         },
     },
 )
@@ -94,21 +96,21 @@ def current_rate(
         description=(
             "ISO 8601 datetime, e.g. '2026-07-20T17:30:00+10:00'. Resolved in the "
             "DNSP's local time; a value without an offset is taken as that local time. "
-            "The tariff version in force on that local date is used."
+            "The tariff version in effect on that local date is used."
         ),
         json_schema_extra={"example": "2026-07-20T17:30:00+10:00"},
     ),
     db: Session = Depends(get_db),
 ) -> CurrentRateResponse:
-    """Get the rate, demand charges and export pricing in force at a datetime.
+    """Get the rate, demand charges and export pricing that apply at the requested `datetime`.
 
-    The tariff version in force on the DNSP's local date at that instant is used, and
+    The tariff version in effect on the local date of `datetime` is used, and
     every window, month and public holiday is judged on the tariff's `time_basis` clock.
-    `period` is `none` and `rate` null when no single rate is in force: the time is
+    `period` is `none` and `rate` null when no single rate applies: the time is
     outside the tariff's rate windows, the tariff has no energy rates, or the rate
-    depends on consumption. `demand_charges` lists every charge billed on the date;
+    depends on consumption. `demand_charges` lists every charge billed on that date;
     `in_demand_window` is true when any of them is active. `export` gives the credit
-    and charge in force; a rate the tariff gives no window applies all day, within its
+    and charge that apply; a rate the tariff gives no window applies all day, within its
     months, `days` and public holiday rule. The free allowance balance is the
     client's: the service holds no metered exports.
     """
@@ -139,7 +141,7 @@ def current_rate(
     period_name, rate = get_current_rate(tariff_obj, parsed_dt)
     charges = demand_charges_at(tariff_obj, parsed_dt)
     try:
-        export = _export_in_force(tariff_obj, parsed_dt)
+        export = _export_in_effect(tariff_obj, parsed_dt)
     except OverflowError:
         raise HTTPException(status_code=400, detail=OUT_OF_RANGE)
 
@@ -152,7 +154,7 @@ def current_rate(
         export=export,
         in_demand_window=any(active for _, active in charges),
         demand_charges=[
-            DemandChargeInForce(
+            DemandChargeInEffect(
                 period=charge.period,
                 rate=charge.rate,
                 unit=charge.unit,
@@ -190,7 +192,7 @@ def demand_surcharge(
 ) -> DemandSurchargeResponse:
     """Calculate the monthly demand charge and its per-kWh surcharge for a peak demand.
 
-    Uses the tariff's highest-rate demand charge in its version in force today, on the
+    Uses the tariff's highest-rate demand charge in its version in effect today, on the
     DNSP's local date. `peak_demand_kw` is read in the tariff's demand unit, returned
     as `demand_unit` (`kW` or `kVA`); the parameter keeps its name. A tariff with no
     demand charge returns 400.
@@ -283,7 +285,7 @@ def demand_windows_in_range(
     stretches merge only at an equal rate. `charges` lists each demand charge with
     its own windows, unmerged, so a client measures each charge's peak; rows sharing
     `period` and `months` are one charge, listed with its first row's fields. Each local
-    date uses the tariff version in force on that date; a range with a date no
+    date uses the tariff version in effect on that date; a range with a date no
     version covers returns 404.
     """
     not_found = HTTPException(
@@ -303,13 +305,13 @@ def demand_windows_in_range(
 
     tz = ZoneInfo(get_dnsp(db, dnsp).timezone)
     try:
-        per_charge = demand_charge_windows_in_force(db, dnsp, tariff, tz, range_start, range_end)
+        per_charge = demand_charge_windows_in_effect(db, dnsp, tariff, tz, range_start, range_end)
     except OverflowError:
         raise HTTPException(status_code=400, detail=OUT_OF_RANGE)
     if per_charge is None:
         raise HTTPException(
             status_code=404,
-            detail=f"Tariff '{tariff}' has no version in force for every date in the range",
+            detail=f"Tariff '{tariff}' has no version in effect for every date in the range",
         )
     return DemandWindowsResponse(
         dnsp=dnsp,

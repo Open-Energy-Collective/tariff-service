@@ -906,10 +906,10 @@ def set_today(monkeypatch, today: date) -> None:
         (date(2026, 6, 30), OLD),  # last day of the old version
         (date(2026, 7, 1), CURRENT),  # effective_to is exclusive, effective_from inclusive
         (date(2027, 6, 30), CURRENT),
-        (date(2027, 7, 1), FUTURE),  # two versions in force: the newest wins
+        (date(2027, 7, 1), FUTURE),  # two versions in effect: the newest wins
     ],
 )
-def test_detail_selects_the_version_in_force(client, versioned_tariff, monkeypatch, today, supply):
+def test_detail_selects_the_version_in_effect(client, versioned_tariff, monkeypatch, today, supply):
     set_today(monkeypatch, today)
     response = client.get("/api/v1/tariffs/energex/V1")
     assert response.status_code == 200
@@ -921,7 +921,7 @@ def test_detail_404_before_the_first_version(client, versioned_tariff, monkeypat
     assert client.get("/api/v1/tariffs/energex/V1").status_code == 404
 
 
-def test_list_shows_only_the_version_in_force(client, versioned_tariff, monkeypatch):
+def test_list_shows_only_the_version_in_effect(client, versioned_tariff, monkeypatch):
     set_today(monkeypatch, date(2026, 8, 1))
     listed = [t for t in client.get("/api/v1/tariffs/energex").json() if t["code"] == "V1"]
     assert [t["effective_from"] for t in listed] == ["2026-07-01"]
@@ -965,7 +965,7 @@ def test_newest_started_version_is_served(client, ended_newer_version, monkeypat
 
 
 def test_superseded_version_does_not_return(client, ended_newer_version, monkeypatch):
-    # #64: once the newer version ends, no version is in force; the older one stays superseded.
+    # #64: once the newer version ends, no version is in effect; the older one stays superseded.
     set_today(monkeypatch, date(2027, 4, 1))
     assert client.get("/api/v1/tariffs/energex/V2").status_code == 404
     listed = [t for t in client.get("/api/v1/tariffs/energex").json() if t["code"] == "V2"]
@@ -983,7 +983,7 @@ def test_history_returns_every_version_newest_first(client, versioned_tariff):
     assert [t["effective_from"] for t in history] == ["2027-07-01", "2026-07-01", "2025-07-01"]
 
 
-def test_current_rate_uses_the_version_in_force_at_the_requested_time(
+def test_current_rate_uses_the_version_in_effect_at_the_requested_time(
     client, versioned_tariff, monkeypatch
 ):
     set_today(monkeypatch, date(2026, 8, 1))
@@ -1030,7 +1030,7 @@ def test_current_rate_unknown_dnsp_is_404(client):
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Demand windows use the version in force on each local date (#55)
+# Demand windows use the version in effect on each local date (#55)
 # ─────────────────────────────────────────────────────────────────────────────
 
 
@@ -1100,7 +1100,7 @@ def test_demand_windows_use_the_version_of_the_requested_range(
     assert response.json()["windows"] == [window("2026-06-15", "17:00", "20:00")]
 
 
-def test_demand_windows_use_a_version_not_yet_in_force_today(client, demand_versions, monkeypatch):
+def test_demand_windows_use_a_version_not_yet_in_effect_today(client, demand_versions, monkeypatch):
     set_today(monkeypatch, date(2026, 6, 1))
     response = demand_windows_for(client, "DW", "2026-08-03", "2026-08-04")
     assert response.json()["windows"] == [window("2026-08-03", "18:00", "21:00")]
@@ -1228,7 +1228,7 @@ def test_export_rollover(seed_client, dnsp, code, rollover):
     assert "public_holidays" in export
 
 
-def test_changing_prices_expected_until_keeps_version_in_force(client):
+def test_changing_prices_expected_until_keeps_version_in_effect(client):
     url = "/api/v1/tariffs/energex/T12A"
     with Session(engine) as session:
         tariff = session.query(Tariff).filter_by(code="T12A").one()
@@ -1256,7 +1256,7 @@ def test_tariff_type_description_says_read_export(client):
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Version in force on the DNSP's local date (#98)
+# Version in effect on the DNSP's local date (#98)
 # ─────────────────────────────────────────────────────────────────────────────
 
 # 00:15 on 1 July in Sydney, 23:45 on 30 June in Darwin.
@@ -1317,7 +1317,7 @@ def versions_at_midnight(monkeypatch):
 
 
 @pytest.mark.parametrize(("dnsp", "supply"), [("syd", 2.0), ("drw", 1.0)])
-def test_version_in_force_changes_at_local_midnight(client, versions_at_midnight, dnsp, supply):
+def test_version_in_effect_changes_at_local_midnight(client, versions_at_midnight, dnsp, supply):
     detail = client.get(f"/api/v1/tariffs/{dnsp}/X")
     assert detail.status_code == 200
     assert detail.json()["daily_supply_charge"] == supply

@@ -289,7 +289,7 @@ def validate_tariff_fields(
                     and export.get("credit_rate") is not None
                     and export.get("charge_rate") is not None
                 ):
-                    # Both would be in force at every instant.
+                    # Both would be in effect at every instant.
                     fail("exports", "export credit and charge both have no window")
 
 

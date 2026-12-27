@@ -5,6 +5,22 @@ All notable changes to this project are documented here. Versioning follows
 2026-08-11 from git history for versions 0.2.0–0.6.0 — no tags existed before
 that date (see `tariff-service@2486cff:.agent/status.md`'s 2026-08-11 entry).
 
+## [0.13.2] - 2026-12-27
+
+### Changed
+- The API documentation says "in effect" for the tariff version whose dates cover a day, in
+  place of "in force". The OpenAPI schemas `ExportInForce` and `DemandChargeInForce` are
+  renamed `ExportInEffect` and `DemandChargeInEffect`; response bodies are unchanged. The
+  `demand-windows` 404 for a range with no version reads "no version in effect".
+
+### Documented
+- The API overview defines a tariff version and the version in effect on a date: a version
+  applies from `effective_from` up to, but not including, `effective_to`, on the DNSP's local
+  date. The `effective_from` and `effective_to` descriptions match it.
+- `current-rate` and its response say "at the requested `datetime`" throughout, and a rate,
+  charge or credit "applies" at that time.
+- Each response schema in the OpenAPI document describes the entity it represents.
+
 ## [0.13.1] - 2026-12-25
 
 ### Added

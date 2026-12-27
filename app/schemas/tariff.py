@@ -4,6 +4,8 @@ from pydantic import BaseModel, Field
 
 
 class DnspResponse(BaseModel):
+    """A distribution network service provider (DNSP), from /api/v1/dnsps."""
+
     code: str = Field(description="Unique DNSP identifier, e.g. 'energex', 'ausgrid'")
     name: str = Field(description="Full DNSP name, e.g. 'Energex', 'Ausgrid'")
     state: str = Field(description="Australian state abbreviation, e.g. 'QLD', 'NSW'")
@@ -16,6 +18,11 @@ class DnspResponse(BaseModel):
 
 
 class TariffDemandResponse(BaseModel):
+    """
+    The tariff's highest-rate demand charge, in its 0.8.0 shape. Superseded by demand_charges,
+    and removed in a later release.
+    """
+
     rate: float = Field(
         description=(
             "Demand charge rate in $ per unit per month, unit being kW or kVA as "
@@ -86,6 +93,11 @@ RATE_PERIOD_VALUES = (
 
 
 class DemandChargeResponse(BaseModel):
+    """
+    One demand charge of a tariff version: its rate, unit, window, days, months and how the
+    demand is measured.
+    """
+
     period: str = Field(description="Demand period, e.g. 'peak'")
     rate: float = Field(description="Demand charge rate per unit per month (excluding GST)")
     unit: str = Field(description="Billing unit: 'kW' or 'kVA'")
@@ -134,6 +146,8 @@ class DemandChargeResponse(BaseModel):
 
 
 class TariffRateResponse(BaseModel):
+    """One energy rate of a tariff version: its period, $/kWh rate, time window, days and season."""
+
     period: str = Field(
         description=(
             "Rate period name. Values: " + RATE_PERIOD_VALUES
@@ -186,6 +200,11 @@ class TariffRateResponse(BaseModel):
 
 
 class TariffExportResponse(BaseModel):
+    """
+    Export terms of a tariff version for one set of days: the credit and charge for energy sent
+    to the grid, with their windows and seasons, and any free export allowance.
+    """
+
     credit_rate: float | None = Field(
         default=None, description="Export credit rate in $/kWh (paid to customer)"
     )
@@ -252,6 +271,11 @@ class TariffExportResponse(BaseModel):
 
 
 class TariffSummaryResponse(BaseModel):
+    """
+    A tariff in a DNSP's list: the version in effect today, without its rates, from
+    /api/v1/tariffs/{dnsp}.
+    """
+
     code: str = Field(description="Network Tariff Code (NTC)")
     name: str = Field(description="Human-readable tariff name")
     tariff_type: str = Field(
@@ -274,15 +298,27 @@ class TariffSummaryResponse(BaseModel):
             "it, new customers cannot take it"
         )
     )
-    effective_from: str = Field(description="Date tariff became effective (YYYY-MM-DD)")
+    effective_from: str = Field(
+        description="First date this version applies (YYYY-MM-DD), on the DNSP's local date"
+    )
     effective_to: str | None = Field(
-        default=None, description="Date tariff expires (null = currently active)"
+        default=None,
+        description=(
+            "First date this version no longer applies (YYYY-MM-DD): the next version's "
+            "effective_from. Null for the newest version"
+        ),
     )
 
     model_config = {"from_attributes": True}
 
 
 class TariffDetailResponse(BaseModel):
+    """
+    A tariff version with all its prices: supply charge, energy rates, demand charges and export
+    terms. From /api/v1/tariffs/{dnsp}/{tariff} (the version in effect today) and its /history
+    (every version).
+    """
+
     dnsp: str = Field(description="DNSP code this tariff belongs to")
     code: str = Field(description="Network Tariff Code (NTC)")
     name: str = Field(description="Human-readable tariff name")
@@ -305,9 +341,15 @@ class TariffDetailResponse(BaseModel):
             "it, new customers cannot take it"
         )
     )
-    effective_from: str = Field(description="Date tariff became effective (YYYY-MM-DD)")
+    effective_from: str = Field(
+        description="First date this version applies (YYYY-MM-DD), on the DNSP's local date"
+    )
     effective_to: str | None = Field(
-        default=None, description="Date tariff expires (null = currently active)"
+        default=None,
+        description=(
+            "First date this version no longer applies (YYYY-MM-DD): the next version's "
+            "effective_from. Null for the newest version"
+        ),
     )
     daily_supply_charge: float | None = Field(
         default=None,
@@ -341,7 +383,7 @@ class TariffDetailResponse(BaseModel):
         default=None,
         description=(
             "Date (YYYY-MM-DD) until which these prices are expected to hold. "
-            "Informational: it does not change which version is in force"
+            "Informational: it does not change which version is in effect"
         ),
     )
     rates: list[TariffRateResponse] = Field(
@@ -352,7 +394,7 @@ class TariffDetailResponse(BaseModel):
             "Solar/battery export pricing (empty if not a two-way tariff). tariff_type does "
             "not indicate exports: read this list. The service states export allowances and "
             "does not calculate export charges in dollars; /api/v1/calculate/current-rate "
-            "gives the export pricing in force at an instant"
+            "gives the export pricing that applies at a requested datetime"
         )
     )
     source_url: str | None = Field(
@@ -373,26 +415,40 @@ class CurrentRateRequest(BaseModel):
     datetime: str  # ISO 8601
 
 
-class DemandChargeInForce(BaseModel):
+class DemandChargeInEffect(BaseModel):
+    """
+    A demand charge of the tariff version in effect on the local date of the requested
+    `datetime`, and whether `datetime` falls inside its window.
+    """
+
     period: str = Field(description="Demand period, e.g. 'peak'")
     rate: float = Field(description="Demand charge rate per unit per month")
     unit: str = Field(description="Billing unit: 'kW' or 'kVA'")
     peak_period: str = Field(
         description="Period over which the peak is measured: 'month' or 'rolling_12_months'"
     )
-    active: bool = Field(description="Whether the datetime falls inside this charge's window")
+    active: bool = Field(
+        description="Whether the requested `datetime` falls inside this charge's window"
+    )
 
 
-class ExportInForce(BaseModel):
+class ExportInEffect(BaseModel):
+    """
+    The export terms of the tariff version in effect: the credit and charge that apply at the
+    requested `datetime`, and the free export allowance.
+    """
+
     credit_rate: float | None = Field(
         description=(
-            "$/kWh earned per exported kWh at this time. Null outside the credit window, "
+            "$/kWh earned per exported kWh at the requested `datetime`. Null outside the "
+            "credit window, "
             "its months, days and public holiday rule, or when the tariff pays no credit"
         )
     )
     charge_rate: float | None = Field(
         description=(
-            "$/kWh charged per exported kWh above the free allowance at this time. Null "
+            "$/kWh charged per exported kWh above the free allowance at the requested "
+            "`datetime`. Null "
             "outside the charge window, its months, days and public holiday rule, or when "
             "the tariff charges nothing"
         )
@@ -419,13 +475,18 @@ class ExportInForce(BaseModel):
 
 
 class CurrentRateResponse(BaseModel):
+    """
+    The energy rate, demand charges and export pricing that apply at the requested
+    `datetime`, from /api/v1/calculate/current-rate.
+    """
+
     dnsp: str = Field(description="DNSP code")
     tariff: str = Field(description="Tariff code")
-    datetime: str = Field(description="The datetime used for calculation")
+    datetime: str = Field(description="The requested `datetime`, as given")
     period: str = Field(
         description=(
-            "Active rate period at this time. Values: " + RATE_PERIOD_VALUES +
-            " 'none' = no single rate is in force."
+            "Active rate period at the requested `datetime`. Values: " + RATE_PERIOD_VALUES +
+            " 'none' = no single rate applies."
         )
     )
     rate: float | None = Field(
@@ -437,23 +498,25 @@ class CurrentRateResponse(BaseModel):
     )
     in_demand_window: bool = Field(
         description=(
-            "Whether the given datetime falls within the demand measurement window. "
-            "If true, consumption at this time contributes to the monthly peak demand "
+            "Whether the requested `datetime` falls within the demand measurement window. "
+            "If true, consumption at that time contributes to the monthly peak demand "
             "calculation (which determines the demand charge). "
             "Only relevant for 'tou_demand' and 'demand' tariff types. "
             "True when any entry of demand_charges is active."
         )
     )
-    demand_charges: list[DemandChargeInForce] = Field(
+    demand_charges: list[DemandChargeInEffect] = Field(
         description=(
-            "Every demand charge billed on the date on the tariff's clock: by billed_months, "
-            "or months where null. Rows sharing period and months are one entry"
+            "Every demand charge billed on the local date of `datetime`, on the tariff's "
+            "clock: by billed_months, or months where null. Rows sharing period and months "
+            "are one entry"
         )
     )
     unit: str = Field(default="$/kWh", description="Unit for the rate field")
-    export: ExportInForce | None = Field(
+    export: ExportInEffect | None = Field(
         description=(
-            "Export pricing in force at this time. Null when the tariff version has no "
+            "Export pricing that applies at the requested `datetime`. Null when the tariff "
+            "version has no "
             "export pricing"
         )
     )
@@ -466,6 +529,11 @@ class DemandSurchargeRequest(BaseModel):
 
 
 class DemandSurchargeResponse(BaseModel):
+    """
+    A peak demand expressed as a monthly demand charge and an equivalent $/kWh surcharge over
+    the demand window hours, from /api/v1/calculate/demand-surcharge.
+    """
+
     dnsp: str = Field(description="DNSP code")
     tariff: str = Field(description="Tariff code")
     peak_demand_kw: float = Field(
@@ -502,6 +570,8 @@ class DemandSurchargeResponse(BaseModel):
 
 
 class DemandWindow(BaseModel):
+    """A stretch of time inside a demand window, with the highest demand rate covering it."""
+
     start: str = Field(
         description="Window start, ISO 8601 in the DNSP's local offset; inclusive"
     )
@@ -514,6 +584,8 @@ class DemandWindow(BaseModel):
 
 
 class ChargeWindow(BaseModel):
+    """A stretch of time inside one demand charge's window."""
+
     start: str = Field(
         description="Window start, ISO 8601 in the DNSP's local offset; inclusive"
     )
@@ -523,6 +595,8 @@ class ChargeWindow(BaseModel):
 
 
 class DemandChargeWindows(DemandChargeResponse):
+    """A demand charge with its own windows in the requested range."""
+
     windows: list[ChargeWindow] = Field(
         description=(
             "This charge's own windows within [start, end): half-open, clipped to the "
@@ -532,6 +606,11 @@ class DemandChargeWindows(DemandChargeResponse):
 
 
 class DemandWindowsResponse(BaseModel):
+    """
+    The demand windows of a tariff over a time range, merged and per charge, from
+    /api/v1/calculate/demand-windows.
+    """
+
     dnsp: str = Field(description="DNSP code")
     tariff: str = Field(description="Tariff code")
     start: str = Field(description="Range start, as requested")
@@ -556,4 +635,6 @@ class DemandWindowsResponse(BaseModel):
 
 
 class ErrorResponse(BaseModel):
+    """An error returned instead of the requested resource."""
+
     detail: str = Field(description="What was wrong with the request")

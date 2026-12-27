@@ -16,7 +16,7 @@ from app.services.window_match import (
     window_applies,
 )
 
-NO_RATE_IN_FORCE: tuple[str, None] = ("none", None)
+NO_RATE_IN_EFFECT: tuple[str, None] = ("none", None)
 CONSUMPTION_BLOCK_PREFIX = "block_"
 
 
@@ -37,11 +37,11 @@ def get_current_rate(tariff: Tariff, instant: datetime) -> tuple[str, float | No
     """Determine which rate period applies at an aware instant, on the tariff's clock.
 
     Returns:
-        Tuple of (period_name, rate_per_kwh). NO_RATE_IN_FORCE when no rate
+        Tuple of (period_name, rate_per_kwh). NO_RATE_IN_EFFECT when no rate
         applies at that time, or when the rate depends on consumption.
     """
     if any(rate.period_name.startswith(CONSUMPTION_BLOCK_PREFIX) for rate in tariff.rates):
-        return NO_RATE_IN_FORCE
+        return NO_RATE_IN_EFFECT
 
     clock = clock_for(tariff)
     catchall_rate = None
@@ -66,7 +66,7 @@ def get_current_rate(tariff: Tariff, instant: datetime) -> tuple[str, float | No
     if catchall_rate is not None:
         return catchall_rate.period_name, catchall_rate.rate
 
-    return NO_RATE_IN_FORCE
+    return NO_RATE_IN_EFFECT
 
 
 def demand_charge_order(charge: TariffDemandCharge) -> tuple[float, str]:
@@ -103,7 +103,7 @@ def demand_charges_at(
     """
     clock = clock_for(tariff)
     month = clock.wall(instant).month
-    in_force = []
+    in_effect = []
     for rows in charge_groups(tariff):
         first = rows[0]
         billed = _stored_months(first.billed_months or first.months)
@@ -121,8 +121,8 @@ def demand_charges_at(
             )
             for row in rows
         )
-        in_force.append((first, active))
-    return in_force
+        in_effect.append((first, active))
+    return in_effect
 
 
 def _window_parts(

@@ -45,7 +45,7 @@ def tariff_id(tariff: dict) -> str:
 
 # ── 1. Every half hour resolves to one rate ──
 
-# Times with no rate in force: current-rate reports period "none" and a null rate
+# Times with no rate in effect: current-rate reports period "none" and a null rate
 # (governance/adr/cross-project.md, 2026-11-09). Any other tariff has one rate at all times.
 NO_RATE_AT = {
     ("ausgrid", "EA029"): lambda at: True,  # #49: export terms only, no energy rates
@@ -695,14 +695,14 @@ def current_rate(client, dnsp: str, tariff: str, at: str = NOON):
     )
 
 
-def assert_no_rate_in_force(response) -> None:
+def assert_no_rate_in_effect(response) -> None:
     assert response.status_code == 200
     body = response.json()
     assert (body["period"], body["rate"]) == ("none", None)
 
 
 def test_a180_reports_no_rate_outside_its_window(seed_client):
-    assert_no_rate_in_force(current_rate(seed_client, "jemena", "A180"))
+    assert_no_rate_in_effect(current_rate(seed_client, "jemena", "A180"))
 
 
 def test_a180_reports_its_rate_inside_its_window(seed_client):
@@ -710,13 +710,13 @@ def test_a180_reports_its_rate_inside_its_window(seed_client):
     assert (body["period"], body["rate"]) == ("off_peak", 0.04252)
 
 
-def test_ea029_reports_no_rate_in_force(seed_client):
-    assert_no_rate_in_force(current_rate(seed_client, "ausgrid", "EA029"))
+def test_ea029_reports_no_rate_in_effect(seed_client):
+    assert_no_rate_in_effect(current_rate(seed_client, "ausgrid", "EA029"))
 
 
 @pytest.mark.parametrize("at", [NOON, "2026-07-15T02:00:00+10:00"])
 def test_n90_reports_no_single_rate_because_the_block_depends_on_consumption(seed_client, at):
-    assert_no_rate_in_force(current_rate(seed_client, "endeavour", "N90", at))
+    assert_no_rate_in_effect(current_rate(seed_client, "endeavour", "N90", at))
 
 
 def test_n90_still_lists_both_blocks(seed_client):

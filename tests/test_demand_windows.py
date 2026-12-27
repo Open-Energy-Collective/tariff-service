@@ -120,10 +120,10 @@ def test_standard_tariff_at_daylight_saving_end_has_no_gap_or_double():
 def versions_by_date(monkeypatch, *versions: tuple[date, Tariff]) -> None:
     """Serve each version from its start date, the newest start winning."""
 
-    def in_force(db, dnsp_code, tariff_code, on):
+    def in_effect(db, dnsp_code, tariff_code, on):
         return next((t for start, t in sorted(versions, reverse=True) if start <= on), None)
 
-    monkeypatch.setattr(tariff_service, "get_tariff_detail", in_force)
+    monkeypatch.setattr(tariff_service, "get_tariff_detail", in_effect)
 
 
 def versions_of(rate_before: float, rate_after: float) -> list[tuple[date, Tariff]]:
@@ -135,7 +135,7 @@ def versions_of(rate_before: float, rate_after: float) -> list[tuple[date, Tarif
 
 def windows_across_june_30(monkeypatch, *versions):
     versions_by_date(monkeypatch, *versions)
-    return tariff_service.demand_windows_in_force(
+    return tariff_service.demand_windows_in_effect(
         None, "d", "T", MEL,
         datetime(2026, 6, 30, tzinfo=MEL), datetime(2026, 7, 2, tzinfo=MEL),
     )
@@ -475,7 +475,7 @@ def test_charge_with_no_window_in_the_range_is_left_out():
 
 def charges_across_june_30(monkeypatch, *versions):
     versions_by_date(monkeypatch, *versions)
-    return tariff_service.demand_charge_windows_in_force(
+    return tariff_service.demand_charge_windows_in_effect(
         None, "d", "T", MEL,
         datetime(2026, 6, 30, tzinfo=MEL), datetime(2026, 7, 2, tzinfo=MEL),
     )

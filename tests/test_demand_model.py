@@ -621,11 +621,11 @@ def test_methodology_ignores_seed_order(seed_client):
         assert client.get("/api/v1/docs/demand-methodology").json() == want
 
 
-def test_methodology_skips_a_version_not_in_force(seed_client):
+def test_methodology_skips_a_version_not_in_effect(seed_client):
     """A future-dated kVA tariff (Review Focus 3) is neither described nor in rate_units.
 
     Jemena prices demand only in kW today, and its described tariff A230 is business, so a
-    residential A000 read from a version not in force would change both fields.
+    residential A000 read from a version not in effect would change both fields.
     """
     want = _methodology(seed_client)["jemena"]
     assert want["rate_units"] == ["$/kW/month"]
