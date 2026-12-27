@@ -75,7 +75,9 @@ def _export_in_effect(tariff: Tariff, at: datetime) -> ExportInEffect | None:
         **_errors("Invalid datetime, or outside the supported date range"),
         404: {
             "model": ErrorResponse,
-            "description": "Tariff not found for the DNSP, or no version in effect on that date",
+            "description": (
+                "Tariff not found for the DNSP, or no version in effect on that local date"
+            ),
         },
     },
 )
@@ -100,15 +102,15 @@ def current_rate(
     ),
     db: Session = Depends(get_db),
 ) -> CurrentRateResponse:
-    """Get the rate, demand charges and export pricing in effect at a datetime.
+    """Get the rate, demand charges and export pricing that apply at the requested `datetime`.
 
-    The tariff version in effect on the DNSP's local date at that instant is used, and
+    The tariff version in effect on the local date of `datetime` is used, and
     every window, month and public holiday is judged on the tariff's `time_basis` clock.
-    `period` is `none` and `rate` null when no single rate is in effect: the time is
+    `period` is `none` and `rate` null when no single rate applies: the time is
     outside the tariff's rate windows, the tariff has no energy rates, or the rate
-    depends on consumption. `demand_charges` lists every charge billed on the date;
+    depends on consumption. `demand_charges` lists every charge billed on that date;
     `in_demand_window` is true when any of them is active. `export` gives the credit
-    and charge in effect; a rate the tariff gives no window applies all day, within its
+    and charge that apply; a rate the tariff gives no window applies all day, within its
     months, `days` and public holiday rule. The free allowance balance is the
     client's: the service holds no metered exports.
     """
