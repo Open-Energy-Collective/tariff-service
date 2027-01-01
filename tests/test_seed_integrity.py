@@ -630,6 +630,25 @@ def assert_populate_rejects(seed: dict, message: str) -> None:
         assert session.query(Dnsp).count() == 0
 
 
+@pytest.mark.parametrize("period", [5, True, ["peak"], {"name": "peak"}])
+def test_a_demand_period_that_is_not_text_is_reported(period):
+    """The row is left out of the later checks, so it must be an error itself (#99)."""
+    seed = full_seed()
+    seed["tariffs"][0]["demand_charges"][0]["period"] = period
+    errors = build_db.check_seed([seed])
+    assert [(e.field, e.message) for e in errors] == [
+        ("period", "x/T: demand_charges entry 1 missing period")
+    ]
+
+
+@pytest.mark.parametrize("code", [["d"], {"code": "d"}])
+def test_a_dnsp_code_that_is_not_text_is_reported(code):
+    seed = full_seed()
+    seed["dnsps"][0]["code"] = code
+    errors = build_db.check_seed([seed])
+    assert ("code", f"dnsp {code}: missing code") in [(e.field, e.message) for e in errors]
+
+
 def test_seeded_class_and_closed_status_are_stored(seed_engine):
     with Session(seed_engine) as s:
         rows = {(t.dnsp.code, t.code): t for t in s.scalars(select(Tariff))}

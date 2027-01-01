@@ -370,7 +370,8 @@ def checkable(seed_files: list[dict], errors: list[SeedError]) -> list[dict]:
     each tariff of an undeclared DNSP (#99). Return the seed without the DNSPs, tariffs and
     demand charges the other checks cannot read, so the rest is still checked.
     """
-    declared = {dnsp.get("code") for data in seed_files for dnsp in data.get("dnsps", [])}
+    codes = [dnsp.get("code") for data in seed_files for dnsp in data.get("dnsps", [])]
+    declared = {code for code in codes if isinstance(code, str)}
     kept = []
     for data in seed_files:
         if "_error" in data:
@@ -400,7 +401,9 @@ def checkable(seed_files: list[dict], errors: list[SeedError]) -> list[dict]:
             for section, keys in REQUIRED_ROW_KEYS.items():
                 for number, row in enumerate(tariff.get(section) or [], start=1):
                     for key in keys:
-                        if row.get(key) is None:
+                        value = row.get(key)
+                        # A period that is not text leaves the row out of the checks below.
+                        if value is None or (key == "period" and not isinstance(value, str)):
                             _fail(errors, data,
                                   f"{dnsp}/{code}: {section} entry {number} missing {key}",
                                   dnsp=dnsp, code=code, field=key)
