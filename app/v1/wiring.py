@@ -3,10 +3,14 @@
 This package, seed/v1 and tests/v1 hold everything v1 needs, so the switch-off is a deletion.
 """
 
-from fastapi import APIRouter, FastAPI
+from fastapi import APIRouter, FastAPI, Request
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.openapi.utils import get_openapi
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
 from starlette.datastructures import MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
@@ -71,6 +75,28 @@ def health() -> dict[str, str]:
     return {"status": "ok", "service": "oec-tariff-service", "version": VERSION}
 
 
+def serves(path: str) -> bool:
+    """Whether the path is v1's, served or not."""
+    return path == PREFIX or path.startswith(f"{PREFIX}/")
+
+
+def too_many_requests(request: Request, exc: RateLimitExceeded) -> Response:
+    """429 with an `error`, as slowapi answers by default."""
+    return _rate_limit_exceeded_handler(request, exc)
+
+
+def bad_parameter(request: Request, exc: RequestValidationError) -> JSONResponse:
+    """422 with a list, as FastAPI answers by default."""
+    return JSONResponse({"detail": jsonable_encoder(exc.errors())}, status_code=422)
+
+
+def server_error(request: Request, exc: Exception) -> PlainTextResponse:
+    """500 as Starlette answers by default. DeprecationHeaders does not see this response."""
+    return PlainTextResponse(
+        "Internal Server Error", status_code=500, headers=DEPRECATION_HEADERS
+    )
+
+
 class DeprecationHeaders:
     """Adds the three headers to every response under /api/v1, a refused one included."""
 
@@ -78,8 +104,7 @@ class DeprecationHeaders:
         self.app = app
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        path = scope.get("path", "")
-        if scope["type"] != "http" or not (path == PREFIX or path.startswith(f"{PREFIX}/")):
+        if scope["type"] != "http" or not serves(scope["path"]):
             await self.app(scope, receive, send)
             return
 
