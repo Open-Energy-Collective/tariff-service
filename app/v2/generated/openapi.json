@@ -280,7 +280,7 @@
                       ],
                       "demand_charges": [],
                       "exports": [],
-                      "source_url": "https://www.ausnetservices.com.au/electricity/tariffs-and-charges/network-tariffs",
+                      "source_url": "https://cdn.prod.website-files.com/6b2858e34106368f1b507709/6b2a033c0062de4eebfc5b67_AusNet%20-%20Network%20Tariff%20Schedule%202026-27%20-%2020260515.xlsx",
                       "last_verified": "2027-01-01T00:00:00+11:00"
                     }
                   },
@@ -426,7 +426,7 @@
                         ],
                         "demand_charges": [],
                         "exports": [],
-                        "source_url": "https://www.ausnetservices.com.au/electricity/tariffs-and-charges/network-tariffs",
+                        "source_url": "https://cdn.prod.website-files.com/6b2858e34106368f1b507709/6b2a033c0062de4eebfc5b67_AusNet%20-%20Network%20Tariff%20Schedule%202026-27%20-%2020260515.xlsx",
                         "last_verified": "2026-07-21T00:00:00+10:00"
                       },
                       {

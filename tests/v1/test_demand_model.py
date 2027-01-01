@@ -70,7 +70,8 @@ def test_demand_methodology_matches_0_8_0(seed_client):
     describes A230, serves `30min_max`, was `rolling_12month_max`, and so has that method's
     `measurement_explanation` for a rolling 12-month peak, was null. From 0.14.0 (#100) the
     description covers a rolling 12-month peak, and the `ausnet` entry explains
-    `monthly_peak`, was null. The `ergon` entry is new (#106) and skipped.
+    `monthly_peak`, was null. The `ergon` entry is new (#106) and skipped. From 0.15.0 (#156) the
+    `ausnet` `source_url` opens the price list, was a link to the home page.
     """
     body = seed_client.get("/api/v1/docs/demand-methodology").json()
     body["dnsps"] = [d for d in body["dnsps"] if d["dnsp_code"] != "ergon"]
@@ -100,6 +101,9 @@ def test_demand_methodology_matches_0_8_0(seed_client):
                 "measurement_method": "30min_max",
                 "measurement_explanation": ROLLING_30MIN_MAX,
             }
+        if got["dnsp_code"] == "ausnet":
+            assert "Network%20Tariff%20Schedule%202026-27" in got["source_url"]
+            want = {**want, "source_url": got["source_url"]}
         assert {k: v for k, v in got.items() if k not in skip} == {
             k: v for k, v in want.items() if k not in skip
         }

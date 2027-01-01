@@ -1,7 +1,8 @@
 """v1 is frozen: its bodies are those of 0.14.0, recorded before its code and seed moved.
 
 fixtures/bodies_0_14_0.json holds a digest of every answer for the 143 tariffs of 0.14.0, with
-today fixed at RECORDED_ON. Record again only for a price corrected in both versions:
+today fixed at RECORDED_ON. Record again only for a value corrected in both versions
+(0.15.0: `source_url` of ausnet and sapn, #156):
 RECORD_V1_BODIES=1 pytest tests/v1/test_frozen.py, then read the difference.
 """
 
