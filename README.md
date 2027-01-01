@@ -8,14 +8,35 @@ Public REST API serving curated Australian DNSP network tariff data, including t
 
 ## API
 
-- **Base URL**: https://api.openenergy.org.au/api/v1/
-- **Swagger UI**: https://api.openenergy.org.au/docs
-- **OpenAPI spec**: https://api.openenergy.org.au/openapi.json
+- **Base URL**: https://api.openenergy.org.au/api/v2/
+- **Documentation**: https://api.openenergy.org.au/docs, with the model, a glossary and examples
+- **Contract**: [`docs/spec/openapi.yaml`](docs/spec/openapi.yaml), served at
+  https://api.openenergy.org.au/openapi.json. The models are generated from it
 
-**`/api/v1` is deprecated and is switched off on 30 June 2027.** `/api/v2` replaces it. v1 serves the
-143 tariffs of `0.14.0`, unchanged, and every v1 response carries `Deprecation`, `Sunset` and
-`Link` headers. A tariff added from `0.15.0` is on v2 only. v1 is documented at
-https://api.openenergy.org.au/v1/docs.
+### `/api/v1` is switched off on 30 June 2027
+
+`/api/v2` replaces `/api/v1`. v1 serves the 143 tariffs of `0.14.0`, and every v1 response carries
+`Deprecation`, `Sunset` and `Link` headers. A tariff added from `0.15.0` is on v2 only. v1 is
+documented at https://api.openenergy.org.au/v1/docs.
+
+To move a client to v2:
+
+| v1 | v2 |
+|---|---|
+| `start_time`, `window_start`, `credit_window_start` and the like | `start`, `end`, `days`, `public_holidays`, `months` on every price |
+| All day is `00:00` to `00:00` | `start` and `end` are null |
+| `export`, with a credit and a charge in one entry | `exports`, one price per entry, `kind` `credit` or `charge` |
+| `free_threshold_kwh`, `_period`, `_rollover` | `allowance`: `kwh`, `per`, `rollover` |
+| `period` `controlled_load` | `circuit` `controlled_load` on the rate |
+| `period` `saver`, `solar_sponge` | `solar_soak` |
+| `tariff_type` `tou_export` | `tou` or `export` |
+| `peak_period` | `peak_measured_over` |
+| `current-rate` `period`, `rate`, `in_demand_window` | `rates`, and `demand_charges` with `active` |
+| `current-rate` `period` `none` | `rates` is empty, or holds every block of a block tariff |
+| `demand-surcharge` `peak_demand_kw`, `demand_rate`, `demand_unit`, `monthly_demand_charge` | `peak_demand`, `rate`, `unit`, `monthly_charge` |
+| `demand-windows` `charges[]` `start`, `end`, `days`, `public_holidays` | Read `windows`, the actual times |
+| `/docs/demand-methodology` | Removed. Each charge states its method, and the documentation explains each one |
+| Errors: `detail` as text or a list, or `error` | `detail` as text. A bad parameter is `400` |
 
 ## Current DNSPs
 
@@ -64,21 +85,19 @@ returns 404. [DATA_SOURCES.md](DATA_SOURCES.md) gives the detail under each DNSP
 
 ## Endpoints
 
-Every field, parameter and response is described in the [Swagger UI](https://api.openenergy.org.au/docs)
-and the [OpenAPI spec](https://api.openenergy.org.au/openapi.json), with the rules on dates, clocks
-and tariff versions at the top of the Swagger page.
+Every field, parameter and response is described in the [documentation](https://api.openenergy.org.au/docs),
+with the rules on dates, clocks and tariff versions at the top of the page.
 
 | Method | Path | Description |
 |--------|------|-------------|
-| GET | `/api/v1/health` | Service health check |
-| GET | `/api/v1/dnsps` | List all DNSPs with tariff counts |
-| GET | `/api/v1/tariffs/{dnsp}` | List the tariffs in effect for a DNSP |
-| GET | `/api/v1/tariffs/{dnsp}/{tariff}` | Full detail of a tariff's version in effect: rates, demand charges and export terms |
-| GET | `/api/v1/tariffs/{dnsp}/{tariff}/history` | Every version of a tariff, newest first |
-| GET | `/api/v1/calculate/current-rate` | Rate, demand charges and export pricing that apply at a requested datetime |
-| GET | `/api/v1/calculate/demand-surcharge` | Monthly demand charge and per-kWh surcharge for a peak demand in the tariff's unit (kW or kVA) |
-| GET | `/api/v1/calculate/demand-windows` | Demand windows of a tariff over a time range (at most 31 days) |
-| GET | `/api/v1/docs/demand-methodology` | Per-DNSP demand charge methodology |
+| GET | `/api/v2/health` | Service health check |
+| GET | `/api/v2/dnsps` | Every distributor, with how many tariffs are in effect |
+| GET | `/api/v2/tariffs/{dnsp}` | The tariffs in effect for a distributor |
+| GET | `/api/v2/tariffs/{dnsp}/{code}` | Every price of a tariff's version in effect, and when each applies |
+| GET | `/api/v2/tariffs/{dnsp}/{code}/history` | Every version of a tariff, newest first |
+| GET | `/api/v2/calculate/current-rate` | The prices that apply at a moment |
+| GET | `/api/v2/calculate/demand-surcharge` | What a peak demand costs for a month |
+| GET | `/api/v2/calculate/demand-windows` | When demand is measured, over at most 31 days |
 
 ## Data Sources
 
@@ -126,7 +145,7 @@ See `DATA_SOURCES.md` for authoritative tariff data sources and methodology note
 # Install dependencies
 pip install -e ".[dev]"
 
-# Build database from seed data (--check lists every seed error and builds nothing)
+# Build the databases from seed data (--check lists every seed error and builds nothing)
 python seed/build_db.py
 
 # Run tests

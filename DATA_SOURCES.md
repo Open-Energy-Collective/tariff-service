@@ -45,7 +45,7 @@ Codes are prefixed `EA`.
 | EA025 | Residential ToU | tou |
 | EA111 | Residential Demand (Introductory) | tou_demand |
 | EA116 | Residential Demand | tou_demand |
-| EA029 | Small Customer Export Tariff | tou_export |
+| EA029 | Small Customer Export Tariff | export |
 | EA030 | Controlled Load 1 | controlled_load |
 | EA040 | Controlled Load 2 | controlled_load |
 
@@ -157,7 +157,7 @@ Alphanumeric codes, such as BLNRSS2 and BLND1AR.
 | BLND1AR | LV Residential ToU Demand | tou_demand |
 | BLNC1AU | Controlled Load 1 (5-9 hrs) | controlled_load |
 | BLNC2AU | Controlled Load 2 (10-19 hrs) | controlled_load |
-| BLNREX2 | LV Residential Solar Export | tou_export |
+| BLNREX2 | LV Residential Solar Export | export |
 | BLNN2AU | LV Residential Anytime (closed) | flat |
 | BLNT3AL | LV Residential ToU - Interval meter (closed) | tou |
 
@@ -196,7 +196,7 @@ Sun Soaker (SS) tariffs:
 
 BLNREX2 (EXP), a secondary export tariff, compulsory beside BLNRSS2 where the site has an export meter:
 
-- **Charge**: 0.8277 c/kWh, 10:00-15:00 every day, above 7.5 kWh times the days in the billing period (`free_threshold_rollover` `billing_period`)
+- **Charge**: 0.8277 c/kWh, 10:00-15:00 every day, above 7.5 kWh times the days in the billing period (`rollover` `billing_period`)
 - **Credit**: 11.7212 c/kWh, 17:00-20:00 every day
 
 [essential-npl]: https://www.essentialenergy.com.au/-/media/Project/EssentialEnergy/Website/Files/Our-Network/PriceListAndExplanatoryNotes2026-27.ashx
@@ -278,7 +278,7 @@ Exports, 0-30 kW export capacity (price list Table 1; overview Tables 2 and 4):
 |------|------|------|
 | A100 | Residential Single Rate | flat |
 | A130 | Residential Daytime Saver | tou |
-| A10E | Residential Export | tou_export |
+| A10E | Residential Export | tou, with exports |
 | A180 | Off-peak Dedicated Circuit | controlled_load |
 | A210 | Small Business ToU Weekdays | tou |
 | A230 | Small Business ToU Demand | tou_demand |
@@ -309,7 +309,7 @@ Exports, 0-30 kW export capacity (price list Table 1; overview Tables 2 and 4):
 | NASS11 | Residential Time of Use | tou |
 | NEE19 | Residential Single Rate & Dedicated Circuit 24hr | flat |
 | NAST17 | Residential Time of Use & Dedicated Circuit 24hr | tou |
-| RCER11 | Residential CER (Export) | tou_export |
+| RCER11 | Residential CER (Export) | tou, with exports |
 | NEE11S | Residential Single Rate, standard feed-in | flat |
 | NASS11S | Residential Time of Use, standard feed-in | tou |
 | NEE24 | Residential Two Rate 8:00 to 8:00 (closed) | tou |
@@ -329,7 +329,7 @@ Exports, 0-30 kW export capacity (price list Table 1; overview Tables 2 and 4):
   times. On `/api/v2` only
 - **NEE11, NEE11S** (structure 1): the schedule's block 1 (1,020 kWh a quarter) and block 2 have the same rate, seeded as one anytime rate
 - **NEE24** (structure 4): peak 08:00-20:00 weekdays, off-peak all other times
-- **NSP20, NSP23** (structure 7): weekdays December to March, peak 14:00-18:00 and shoulder 12:00-14:00 and 18:00-20:00; weekdays June to August, peak 16:00-20:00 at a lower rate; off-peak all other times. Both seasons are seeded as season `high`
+- **NSP20, NSP23** (structure 7): weekdays December to March, peak 14:00-18:00 and shoulder 12:00-14:00 and 18:00-20:00; weekdays June to August, peak 16:00-20:00 at a lower rate; off-peak all other times. Both seasons are seeded as `peak` and `shoulder`, each with its own `months`
 - **NEE30, NEE31, NEE32** (structures 9 to 11): supplied 23:00-07:00; 23:00-07:00 and 13:00-16:00; and 6 or 8 hours between 20:00 and 08:00. No rate applies outside those windows
 - **NASS11, NASS11S, RCER11**: peak 16:00-21:00, solar soak 11:00-16:00 (1 c/kWh), off-peak all other times, every day
 - **RCER11 export** (sheet "Tariff structures", structure 20): charge 1 c/kWh 11:00-16:00 above a basic export level of 1 kWh per day; reward 10 c/kWh 16:00-21:00; every day
@@ -363,7 +363,7 @@ scope: the medium business tariffs CMG and CMGO21, and every large, HV and sub-t
 |------|------|------|
 | C1R | Residential Single Rate | flat |
 | CRSTOU | Residential ToU | tou |
-| CRCER | Residential CER | tou_export |
+| CRCER | Residential CER | tou, with exports |
 | CDS | Dedicated Circuit | controlled_load |
 | C1G | Small Business Single Rate | flat |
 | CGTOU | Small Business ToU | tou |
@@ -414,7 +414,7 @@ NDMO, and every large, HV and sub-transmission tariff.
 |------|------|------|
 | D1 | Residential Single Rate | flat |
 | PRSTOU | Residential ToU | tou |
-| PRCER | Residential CER | tou_export |
+| PRCER | Residential CER | tou, with exports |
 | DD1 | Dedicated Circuit | controlled_load |
 | ND1 | Small Business Single Rate | flat |
 | NDTOU | Small Business ToU | tou |
@@ -454,7 +454,7 @@ and UMBO, and every large and HV tariff.
 |------|------|------|
 | LVS1R | Residential Single Rate | flat |
 | URSTOU | Residential ToU | tou |
-| URCER | Residential CER | tou_export |
+| URCER | Residential CER | tou, with exports |
 | LVDed | Dedicated Circuit | controlled_load |
 | LVM1R | Small Business Single Rate | flat |
 | LVTOU | Small Business ToU | tou |
@@ -600,7 +600,7 @@ the NTC, strip the last two digits when they are 20, 50 or 70 (`3970` is `3900`)
 
 | NTC | Name | Type |
 |-----|------|------|
-| 96200 | Residential Two-Way Tariff Trial | tou_export |
+| 96200 | Residential Two-Way Tariff Trial | tou, with exports |
 | 94500 | Dynamic Business LV Tariff Trial | dynamic |
 
 ### Time Windows (Energex)

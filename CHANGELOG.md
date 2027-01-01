@@ -5,6 +5,35 @@ All notable changes to this project are documented here. Versioning follows
 2026-08-11 from git history for versions 0.2.0–0.6.0 — no tags existed before
 that date (see `tariff-service@2486cff:.agent/status.md`'s 2026-08-11 entry).
 
+## [0.15.0] - 2027-01-02
+
+### Added
+- `/api/v2`, with one shape for every price. Each rate, demand charge and export price says when it
+  applies with the same five fields: `start`, `end`, `days`, `public_holidays` and `months`. The
+  README lists what changed from v1.
+- An API contract, `docs/spec/openapi.yaml`, with every term explained, 14 enums in place of free
+  text, and examples. The models are generated from it, and https://api.openenergy.org.au/docs
+  shows it.
+- Three tariffs, on v2 only: Endeavour Energy N61 (Prosumer), with two seasonal export credits and
+  an export charge, and AusNet Services NEE19 and NAST17, which price a household circuit and a
+  dedicated circuit under one code.
+- `current-rate` on v2 gives both blocks of a tariff priced by consumption block: Endeavour Energy
+  N90 and Evoenergy 020 and 030. v1 gives `none`.
+
+### Deprecated
+- `/api/v1` is switched off on **30 June 2027**. Until then it serves the 143 tariffs of `0.14.0`, and
+  every response carries `Deprecation`, `Sunset` and `Link` headers. Its documentation moves to
+  https://api.openenergy.org.au/v1/docs, and `/docs` and `/openapi.json` are now v2's.
+
+### Fixed
+- `source_url` opens the price list for the SA Power Networks and AusNet Services tariffs, on both
+  versions. One link was dead and the other led to a home page.
+- v1's documentation says that rate window times are on the tariff's clock, which is standard time
+  all year for some tariffs, and that the rate limit is counted for each path.
+- The seed check refuses prices of one circuit that overlap, a `tariff_type` that does not match the
+  prices, free text where the contract has an enum, and empty or wrong-type values. A failed build
+  keeps the database already there.
+
 ## [0.14.0] - 2027-01-01
 
 ### Added
