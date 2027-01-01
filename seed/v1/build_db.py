@@ -10,6 +10,7 @@ import argparse
 import json
 import os
 import sys
+import tempfile
 from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
@@ -17,11 +18,11 @@ from pathlib import Path
 # Add project root to path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
+from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
-from app.config import DATA_DIR
 from app.config import V1_DB_PATH as DB_PATH
-from app.v1.database import Base, engine
+from app.v1.database import Base
 from app.v1.models.tariff import Dnsp, Tariff, TariffDemandCharge, TariffExport, TariffRate
 from app.v1.services.public_holidays import is_known_state
 
@@ -565,21 +566,23 @@ def build_database() -> None:
     seed_files = load_seed_files()
     raise_seed_errors(seed_files)
 
-    # Ensure data directory exists
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-
-    # Remove old database
-    if DB_PATH.exists():
-        DB_PATH.unlink()
-        print(f"  Removed old {DB_PATH.name}")
-
-    # Create tables
-    Base.metadata.create_all(engine)
-    print(f"  Created {DB_PATH.name}")
-
-    with Session(engine) as session:
-        populate(session, seed_files)
-        print(f"\n✓ Database built: {DB_PATH} ({DB_PATH.stat().st_size} bytes)")
+    # Build beside the old database, then replace it: a build that fails part way leaves it
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    handle, name = tempfile.mkstemp(dir=DB_PATH.parent, suffix=".tmp")
+    os.close(handle)
+    engine = create_engine(f"sqlite:///{name}")
+    try:
+        Base.metadata.create_all(engine)
+        with Session(engine) as session:
+            populate(session, seed_files)
+        engine.dispose()
+        os.chmod(name, 0o644)
+        os.replace(name, DB_PATH)
+    except BaseException:
+        engine.dispose()
+        os.unlink(name)
+        raise
+    print(f"\n✓ Database built: {DB_PATH} ({DB_PATH.stat().st_size} bytes)")
 
 
 def _escape(value: str, *, prop: bool = False) -> str:

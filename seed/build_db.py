@@ -16,15 +16,24 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from app.config import V2_DB_PATH
 from app.v2 import store
-from seed.check import SeedError, check_seed, load_seed_files, read_seed
+from seed.check import Seed, SeedError, check_seed, load_seed_files, read_seed
 from seed.v1 import build_db as v1
+
+
+def _read(files: list[dict]) -> Seed:
+    """The checked seed, or ValueError listing every seed error."""
+    seed = read_seed(files)
+    if seed.errors:
+        raise ValueError("\n".join(map(str, seed.errors)))
+    return seed
 
 
 def build_v2(path: Path, files: list[dict]) -> None:
     """Build the v2 database, or raise ValueError listing every seed error."""
-    seed = read_seed(files)
-    if seed.errors:
-        raise ValueError("\n".join(map(str, seed.errors)))
+    _store(path, _read(files))
+
+
+def _store(path: Path, seed: Seed) -> None:
     store.build(path, seed.dnsps.values(), seed.tariffs)
     print(f"Built {path}: {len(seed.dnsps)} distributors, {len(seed.tariffs)} tariff versions")
 
@@ -70,8 +79,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--seed-dir", type=Path, default=None, help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     if not args.check:
+        seed = _read(load_seed_files())  # A wrong seed stops here, before either is written.
         v1.build_database()
-        build_v2(V2_DB_PATH, load_seed_files())
+        _store(V2_DB_PATH, seed)
         return 0
     errors = check_seed(load_seed_files(args.seed_dir))
     for error in errors:

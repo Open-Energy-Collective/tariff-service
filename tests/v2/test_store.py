@@ -1,5 +1,7 @@
 """The v2 database: how it is built, and which version of a tariff it gives for a day (#153)."""
 
+import sqlite3
+from contextlib import closing
 from datetime import UTC, date, datetime
 
 import pytest
@@ -110,6 +112,42 @@ def test_a_build_that_fails_part_way_keeps_the_old_database(tmp_path, monkeypatc
         build_db.build_v2(path, seed_file(tariff(code="T2")))
     assert path.read_bytes() == before
     assert [p.name for p in tmp_path.iterdir()] == ["v2.db"]
+
+
+def test_a_v1_build_that_fails_part_way_keeps_the_old_database(tmp_path, monkeypatch):
+    path = tmp_path / "v1.db"
+    path.write_bytes(b"the old database")
+    populate = build_db.v1.populate
+
+    def fails(session, files):
+        populate(session, files[:3])
+        raise OSError("disk full")
+
+    monkeypatch.setattr(build_db.v1, "DB_PATH", path)
+    monkeypatch.setattr(build_db.v1, "populate", fails)
+    with pytest.raises(OSError, match="disk full"):
+        build_db.v1.build_database()
+    assert path.read_bytes() == b"the old database"
+    assert [p.name for p in tmp_path.iterdir()] == ["v1.db"]
+
+
+def test_a_v1_build_replaces_the_old_database(tmp_path, monkeypatch):
+    path = tmp_path / "v1.db"
+    path.write_bytes(b"the old database")
+    monkeypatch.setattr(build_db.v1, "DB_PATH", path)
+    build_db.v1.build_database()
+    with closing(sqlite3.connect(path)) as db:
+        assert db.execute("SELECT COUNT(*) FROM tariff").fetchone() == (143,)
+    assert [p.name for p in tmp_path.iterdir()] == ["v1.db"]
+
+
+def test_a_wrong_v2_seed_stops_the_build_before_v1(monkeypatch):
+    built = []
+    monkeypatch.setattr(build_db, "load_seed_files", lambda: seed_file(tariff(name="")))
+    monkeypatch.setattr(build_db.v1, "build_database", lambda: built.append("v1"))
+    with pytest.raises(ValueError, match="acme/T1"):
+        build_db.main([])
+    assert built == []
 
 
 def test_a_missing_database_is_an_error_not_an_empty_service(tmp_path):
