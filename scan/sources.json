@@ -55,6 +55,12 @@
         "https://www.powerwater.com.au/pricing/electricity-network-regulation-and-pricing"
       ]
     },
+    "ergon": {
+      "aer_slug": "ergon-energy",
+      "pages": [
+        "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs"
+      ]
+    },
     "energex": {
       "aer_slug": "energex",
       "pages": [

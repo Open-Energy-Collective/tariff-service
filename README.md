@@ -17,16 +17,17 @@ Public REST API serving curated Australian DNSP network tariff data, including t
 | DNSP | State | Tariffs | Source |
 |------|-------|---------|--------|
 | Ausgrid | NSW | 16 | 2026-27 Network Price List |
-| AusNet Services | VIC | 6 | 2026-27 Network Tariff Schedule |
+| AusNet Services | VIC | 14 | 2026-27 Network Tariff Schedule |
 | CitiPower | VIC | 6 | 2026-27 Pricing + Tariff Summary |
 | Endeavour Energy | NSW | 14 | 2026-27 NUOS Price List |
 | Energex | QLD | 16 | 2026-27 Network Price List |
-| Essential Energy | NSW | 9 | 2026-27 Price List & Explanatory Notes |
-| Evoenergy | ACT | 5 | 2026-27 Schedule of Charges |
+| Ergon Energy | QLD | 15 | AER 2026-27 Consolidated Stakeholder Report |
+| Essential Energy | NSW | 12 | 2026-27 Price List & Explanatory Notes |
+| Evoenergy | ACT | 10 | 2026-27 Schedule of Charges |
 | Jemena | VIC | 6 | 2026-27 Network Tariff Schedule |
 | Powercor | VIC | 6 | 2026-27 Pricing + Tariff Summary |
 | Power and Water Corporation | NT | 7 | 2026-27 Network Tariffs |
-| SA Power Networks | SA | 8 | 2026-27 Annual Pricing Proposal |
+| SA Power Networks | SA | 13 | 2026-27 Annual Pricing Proposal |
 | United Energy | VIC | 6 | 2026-27 Pricing + Tariff Summary |
 
 ## Endpoints

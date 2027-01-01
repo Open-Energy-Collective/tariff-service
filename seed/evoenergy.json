@@ -296,6 +296,222 @@
         }
       ],
       "exports": []
+    },
+    {
+      "dnsp": "evoenergy",
+      "code": "010",
+      "name": "Residential Basic",
+      "tariff_class": "residential",
+      "tariff_type": "flat",
+      "time_basis": "standard",
+      "closed_to_new_customers": true,
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 0.39331,
+      "source_url": "https://www.evoenergy.com.au/Your-Energy/Pricing-and-tariffs",
+      "last_verified": "2027-01-01T00:00:00+11:00",
+      "verified_by": "official_price_list",
+      "notes": "Checked 2027-01-01 against knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27 (times in AEST, so time_basis standard). The daily charge excludes metering.",
+      "demand_charges": [],
+      "rates": [
+        {
+          "period_name": "anytime",
+          "rate": 0.11783,
+          "start_time": "00:00",
+          "end_time": "00:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": []
+    },
+    {
+      "dnsp": "evoenergy",
+      "code": "015",
+      "name": "Residential TOU",
+      "tariff_class": "residential",
+      "tariff_type": "tou",
+      "time_basis": "standard",
+      "closed_to_new_customers": true,
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 0.39331,
+      "source_url": "https://www.evoenergy.com.au/Your-Energy/Pricing-and-tariffs",
+      "last_verified": "2027-01-01T00:00:00+11:00",
+      "verified_by": "official_price_list",
+      "notes": "Checked 2027-01-01 against knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27 (times in AEST, so time_basis standard). The daily charge excludes metering.",
+      "demand_charges": [],
+      "rates": [
+        {
+          "period_name": "peak",
+          "rate": 0.18912,
+          "start_time": "07:00",
+          "end_time": "09:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        },
+        {
+          "period_name": "peak",
+          "rate": 0.18912,
+          "start_time": "17:00",
+          "end_time": "20:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        },
+        {
+          "period_name": "shoulder",
+          "rate": 0.10065,
+          "start_time": "09:00",
+          "end_time": "17:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        },
+        {
+          "period_name": "shoulder",
+          "rate": 0.10065,
+          "start_time": "20:00",
+          "end_time": "22:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        },
+        {
+          "period_name": "off_peak",
+          "rate": 0.06477,
+          "start_time": "00:00",
+          "end_time": "00:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": []
+    },
+    {
+      "dnsp": "evoenergy",
+      "code": "020",
+      "name": "Residential 5000",
+      "tariff_class": "residential",
+      "tariff_type": "flat",
+      "time_basis": "standard",
+      "closed_to_new_customers": true,
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 0.72573,
+      "source_url": "https://www.evoenergy.com.au/Your-Energy/Pricing-and-tariffs",
+      "last_verified": "2027-01-01T00:00:00+11:00",
+      "verified_by": "official_price_list",
+      "notes": "Checked 2027-01-01 against knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27 (times in AEST, so time_basis standard). The daily charge excludes metering. Block 1 is the first 60 kWh a day.",
+      "demand_charges": [],
+      "rates": [
+        {
+          "period_name": "block_1",
+          "rate": 0.09833,
+          "start_time": "00:00",
+          "end_time": "00:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        },
+        {
+          "period_name": "block_2",
+          "rate": 0.11248,
+          "start_time": "00:00",
+          "end_time": "00:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": []
+    },
+    {
+      "dnsp": "evoenergy",
+      "code": "025",
+      "name": "Residential Demand",
+      "tariff_class": "residential",
+      "tariff_type": "demand",
+      "time_basis": "standard",
+      "closed_to_new_customers": true,
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 0.39391,
+      "source_url": "https://www.evoenergy.com.au/Your-Energy/Pricing-and-tariffs",
+      "last_verified": "2027-01-01T00:00:00+11:00",
+      "verified_by": "official_price_list",
+      "notes": "Checked 2027-01-01 against knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27 (times in AEST, so time_basis standard). The daily charge excludes metering. Peak demand 18.879 c/kW/day, x 30 / 100, on the highest clocked 30-minute interval, 17:00-20:00 every day.",
+      "demand_charges": [
+        {
+          "period": "peak",
+          "rate": 5.6637,
+          "unit": "kW",
+          "start": "17:00",
+          "end": "20:00",
+          "days": "all",
+          "months": null,
+          "measurement_method": "30min_max",
+          "peak_period": "month"
+        }
+      ],
+      "rates": [
+        {
+          "period_name": "anytime",
+          "rate": 0.06374,
+          "start_time": "00:00",
+          "end_time": "00:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": []
+    },
+    {
+      "dnsp": "evoenergy",
+      "code": "030",
+      "name": "Residential with Heat Pump",
+      "tariff_class": "residential",
+      "tariff_type": "flat",
+      "time_basis": "standard",
+      "closed_to_new_customers": true,
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 1.3952,
+      "source_url": "https://www.evoenergy.com.au/Your-Energy/Pricing-and-tariffs",
+      "last_verified": "2027-01-01T00:00:00+11:00",
+      "verified_by": "official_price_list",
+      "notes": "Checked 2027-01-01 against knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27 (times in AEST, so time_basis standard). The daily charge excludes metering. Block 1 is the first 165 kWh a day.",
+      "demand_charges": [],
+      "rates": [
+        {
+          "period_name": "block_1",
+          "rate": 0.07446,
+          "start_time": "00:00",
+          "end_time": "00:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        },
+        {
+          "period_name": "block_2",
+          "rate": 0.11555,
+          "start_time": "00:00",
+          "end_time": "00:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": []
     }
   ]
 }

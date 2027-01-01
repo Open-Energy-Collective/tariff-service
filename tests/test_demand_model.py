@@ -70,9 +70,10 @@ def test_demand_methodology_matches_0_8_0(seed_client):
     describes A230, serves `30min_max`, was `rolling_12month_max`, and so has that method's
     `measurement_explanation` for a rolling 12-month peak, was null. From 0.14.0 (#100) the
     description covers a rolling 12-month peak, and the `ausnet` entry explains
-    `monthly_peak`, was null.
+    `monthly_peak`, was null. The `ergon` entry is new (#106) and skipped.
     """
     body = seed_client.get("/api/v1/docs/demand-methodology").json()
+    body["dnsps"] = [d for d in body["dnsps"] if d["dnsp_code"] != "ergon"]
     expected = FIXTURE["methodology"]
     assert {k: v for k, v in body.items() if k not in ("dnsps", "description")} == {
         k: v for k, v in expected.items() if k not in ("dnsps", "description")
@@ -162,17 +163,25 @@ def test_nasn12_has_both_seasons(seed_session):
 
 
 def test_standard_time_tariffs(seed_session):
-    # Jemena A180, SAPN BSR (ACST) and every Evoenergy tariff state standard time (#68).
+    # Jemena A180, SAPN BSR, CL and OPCL (ACST) and every Evoenergy tariff state standard
+    # time (#68).
     tariffs = seed_session.execute(select(Tariff).join(Dnsp)).scalars().all()
     standard = sorted((t.dnsp.code, t.code) for t in tariffs if t.time_basis == "standard")
     assert standard == [
+        ("evoenergy", "010"),
+        ("evoenergy", "015"),
         ("evoenergy", "017"),
+        ("evoenergy", "020"),
         ("evoenergy", "023"),
+        ("evoenergy", "025"),
+        ("evoenergy", "030"),
         ("evoenergy", "060"),
         ("evoenergy", "090"),
         ("evoenergy", "101"),
         ("jemena", "A180"),
         ("sapn", "BSR"),
+        ("sapn", "CL"),
+        ("sapn", "OPCL"),
     ]
     assert {t.time_basis for t in tariffs} == {"local", "standard"}
 
@@ -182,7 +191,7 @@ def test_prices_expected_until_on_every_last_version(seed_session):
     last: dict[tuple[int, str], Tariff] = {}
     for tariff in sorted(tariffs, key=lambda t: t.effective_from):
         last[(tariff.dnsp_id, tariff.code)] = tariff
-    assert len(last) == 105
+    assert len(last) == 141
     assert {t.prices_expected_until for t in last.values()} == {"2027-07-01"}
 
 
