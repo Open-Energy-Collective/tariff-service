@@ -1,7 +1,7 @@
 """The /api/v2 endpoints. docs/spec/openapi.yaml describes them."""
 
 import math
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Annotated
 from zoneinfo import ZoneInfo
@@ -59,18 +59,20 @@ def _today(store: Store, dnsp: str, code: str) -> Tariff:
     return tariff
 
 
+def _with_plus(value: str) -> str:
+    return value[:DATE_LENGTH] + value[DATE_LENGTH:].replace(" ", "+")
+
+
 def _moment(name: str, value: str) -> datetime:
     """The ISO 8601 datetime sent. A `+` sent unencoded arrives as a space, and is read as one."""
     try:
-        return datetime.fromisoformat(
-            value[:DATE_LENGTH] + value[DATE_LENGTH:].replace(" ", "+")
-        )
+        return datetime.fromisoformat(_with_plus(value))
     except ValueError:
         raise HTTPException(400, f"{name}: '{value}' is not an ISO 8601 datetime") from None
 
 
 def _out_of_range(name: str, value: str) -> HTTPException:
-    return HTTPException(400, f"{name}: '{value}' is outside the supported dates")
+    return HTTPException(400, f"{name}: '{_with_plus(value)}' is outside the supported dates")
 
 
 @api.get("/health")
@@ -116,7 +118,8 @@ def get_current_rate(
     if moment.tzinfo is None:
         moment = moment.replace(tzinfo=zone)
     try:
-        moment = moment.astimezone(zone)
+        # By way of UTC, so that a time the clock skips becomes the time it shows.
+        moment = moment.astimezone(UTC).astimezone(zone)
         version = store.version(dnsp, tariff, moment.date())
         if version is None:
             if not store.history(dnsp, tariff):
@@ -144,6 +147,7 @@ def get_demand_surcharge(
     peak_demand: Annotated[float, Query(ge=0, allow_inf_nan=False)],
     store: StoreDep,
 ) -> DemandSurcharge:
+    peak_demand += 0.0  # -0.0 becomes 0.0
     version = _today(store, dnsp, tariff)
     if not version.demand_charges:
         raise HTTPException(400, f"Tariff '{tariff}' has no demand charge")

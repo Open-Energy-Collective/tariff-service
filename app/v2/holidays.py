@@ -6,7 +6,7 @@ from functools import lru_cache
 import holidays
 
 
-@lru_cache(maxsize=None)
+@lru_cache(maxsize=256)
 def _holidays_for(state: str, year: int) -> frozenset[date]:
     return frozenset(holidays.country_holidays("AU", subdiv=state, years=year))
 

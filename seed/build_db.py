@@ -24,7 +24,8 @@ def _read(files: list[dict]) -> Seed:
     """The checked seed, or ValueError listing every seed error."""
     seed = read_seed(files)
     if seed.errors:
-        raise ValueError("\n".join(map(str, seed.errors)))
+        # Each on one line, so text from a seed file cannot start a workflow command.
+        raise ValueError("\n".join(" ".join(str(e).split()) for e in seed.errors))
     return seed
 
 

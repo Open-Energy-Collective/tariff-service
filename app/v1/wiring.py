@@ -3,6 +3,8 @@
 This package, seed/v1 and tests/v1 hold everything v1 needs, so the switch-off is a deletion.
 """
 
+from functools import lru_cache
+
 from fastapi import APIRouter, FastAPI, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
@@ -116,6 +118,7 @@ class DeprecationHeaders:
         await self.app(scope, receive, send_deprecated)
 
 
+@lru_cache
 def document() -> dict:
     """The OpenAPI document of v1, every operation marked deprecated."""
     spec = get_openapi(

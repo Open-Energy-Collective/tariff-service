@@ -22,7 +22,7 @@ The version lives in one place: the `VERSION` file at the repo root.
 
 All other references read from it:
 - `pyproject.toml`. Uses hatchling's `version` directive.
-- `app/main.py`. Reads the `VERSION` file at import time.
+- `app/config.py`. Reads the `VERSION` file at import time.
 - `/api/v2/health`. Returns the same version.
 - `docs/spec/openapi.yaml`. Its `info.version` is set by hand, and a test holds it to `VERSION`.
 

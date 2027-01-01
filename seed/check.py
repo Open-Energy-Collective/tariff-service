@@ -228,6 +228,11 @@ def _tariff_problems(tariff: Tariff) -> Iterator[Problem]:
     yield from _rate_problems(tariff)
     yield from _export_problems(tariff)
     yield from _demand_problems(tariff)
+    if (tariff.daily_supply_charge or 0) < 0:
+        yield "daily_supply_charge", "must be 0 or more"
+    if not (tariff.rates or tariff.demand_charges or tariff.exports):
+        yield None, "has no price"
+        return
     expected = expected_type(tariff)
     if tariff.tariff_type != expected:
         yield "tariff_type", f"must be '{expected.value}', by its prices"
