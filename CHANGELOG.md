@@ -25,9 +25,9 @@ that date (see `tariff-service@2486cff:.agent/status.md`'s 2026-08-11 entry).
 - `/api/v1/docs/demand-methodology` describes a demand peak taken over the last 12 months, and
   states the months a charge is billed where they differ from the months its peak is measured.
   A `monthly_peak` charge has an explanation, in place of null.
-- The seed check reports an unknown or missing key at every level of a seed file, a demand period
-  that is not text, an export window with only one end, and an export rate with no window beside
-  one that has a window. The build refuses each of them.
+- The seed check reports an unknown key at every level of a seed file, a missing required key of a
+  DNSP, tariff or price row, a demand period that is not text, an export window with only one end,
+  and an export rate with no window beside one that has a window. The build refuses each of them.
 
 ### Documented
 - The README states which tariffs the service aims to hold, and lists the residential codes it
