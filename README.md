@@ -57,6 +57,7 @@ returns 404. [DATA_SOURCES.md](DATA_SOURCES.md) gives the detail under each DNSP
 | AusNet Services | NEE19, NAST17 | Two circuits priced at the same hours under one code ([#147](https://github.com/Open-Energy-Collective/tariff-service/issues/147)). Use NEE11 or NASS11, with NEE33 |
 | Essential Energy | BLNT3AU | Closed tariff on basic meters, whose windows follow Summer Time dates, not daylight saving. Not modelled |
 | Essential Energy | BLNE23AU | No price in the price list |
+| Essential Energy | BLNE24AU | Closed Queensland Government solar rebate, paid through the network bill. Not seeded |
 
 ## Endpoints
 

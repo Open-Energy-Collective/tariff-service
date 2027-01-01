@@ -682,7 +682,7 @@
       "source_url": "https://www.essentialenergy.com.au/-/media/Project/EssentialEnergy/Website/Files/Our-Network/PriceListAndExplanatoryNotes2026-27.ashx",
       "last_verified": "2027-01-01T00:00:00+11:00",
       "verified_by": "official_price_list",
-      "notes": "Checked 2027-01-01 against knowledge/documents/essential-energy/2026-10-21-price-list-explanatory-notes-2026-27 (p 2, obsolete tariffs).",
+      "notes": "Checked 2027-01-01 against knowledge/documents/essential-energy/2026-10-21-price-list-explanatory-notes-2026-27 (p 2, obsolete tariffs). The daily charge includes metering (p 2, the ^ footnote); the AER consolidated report excludes it.",
       "demand_charges": [],
       "rates": [
         {
@@ -712,7 +712,7 @@
       "source_url": "https://www.essentialenergy.com.au/-/media/Project/EssentialEnergy/Website/Files/Our-Network/PriceListAndExplanatoryNotes2026-27.ashx",
       "last_verified": "2027-01-01T00:00:00+11:00",
       "verified_by": "official_price_list",
-      "notes": "Checked 2027-01-01 against knowledge/documents/essential-energy/2026-10-21-price-list-explanatory-notes-2026-27 (p 2, obsolete tariffs; s 4, PSO-Int: times unchanged on a weekday public holiday).",
+      "notes": "Checked 2027-01-01 against knowledge/documents/essential-energy/2026-10-21-price-list-explanatory-notes-2026-27 (p 2, obsolete tariffs; s 4, PSO-Int: times unchanged on a weekday public holiday). The daily charge includes metering (p 2, the ^ footnote); the AER consolidated report excludes it.",
       "demand_charges": [],
       "rates": [
         {

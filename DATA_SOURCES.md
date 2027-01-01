@@ -110,7 +110,7 @@ Known limitations, codes not served by the API:
 
 | Code | Name | Why it is not seeded |
 |------|------|----------------------|
-| N61 | Prosumer (secondary export tariff beside N71, N72 or N73) | Its export reward has two seasonal rates on business days and its export charge applies every day. The model holds one reward rate and one set of days per tariff ([#147](https://github.com/Open-Energy-Collective/tariff-service/issues/147)) |
+| N61 | Prosumer (secondary export tariff beside N71, N72 or N73, or for general supply N91, N92 or N93) | Its export reward has two seasonal rates on business days and its export charge applies every day. The model holds one reward rate and one set of days per tariff ([#147](https://github.com/Open-Energy-Collective/tariff-service/issues/147)) |
 
 #### Business
 
@@ -166,6 +166,7 @@ Known limitations, codes not served by the API:
 |------|------|----------------------|
 | BLNT3AU | LV Residential ToU - Basic meter (closed) | Its windows follow the price list's Summer Time, last Sunday in October to last Sunday in March. `time_basis` has only local time and standard time, so the windows would be an hour out for a few weeks a year |
 | BLNE23AU | Residential Anytime Export | The price list names it with no price |
+| BLNE24AU | QLD Government Solar Bonus Scheme (closed) | A Queensland Government rebate of $0.44/kWh for eligible residential customers, not a network price |
 
 #### Business
 
@@ -244,7 +245,7 @@ time (ACST/ACDT), except BSR (#68, Table 4), OPCL and CL (Table 3), which are st
 - **RTOU**: off-peak 00:00-06:00, solar sponge 10:00-16:00, peak all other times; no shoulder
 - **RESELE**: peak 17:00-21:00 and solar sponge 10:00-16:00, all days; shoulder all other times; no off-peak (Table 2)
 - **RSRNE, RTOUNE, RESELENE**: the RSR, RTOU and RESELE import charges, with no export tariff, for sites with more than 30 kW of export capacity (Table 2)
-- **CL**: off-peak 23:30-06:30, solar sponge 09:30-16:30, peak all other times, every day (Table 3), at the rates in the price list's CL Time of Use columns. Partners RTOU and RESELE, which have the same controlled load rates
+- **CL**: off-peak 23:30-06:30, solar sponge 09:30-16:30, peak all other times, every day (Table 3), at the rates in the price list's CL Time of Use columns. Partners RTOU, RESELE, RTOUNE and RESELENE, which have the same controlled load rates
 - **OPCL**: one rate, the price list's CL Single Rate column, seeded at all times. SA Power Networks sets the time clock, typically 23:00-07:00 and 10:00-15:00 (Table 3)
 - **SBTOU, MBTOUD**: peak 17:00-21:00 all days November to March; shoulder 07:00-17:00 workdays November to March and 07:00-21:00 workdays April to October; off-peak all other times
 - **SBELE**: peak 17:00-21:00 all days; shoulder 07:00-10:00 and 16:00-17:00 workdays; off-peak all other times (Table 4). Off-peak $0.1072/kWh and shoulder $0.1875/kWh, from the Off-Peak and Shoulder columns of the overview's NUoS schedule (Table 9)

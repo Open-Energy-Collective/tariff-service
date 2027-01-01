@@ -745,7 +745,7 @@
       "source_url": "https://www.sapowernetworks.com.au/industry/pricing-and-tariffs/",
       "last_verified": "2027-01-01T00:00:00+10:30",
       "verified_by": "official_price_list",
-      "notes": "Beside an interval-metered residential tariff (RTOU, RESELE). Rates checked 2027-01-01 against knowledge/documents/sa-power-networks/2026-10-21-tariff-price-list-2026-27 (Table 1), the CL Time of Use columns; windows against knowledge/documents/sa-power-networks/2026-10-21-customer-overview-2026-27 (Table 3, times in ACST).",
+      "notes": "Beside an interval-metered residential tariff (RTOU, RESELE, RTOUNE, RESELENE). Rates checked 2027-01-01 against knowledge/documents/sa-power-networks/2026-10-21-tariff-price-list-2026-27 (Table 1), the CL Time of Use columns; windows against knowledge/documents/sa-power-networks/2026-10-21-customer-overview-2026-27 (Table 3, times in ACST).",
       "demand_charges": [],
       "rates": [
         {
