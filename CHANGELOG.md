@@ -5,6 +5,37 @@ All notable changes to this project are documented here. Versioning follows
 2026-08-11 from git history for versions 0.2.0–0.6.0 — no tags existed before
 that date (see `tariff-service@2486cff:.agent/status.md`'s 2026-08-11 entry).
 
+## [0.14.0] - 2027-01-01
+
+### Added
+- Ergon Energy (Queensland), a new DNSP with 15 tariffs: Residential Flat (closed), ToU Energy,
+  ToU Demand & Energy, and the Volume Night Controlled and Volume Controlled loads. Each has one
+  code for each pricing zone: East, West and Mount Isa. Customers in Ergon's area are on
+  regulated retail prices, which may be structured differently from these network tariffs.
+- 23 more residential and controlled load tariffs. Those marked * are closed to new customers and
+  still bill existing ones.
+  - AusNet Services: NEE11S, NASS11S, NEE24*, NSP20*, NSP23*, and the dedicated circuits NEE30*,
+    NEE31* and NEE32*.
+  - Essential Energy: BLNN2AU*, BLNT3AL* and the solar export tariff BLNREX2.
+  - Evoenergy: 010*, 015*, 020*, 025*, 030*, and the controlled loads 065 and 070.
+  - SA Power Networks: RSRNE*, RTOUNE and RESELENE, for sites with more than 30 kW of export
+    capacity, and the controlled loads OPCL* and CL.
+
+### Fixed
+- `/api/v1/docs/demand-methodology` describes a demand peak taken over the last 12 months, and
+  states the months a charge is billed where they differ from the months its peak is measured.
+  A `monthly_peak` charge has an explanation, in place of null.
+- The seed check reports an unknown or missing key at every level of a seed file, a demand period
+  that is not text, an export window with only one end, and an export rate with no window beside
+  one that has a window. The build refuses each of them.
+
+### Documented
+- The README states which tariffs the service aims to hold, and lists the residential codes it
+  does not serve with the reason for each. Small business tariffs still to come are in #148.
+- The notes on the new Ergon Energy, Essential Energy and Evoenergy tariffs say whether the daily
+  charge includes metering. This differs between DNSPs, and a single rule for all of them is open
+  in #113.
+
 ## [0.13.2] - 2026-12-27
 
 ### Changed
