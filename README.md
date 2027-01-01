@@ -24,7 +24,7 @@ https://api.openenergy.org.au/v1/docs.
 | Ausgrid | NSW | 16 | 2026-27 Network Price List |
 | AusNet Services | VIC | 14 | 2026-27 Network Tariff Schedule |
 | CitiPower | VIC | 6 | 2026-27 Pricing + Tariff Summary |
-| Endeavour Energy | NSW | 14 | 2026-27 NUOS Price List |
+| Endeavour Energy | NSW | 15 | 2026-27 NUOS Price List |
 | Energex | QLD | 16 | 2026-27 Network Price List |
 | Ergon Energy | QLD | 15 | Ergon Energy 2026-27 Network Price List |
 | Essential Energy | NSW | 12 | 2026-27 Price List & Explanatory Notes |
@@ -58,7 +58,6 @@ returns 404. [DATA_SOURCES.md](DATA_SOURCES.md) gives the detail under each DNSP
 
 | DNSP | Code | Limitation |
 |------|------|------------|
-| Endeavour Energy | N61 | Two seasonal export rewards, on other days than the export charge ([#147](https://github.com/Open-Energy-Collective/tariff-service/issues/147)) |
 | AusNet Services | NEE19, NAST17 | Two circuits priced at the same hours under one code ([#147](https://github.com/Open-Energy-Collective/tariff-service/issues/147)). Use NEE11 or NASS11, with NEE33 |
 | Essential Energy | BLNT3AU | Closed tariff on basic meters, whose windows follow Summer Time dates, not daylight saving. Not modelled |
 | Essential Energy | BLNE23AU | No price in the price list |

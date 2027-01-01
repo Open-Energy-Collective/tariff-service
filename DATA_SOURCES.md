@@ -105,12 +105,13 @@ Codes are prefixed `N`.
 | N73 | Residential Demand Transitional | tou_demand |
 | N50 | Controlled Load 1 | controlled_load |
 | N54 | Controlled Load 2 | controlled_load |
+| N61 | Prosumer | export |
 
-Known limitations, codes not served by the API:
-
-| Code | Name | Why it is not seeded |
-|------|------|----------------------|
-| N61 | Prosumer (secondary export tariff beside N71, N72 or N73, or for general supply N91, N92 or N93) | Its export reward has two seasonal rates on business days and its export charge applies every day. The model holds one reward rate and one set of days per tariff ([#147](https://github.com/Open-Energy-Collective/tariff-service/issues/147)) |
+- **N61**: secondary tariff beside N71, N72 or N73, or N91, N92 or N93 for general supply. Export
+  reward 16:00-20:00 on business days, 11.7131 c/kWh November to March and 3.4702 c/kWh April to
+  October. Export charge 1.86 c/kWh 10:00-14:00 every day, above 730 kWh a quarter. The price
+  table gives the free amount by quarter, which is seeded. The text gives 2,920 kWh a year. On
+  `/api/v2` only
 
 #### Business
 
