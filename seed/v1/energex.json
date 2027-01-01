@@ -1,0 +1,761 @@
+{
+  "metadata": {
+    "source": "Energex 2026-27 Network Price List (Updated for Schedule 8)",
+    "source_url": "https://www.energex.com.au/__data/assets/excel_doc/0010/1985968/Energex-2026-27-Network-Price-List-Updated-for-Sch-8.xlsx",
+    "effective_from": "2026-07-01",
+    "notes": "NUOS rates (total network charges). Excluding GST. Demand window 4pm-9pm, 30-min avg measurement.",
+    "last_verified": "2026-07-20"
+  },
+  "dnsps": [
+    {
+      "code": "energex",
+      "name": "Energex",
+      "state": "QLD",
+      "timezone": "Australia/Brisbane"
+    }
+  ],
+  "tariffs": [
+    {
+      "dnsp": "energex",
+      "code": "6900",
+      "name": "Residential ToU Energy",
+      "tariff_class": "residential",
+      "tariff_type": "tou",
+      "time_basis": "local",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 0.774,
+      "source_url": "https://www.energex.com.au/__data/assets/excel_doc/0010/1985968/Energex-2026-27-Network-Price-List-Updated-for-Sch-8.xlsx",
+      "last_verified": "2026-10-21T00:00:00+11:00",
+      "verified_by": "official_price_list",
+      "demand_charges": [],
+      "rates": [
+        {
+          "period_name": "peak",
+          "rate": 0.19533,
+          "start_time": "16:00",
+          "end_time": "21:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        },
+        {
+          "period_name": "shoulder",
+          "rate": 0.06069,
+          "start_time": "21:00",
+          "end_time": "11:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        },
+        {
+          "period_name": "off_peak",
+          "rate": 0.00434,
+          "start_time": "11:00",
+          "end_time": "16:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": []
+    },
+    {
+      "dnsp": "energex",
+      "code": "3900",
+      "name": "Residential ToU Demand & Energy",
+      "tariff_class": "residential",
+      "tariff_type": "tou_demand",
+      "time_basis": "local",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 0.574,
+      "source_url": "https://www.energex.com.au/__data/assets/excel_doc/0010/1985968/Energex-2026-27-Network-Price-List-Updated-for-Sch-8.xlsx",
+      "last_verified": "2026-11-10T00:00:00+10:00",
+      "verified_by": "official_price_list",
+      "notes": "Demand checked 2026-11-10 against knowledge/documents/energex/2026-10-21-network-price-list-2026-27 (peak demand 7 $/kW/month) and knowledge/documents/energex/2026-10-21-network-tariff-guide-2026-27 (s 3.3: the single highest 30-minute average kW in 16:00-21:00, weekdays and weekends).",
+      "demand_charges": [
+        {
+          "period": "peak",
+          "rate": 7.0,
+          "unit": "kW",
+          "start": "16:00",
+          "end": "21:00",
+          "days": "all",
+          "months": null,
+          "measurement_method": "30min_avg",
+          "peak_period": "month"
+        }
+      ],
+      "rates": [
+        {
+          "period_name": "peak",
+          "rate": 0.02533,
+          "start_time": "16:00",
+          "end_time": "21:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        },
+        {
+          "period_name": "shoulder",
+          "rate": 0.06069,
+          "start_time": "21:00",
+          "end_time": "11:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        },
+        {
+          "period_name": "off_peak",
+          "rate": 0.00434,
+          "start_time": "11:00",
+          "end_time": "16:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": []
+    },
+    {
+      "dnsp": "energex",
+      "code": "8400",
+      "name": "Residential Flat",
+      "tariff_class": "residential",
+      "tariff_type": "flat",
+      "time_basis": "local",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 0.994,
+      "source_url": "https://www.energex.com.au/__data/assets/excel_doc/0010/1985968/Energex-2026-27-Network-Price-List-Updated-for-Sch-8.xlsx",
+      "last_verified": "2026-07-20T00:00:00+10:00",
+      "verified_by": "official_price_list",
+      "closed_to_new_customers": true,
+      "demand_charges": [],
+      "rates": [
+        {
+          "period_name": "anytime",
+          "rate": 0.09391,
+          "start_time": "00:00",
+          "end_time": "00:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": []
+    },
+    {
+      "dnsp": "energex",
+      "code": "9100",
+      "name": "Economy (Controlled Load)",
+      "tariff_class": "residential",
+      "tariff_type": "controlled_load",
+      "time_basis": "local",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 0.0,
+      "source_url": "https://www.energex.com.au/__data/assets/excel_doc/0010/1985968/Energex-2026-27-Network-Price-List-Updated-for-Sch-8.xlsx",
+      "last_verified": "2026-07-20T00:00:00+10:00",
+      "verified_by": "official_price_list",
+      "demand_charges": [],
+      "rates": [
+        {
+          "period_name": "controlled_load",
+          "rate": 0.02675,
+          "start_time": "00:00",
+          "end_time": "00:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": []
+    },
+    {
+      "dnsp": "energex",
+      "code": "9000",
+      "name": "Super Economy (Controlled Load)",
+      "tariff_class": "residential",
+      "tariff_type": "controlled_load",
+      "time_basis": "local",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 0.0,
+      "source_url": "https://www.energex.com.au/__data/assets/excel_doc/0010/1985968/Energex-2026-27-Network-Price-List-Updated-for-Sch-8.xlsx",
+      "last_verified": "2026-07-20T00:00:00+10:00",
+      "verified_by": "official_price_list",
+      "demand_charges": [],
+      "rates": [
+        {
+          "period_name": "controlled_load",
+          "rate": 0.02675,
+          "start_time": "00:00",
+          "end_time": "00:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": []
+    },
+    {
+      "dnsp": "energex",
+      "code": "6800",
+      "name": "Small Business ToU Energy",
+      "tariff_class": "business",
+      "tariff_type": "tou",
+      "time_basis": "local",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 1.344,
+      "source_url": "https://www.energex.com.au/__data/assets/excel_doc/0010/1985968/Energex-2026-27-Network-Price-List-Updated-for-Sch-8.xlsx",
+      "last_verified": "2026-07-20T00:00:00+10:00",
+      "verified_by": "official_price_list",
+      "demand_charges": [],
+      "rates": [
+        {
+          "period_name": "peak",
+          "rate": 0.26318,
+          "start_time": "16:00",
+          "end_time": "21:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        },
+        {
+          "period_name": "shoulder",
+          "rate": 0.07695,
+          "start_time": "21:00",
+          "end_time": "00:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        },
+        {
+          "period_name": "off_peak",
+          "rate": 0.01627,
+          "start_time": "00:00",
+          "end_time": "16:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": []
+    },
+    {
+      "dnsp": "energex",
+      "code": "3800",
+      "name": "Small Business ToU Demand & Energy",
+      "tariff_class": "business",
+      "tariff_type": "tou_demand",
+      "time_basis": "local",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 0.986,
+      "source_url": "https://www.energex.com.au/__data/assets/excel_doc/0010/1985968/Energex-2026-27-Network-Price-List-Updated-for-Sch-8.xlsx",
+      "last_verified": "2026-11-10T00:00:00+10:00",
+      "verified_by": "official_price_list",
+      "notes": "Demand checked 2026-11-10 against knowledge/documents/energex/2026-10-21-network-price-list-2026-27 (peak demand 7 $/kW/month) and knowledge/documents/energex/2026-10-21-network-tariff-guide-2026-27 (s 3.3 and Table 6: the single highest 30-minute average kW in 17:00-20:00 weekdays; weekdays include public holidays).",
+      "demand_charges": [
+        {
+          "period": "peak",
+          "rate": 7.0,
+          "unit": "kW",
+          "start": "17:00",
+          "end": "20:00",
+          "days": "weekdays",
+          "public_holidays": "included",
+          "months": null,
+          "measurement_method": "30min_avg",
+          "peak_period": "month"
+        }
+      ],
+      "rates": [
+        {
+          "period_name": "peak",
+          "rate": 0.02318,
+          "start_time": "17:00",
+          "end_time": "20:00",
+          "days": "weekdays",
+          "public_holidays": "included",
+          "season": "all",
+          "season_months": null
+        },
+        {
+          "period_name": "off_peak",
+          "rate": 0.01627,
+          "start_time": "11:00",
+          "end_time": "13:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        },
+        {
+          "period_name": "shoulder",
+          "rate": 0.0822,
+          "start_time": "00:00",
+          "end_time": "00:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": []
+    },
+    {
+      "dnsp": "energex",
+      "code": "8500",
+      "name": "Business Flat",
+      "tariff_class": "business",
+      "tariff_type": "flat",
+      "time_basis": "local",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 1.347,
+      "source_url": "https://www.energex.com.au/__data/assets/excel_doc/0010/1985968/Energex-2026-27-Network-Price-List-Updated-for-Sch-8.xlsx",
+      "last_verified": "2026-07-20T00:00:00+10:00",
+      "verified_by": "official_price_list",
+      "closed_to_new_customers": true,
+      "demand_charges": [],
+      "rates": [
+        {
+          "period_name": "anytime",
+          "rate": 0.10760,
+          "start_time": "00:00",
+          "end_time": "00:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": []
+    },
+    {
+      "dnsp": "energex",
+      "code": "5700",
+      "name": "Small Business Primary Load Control",
+      "tariff_class": "business",
+      "tariff_type": "controlled_load",
+      "time_basis": "local",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 0.986,
+      "source_url": "https://www.energex.com.au/__data/assets/excel_doc/0010/1985968/Energex-2026-27-Network-Price-List-Updated-for-Sch-8.xlsx",
+      "last_verified": "2026-07-20T00:00:00+10:00",
+      "verified_by": "official_price_list",
+      "demand_charges": [],
+      "rates": [
+        {
+          "period_name": "controlled_load",
+          "rate": 0.05586,
+          "start_time": "00:00",
+          "end_time": "00:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": []
+    },
+    {
+      "dnsp": "energex",
+      "code": "7200",
+      "name": "Large ToU Demand & Energy",
+      "tariff_class": "large",
+      "tariff_type": "tou_demand",
+      "time_basis": "local",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 9.257,
+      "source_url": "https://www.energex.com.au/__data/assets/excel_doc/0010/1985968/Energex-2026-27-Network-Price-List-Updated-for-Sch-8.xlsx",
+      "last_verified": "2026-11-10T00:00:00+10:00",
+      "verified_by": "official_price_list",
+      "notes": "Demand checked 2026-11-10 against knowledge/documents/energex/2026-10-21-network-price-list-2026-27 (peak demand 13.913 $/kVA/month or 15.459 $/kW/month, shoulder demand 3.672 $/kVA/month or 4.08 $/kW/month, off-peak demand 0) and knowledge/documents/energex/2026-10-21-network-tariff-guide-2026-27 (s 3.3 and Table 6: kVA by default, the kW variant when the meter cannot publish kVA; single highest 30-minute average; peak 17:00-20:00 weekdays, weekdays include public holidays; shoulder 13:00-17:00 and 20:00-11:00 weekdays and 13:00-11:00 weekends; off-peak 11:00-13:00 every day). Seeded as the kW variant's peak charge on purpose: OEC measures and plans in kW (decided 2026-11-10). Checked 2026-12-23 against the same two entries: the shoulder charge 4.08 $/kW/month is held as three rows of one charge (13:00-17:00 weekdays, 20:00-11:00 weekdays, 13:00-11:00 weekends), public_holidays calendar, since the guide (s 3.3) counts public holidays in both weekdays and weekends. The off-peak demand charge is 0.",
+      "demand_charges": [
+        {
+          "period": "peak",
+          "rate": 15.459,
+          "unit": "kW",
+          "start": "17:00",
+          "end": "20:00",
+          "days": "weekdays",
+          "public_holidays": "included",
+          "months": null,
+          "measurement_method": "30min_avg",
+          "peak_period": "month"
+        },
+        {
+          "period": "shoulder",
+          "rate": 4.08,
+          "unit": "kW",
+          "start": "13:00",
+          "end": "17:00",
+          "days": "weekdays",
+          "public_holidays": "calendar",
+          "months": null,
+          "measurement_method": "30min_avg",
+          "peak_period": "month"
+        },
+        {
+          "period": "shoulder",
+          "rate": 4.08,
+          "unit": "kW",
+          "start": "20:00",
+          "end": "11:00",
+          "days": "weekdays",
+          "public_holidays": "calendar",
+          "months": null,
+          "measurement_method": "30min_avg",
+          "peak_period": "month"
+        },
+        {
+          "period": "shoulder",
+          "rate": 4.08,
+          "unit": "kW",
+          "start": "13:00",
+          "end": "11:00",
+          "days": "weekends",
+          "public_holidays": "calendar",
+          "months": null,
+          "measurement_method": "30min_avg",
+          "peak_period": "month"
+        }
+      ],
+      "rates": [
+        {
+          "period_name": "peak",
+          "rate": 0.01876,
+          "start_time": "17:00",
+          "end_time": "20:00",
+          "days": "weekdays",
+          "public_holidays": "included",
+          "season": "all",
+          "season_months": null
+        },
+        {
+          "period_name": "off_peak",
+          "rate": 0.01627,
+          "start_time": "11:00",
+          "end_time": "13:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        },
+        {
+          "period_name": "shoulder",
+          "rate": 0.02947,
+          "start_time": "00:00",
+          "end_time": "00:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": []
+    },
+    {
+      "dnsp": "energex",
+      "code": "8300",
+      "name": "Demand Small",
+      "tariff_class": "large",
+      "tariff_type": "demand",
+      "time_basis": "local",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 10.44,
+      "source_url": "https://www.energex.com.au/__data/assets/excel_doc/0010/1985968/Energex-2026-27-Network-Price-List-Updated-for-Sch-8.xlsx",
+      "last_verified": "2026-11-10T00:00:00+10:00",
+      "verified_by": "official_price_list",
+      "notes": "Demand checked 2026-11-10 against knowledge/documents/energex/2026-10-21-network-price-list-2026-27 (anytime demand 13.913 $/kVA/month) and knowledge/documents/energex/2026-10-21-network-tariff-guide-2026-27 (s 3.3: the single highest 30-minute kVA in the month; no kW version).",
+      "demand_charges": [
+        {
+          "period": "anytime",
+          "rate": 13.913,
+          "unit": "kVA",
+          "start": "00:00",
+          "end": "00:00",
+          "days": "all",
+          "months": null,
+          "measurement_method": "30min_avg",
+          "peak_period": "month"
+        }
+      ],
+      "rates": [
+        {
+          "period_name": "anytime",
+          "rate": 0.03365,
+          "start_time": "00:00",
+          "end_time": "00:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": []
+    },
+    {
+      "dnsp": "energex",
+      "code": "6700",
+      "name": "Large Business Energy",
+      "tariff_class": "large",
+      "tariff_type": "flat",
+      "time_basis": "local",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 8.882,
+      "source_url": "https://www.energex.com.au/__data/assets/excel_doc/0010/1985968/Energex-2026-27-Network-Price-List-Updated-for-Sch-8.xlsx",
+      "last_verified": "2026-07-20T00:00:00+10:00",
+      "verified_by": "official_price_list",
+      "demand_charges": [],
+      "rates": [
+        {
+          "period_name": "anytime",
+          "rate": 0.11191,
+          "start_time": "00:00",
+          "end_time": "00:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": []
+    },
+    {
+      "dnsp": "energex",
+      "code": "94300",
+      "name": "Large ToU Energy",
+      "tariff_class": "large",
+      "tariff_type": "tou",
+      "time_basis": "local",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 7.9,
+      "source_url": "https://www.energex.com.au/__data/assets/excel_doc/0010/1985968/Energex-2026-27-Network-Price-List-Updated-for-Sch-8.xlsx",
+      "last_verified": "2026-07-20T00:00:00+10:00",
+      "verified_by": "official_price_list",
+      "demand_charges": [],
+      "rates": [
+        {
+          "period_name": "peak",
+          "rate": 0.25876,
+          "start_time": "16:00",
+          "end_time": "21:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        },
+        {
+          "period_name": "shoulder",
+          "rate": 0.1954,
+          "start_time": "21:00",
+          "end_time": "00:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        },
+        {
+          "period_name": "off_peak",
+          "rate": 0.01627,
+          "start_time": "00:00",
+          "end_time": "16:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": []
+    },
+    {
+      "dnsp": "energex",
+      "code": "5800",
+      "name": "Large Business Primary Load Control",
+      "tariff_class": "large",
+      "tariff_type": "controlled_load",
+      "time_basis": "local",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 9.257,
+      "source_url": "https://www.energex.com.au/__data/assets/excel_doc/0010/1985968/Energex-2026-27-Network-Price-List-Updated-for-Sch-8.xlsx",
+      "last_verified": "2026-07-20T00:00:00+10:00",
+      "verified_by": "official_price_list",
+      "demand_charges": [],
+      "rates": [
+        {
+          "period_name": "controlled_load",
+          "rate": 0.06987,
+          "start_time": "00:00",
+          "end_time": "00:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": []
+    },
+    {
+      "dnsp": "energex",
+      "code": "5900",
+      "name": "Large Business Secondary Load Control",
+      "tariff_class": "large",
+      "tariff_type": "controlled_load",
+      "time_basis": "local",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 0.0,
+      "source_url": "https://www.energex.com.au/__data/assets/excel_doc/0010/1985968/Energex-2026-27-Network-Price-List-Updated-for-Sch-8.xlsx",
+      "last_verified": "2026-07-20T00:00:00+10:00",
+      "verified_by": "official_price_list",
+      "demand_charges": [],
+      "rates": [
+        {
+          "period_name": "controlled_load",
+          "rate": 0.06987,
+          "start_time": "00:00",
+          "end_time": "00:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": []
+    },
+    {
+      "dnsp": "energex",
+      "code": "96200",
+      "name": "Residential Two-Way Tariff Trial",
+      "tariff_class": "residential",
+      "tariff_type": "tou_export",
+      "time_basis": "local",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 0.651,
+      "source_url": "https://www.energex.com.au/__data/assets/excel_doc/0010/1985968/Energex-2026-27-Network-Price-List-Updated-for-Sch-8.xlsx",
+      "last_verified": "2026-12-24T00:00:00+10:00",
+      "verified_by": "official_price_list",
+      "demand_charges": [],
+      "rates": [
+        {
+          "period_name": "peak",
+          "rate": 0.19533,
+          "start_time": "17:00",
+          "end_time": "20:00",
+          "days": "all",
+          "season": "high",
+          "season_months": [
+            11,
+            12,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "period_name": "off_peak",
+          "rate": 0.00434,
+          "start_time": "09:00",
+          "end_time": "15:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        },
+        {
+          "period_name": "shoulder",
+          "rate": 0.06069,
+          "start_time": "15:00",
+          "end_time": "17:00",
+          "days": "all",
+          "season": "high",
+          "season_months": [
+            11,
+            12,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "period_name": "shoulder",
+          "rate": 0.06069,
+          "start_time": "20:00",
+          "end_time": "09:00",
+          "days": "all",
+          "season": "high",
+          "season_months": [
+            11,
+            12,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "period_name": "shoulder",
+          "rate": 0.06069,
+          "start_time": "15:00",
+          "end_time": "09:00",
+          "days": "all",
+          "season": "low",
+          "season_months": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "credit_rate": 0.12195,
+          "credit_window_start": "17:00",
+          "credit_window_end": "20:00",
+          "credit_season_months": [
+            11,
+            12,
+            1,
+            2,
+            3
+          ],
+          "charge_rate": 0.0221,
+          "charge_window_start": "11:00",
+          "charge_window_end": "13:00",
+          "charge_season_months": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "free_threshold_kwh": null,
+          "free_threshold_period": null,
+          "free_threshold_rollover": null,
+          "days": "all"
+        }
+      ],
+      "notes": "Rates checked against knowledge/documents/energex/2026-10-21-network-price-list-2026-27 (it states no windows). Windows from knowledge/documents/energex/2026-12-23-residential-two-way-tariff-trial-eoi-2026-27, matching knowledge/documents/energex/2026-12-23-tariff-trial-notification-2026-27: summer November to March; peak 17:00-20:00 in summer; off-peak 09:00-15:00 all year; shoulder at all other times; export reward 17:00-20:00 in summer; export charge 10:00-13:00 in April to October with exports between 10:00 and 11:00 exempt, held as the charge window 11:00-13:00. The trial runs 1 July 2026 to 30 June 2027 for homes with solar and a battery."
+    }
+  ]
+}

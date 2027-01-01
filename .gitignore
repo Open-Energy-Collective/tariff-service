@@ -13,7 +13,7 @@ venv/
 .aws-sam/
 .pyright/
 *.postman_collection.json
-data/tariffs.db
+data/*.db
 
 # Secrets / local credentials — never commit
 secrets.yaml

@@ -12,6 +12,11 @@ Public REST API serving curated Australian DNSP network tariff data, including t
 - **Swagger UI**: https://api.openenergy.org.au/docs
 - **OpenAPI spec**: https://api.openenergy.org.au/openapi.json
 
+**`/api/v1` is deprecated and is switched off on 30 June 2027.** `/api/v2` replaces it. v1 serves the
+143 tariffs of `0.14.0`, unchanged, and every v1 response carries `Deprecation`, `Sunset` and
+`Link` headers. A tariff added from `0.15.0` is on v2 only. v1 is documented at
+https://api.openenergy.org.au/v1/docs.
+
 ## Current DNSPs
 
 | DNSP | State | Tariffs | Source |

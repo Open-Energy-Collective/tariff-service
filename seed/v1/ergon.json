@@ -1,0 +1,601 @@
+{
+  "metadata": {
+    "source": "Ergon Energy Network Price List 2026-27 (rates); Ergon Energy Network Tariff Guide 2026-27 (windows)",
+    "source_url": "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs",
+    "effective_from": "2026-07-01",
+    "extracted_date": "2027-01-01",
+    "notes": "Prices exclude GST. The daily charge of a primary tariff includes metering. One code per pricing zone: E East, W West, M Mount Isa."
+  },
+  "dnsps": [
+    {
+      "code": "ergon",
+      "name": "Ergon Energy",
+      "state": "QLD",
+      "timezone": "Australia/Brisbane"
+    }
+  ],
+  "tariffs": [
+    {
+      "dnsp": "ergon",
+      "code": "ERIBT1",
+      "name": "Residential Flat (East)",
+      "tariff_class": "residential",
+      "tariff_type": "flat",
+      "time_basis": "local",
+      "closed_to_new_customers": true,
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 2.204,
+      "source_url": "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs",
+      "last_verified": "2027-01-01T00:00:00+10:00",
+      "verified_by": "official_price_list",
+      "notes": "Rates checked 2027-01-01 against knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, NUOS). The daily charge includes metering of 0.116 $/day. Closed to new customers: the price list's footnote.",
+      "demand_charges": [],
+      "rates": [
+        {
+          "period_name": "anytime",
+          "rate": 0.08415,
+          "start_time": "00:00",
+          "end_time": "00:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": []
+    },
+    {
+      "dnsp": "ergon",
+      "code": "WRIBT1",
+      "name": "Residential Flat (West)",
+      "tariff_class": "residential",
+      "tariff_type": "flat",
+      "time_basis": "local",
+      "closed_to_new_customers": true,
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 9.268,
+      "source_url": "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs",
+      "last_verified": "2027-01-01T00:00:00+10:00",
+      "verified_by": "official_price_list",
+      "notes": "Rates checked 2027-01-01 against knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, NUOS). The daily charge includes metering of 0.116 $/day. Closed to new customers: the price list's footnote.",
+      "demand_charges": [],
+      "rates": [
+        {
+          "period_name": "anytime",
+          "rate": 0.08415,
+          "start_time": "00:00",
+          "end_time": "00:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": []
+    },
+    {
+      "dnsp": "ergon",
+      "code": "MRIBT4",
+      "name": "Residential Flat (Mount Isa)",
+      "tariff_class": "residential",
+      "tariff_type": "flat",
+      "time_basis": "local",
+      "closed_to_new_customers": true,
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 2.263,
+      "source_url": "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs",
+      "last_verified": "2027-01-01T00:00:00+10:00",
+      "verified_by": "official_price_list",
+      "notes": "Rates checked 2027-01-01 against knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, NUOS). The daily charge includes metering of 0.116 $/day. Closed to new customers: the price list's footnote.",
+      "demand_charges": [],
+      "rates": [
+        {
+          "period_name": "anytime",
+          "rate": 0.07623,
+          "start_time": "00:00",
+          "end_time": "00:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": []
+    },
+    {
+      "dnsp": "ergon",
+      "code": "ERTOUET1",
+      "name": "Residential ToU Energy (East)",
+      "tariff_class": "residential",
+      "tariff_type": "tou",
+      "time_basis": "local",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 1.846,
+      "source_url": "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs",
+      "last_verified": "2027-01-01T00:00:00+10:00",
+      "verified_by": "official_price_list",
+      "notes": "Rates checked 2027-01-01 against knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, NUOS). The daily charge includes metering of 0.116 $/day. Windows: knowledge/documents/ergon-energy/2027-01-01-network-tariff-guide-2026-27 (Table 6, weekdays and weekends, public holidays included).",
+      "demand_charges": [],
+      "rates": [
+        {
+          "period_name": "peak",
+          "rate": 0.18387,
+          "start_time": "16:00",
+          "end_time": "21:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        },
+        {
+          "period_name": "off_peak",
+          "rate": 0.00277,
+          "start_time": "11:00",
+          "end_time": "16:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        },
+        {
+          "period_name": "shoulder",
+          "rate": 0.04923,
+          "start_time": "21:00",
+          "end_time": "11:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": []
+    },
+    {
+      "dnsp": "ergon",
+      "code": "WRTOUET1",
+      "name": "Residential ToU Energy (West)",
+      "tariff_class": "residential",
+      "tariff_type": "tou",
+      "time_basis": "local",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 7.58,
+      "source_url": "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs",
+      "last_verified": "2027-01-01T00:00:00+10:00",
+      "verified_by": "official_price_list",
+      "notes": "Rates checked 2027-01-01 against knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, NUOS). The daily charge includes metering of 0.116 $/day. Windows: knowledge/documents/ergon-energy/2027-01-01-network-tariff-guide-2026-27 (Table 6, weekdays and weekends, public holidays included).",
+      "demand_charges": [],
+      "rates": [
+        {
+          "period_name": "peak",
+          "rate": 0.18387,
+          "start_time": "16:00",
+          "end_time": "21:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        },
+        {
+          "period_name": "off_peak",
+          "rate": 0.00277,
+          "start_time": "11:00",
+          "end_time": "16:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        },
+        {
+          "period_name": "shoulder",
+          "rate": 0.04923,
+          "start_time": "21:00",
+          "end_time": "11:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": []
+    },
+    {
+      "dnsp": "ergon",
+      "code": "MRTOUET4",
+      "name": "Residential ToU Energy (Mount Isa)",
+      "tariff_class": "residential",
+      "tariff_type": "tou",
+      "time_basis": "local",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 1.859,
+      "source_url": "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs",
+      "last_verified": "2027-01-01T00:00:00+10:00",
+      "verified_by": "official_price_list",
+      "notes": "Rates checked 2027-01-01 against knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, NUOS). The daily charge includes metering of 0.116 $/day. Windows: knowledge/documents/ergon-energy/2027-01-01-network-tariff-guide-2026-27 (Table 6, weekdays and weekends, public holidays included).",
+      "demand_charges": [],
+      "rates": [
+        {
+          "period_name": "peak",
+          "rate": 0.17447,
+          "start_time": "16:00",
+          "end_time": "21:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        },
+        {
+          "period_name": "off_peak",
+          "rate": 0.00277,
+          "start_time": "11:00",
+          "end_time": "16:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        },
+        {
+          "period_name": "shoulder",
+          "rate": 0.03983,
+          "start_time": "21:00",
+          "end_time": "11:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": []
+    },
+    {
+      "dnsp": "ergon",
+      "code": "ERTDEMT1",
+      "name": "Residential ToU Demand & Energy (East)",
+      "tariff_class": "residential",
+      "tariff_type": "tou_demand",
+      "time_basis": "local",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 1.719,
+      "source_url": "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs",
+      "last_verified": "2027-01-01T00:00:00+10:00",
+      "verified_by": "official_price_list",
+      "notes": "Rates checked 2027-01-01 against knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, NUOS). The daily charge includes metering of 0.116 $/day. Windows and demand: knowledge/documents/ergon-energy/2027-01-01-network-tariff-guide-2026-27 (Tables 6 and 11, weekdays and weekends, public holidays included; a single 30-minute kW peak in the month between 16:00 and 21:00, each the average of its 30 minutes).",
+      "demand_charges": [
+        {
+          "period": "peak",
+          "rate": 7.0,
+          "unit": "kW",
+          "start": "16:00",
+          "end": "21:00",
+          "days": "all",
+          "months": null,
+          "measurement_method": "30min_avg",
+          "peak_period": "month"
+        }
+      ],
+      "rates": [
+        {
+          "period_name": "peak",
+          "rate": 0.01387,
+          "start_time": "16:00",
+          "end_time": "21:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        },
+        {
+          "period_name": "off_peak",
+          "rate": 0.00277,
+          "start_time": "11:00",
+          "end_time": "16:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        },
+        {
+          "period_name": "shoulder",
+          "rate": 0.04923,
+          "start_time": "21:00",
+          "end_time": "11:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": []
+    },
+    {
+      "dnsp": "ergon",
+      "code": "WRTDEMT1",
+      "name": "Residential ToU Demand & Energy (West)",
+      "tariff_class": "residential",
+      "tariff_type": "tou_demand",
+      "time_basis": "local",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 6.884,
+      "source_url": "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs",
+      "last_verified": "2027-01-01T00:00:00+10:00",
+      "verified_by": "official_price_list",
+      "notes": "Rates checked 2027-01-01 against knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, NUOS). The daily charge includes metering of 0.116 $/day. Windows and demand: knowledge/documents/ergon-energy/2027-01-01-network-tariff-guide-2026-27 (Tables 6 and 11, weekdays and weekends, public holidays included; a single 30-minute kW peak in the month between 16:00 and 21:00, each the average of its 30 minutes).",
+      "demand_charges": [
+        {
+          "period": "peak",
+          "rate": 7.0,
+          "unit": "kW",
+          "start": "16:00",
+          "end": "21:00",
+          "days": "all",
+          "months": null,
+          "measurement_method": "30min_avg",
+          "peak_period": "month"
+        }
+      ],
+      "rates": [
+        {
+          "period_name": "peak",
+          "rate": 0.01387,
+          "start_time": "16:00",
+          "end_time": "21:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        },
+        {
+          "period_name": "off_peak",
+          "rate": 0.00277,
+          "start_time": "11:00",
+          "end_time": "16:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        },
+        {
+          "period_name": "shoulder",
+          "rate": 0.04923,
+          "start_time": "21:00",
+          "end_time": "11:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": []
+    },
+    {
+      "dnsp": "ergon",
+      "code": "MRTDEMT4",
+      "name": "Residential ToU Demand & Energy (Mount Isa)",
+      "tariff_class": "residential",
+      "tariff_type": "tou_demand",
+      "time_basis": "local",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 1.677,
+      "source_url": "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs",
+      "last_verified": "2027-01-01T00:00:00+10:00",
+      "verified_by": "official_price_list",
+      "notes": "Rates checked 2027-01-01 against knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, NUOS). The daily charge includes metering of 0.116 $/day. Windows and demand: knowledge/documents/ergon-energy/2027-01-01-network-tariff-guide-2026-27 (Tables 6 and 11, weekdays and weekends, public holidays included; a single 30-minute kW peak in the month between 16:00 and 21:00, each the average of its 30 minutes).",
+      "demand_charges": [
+        {
+          "period": "peak",
+          "rate": 7.0,
+          "unit": "kW",
+          "start": "16:00",
+          "end": "21:00",
+          "days": "all",
+          "months": null,
+          "measurement_method": "30min_avg",
+          "peak_period": "month"
+        }
+      ],
+      "rates": [
+        {
+          "period_name": "peak",
+          "rate": 0.00447,
+          "start_time": "16:00",
+          "end_time": "21:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        },
+        {
+          "period_name": "off_peak",
+          "rate": 0.00277,
+          "start_time": "11:00",
+          "end_time": "16:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        },
+        {
+          "period_name": "shoulder",
+          "rate": 0.03983,
+          "start_time": "21:00",
+          "end_time": "11:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": []
+    },
+    {
+      "dnsp": "ergon",
+      "code": "EVNT1",
+      "name": "Volume Night Controlled (East)",
+      "tariff_class": "residential",
+      "tariff_type": "controlled_load",
+      "time_basis": "local",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 0.0,
+      "source_url": "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs",
+      "last_verified": "2027-01-01T00:00:00+10:00",
+      "verified_by": "official_price_list",
+      "notes": "Rates checked 2027-01-01 against knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, NUOS). Secondary tariff on a load the network controls, whose daily charge is 0 in the price list. knowledge/documents/ergon-energy/2027-01-01-network-tariff-guide-2026-27 (Table 14): one rate whenever supply is made available, usually at least 8 hours in any 24.",
+      "demand_charges": [],
+      "rates": [
+        {
+          "period_name": "controlled_load",
+          "rate": 0.02512,
+          "start_time": "00:00",
+          "end_time": "00:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": []
+    },
+    {
+      "dnsp": "ergon",
+      "code": "WVNT1",
+      "name": "Volume Night Controlled (West)",
+      "tariff_class": "residential",
+      "tariff_type": "controlled_load",
+      "time_basis": "local",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 0.0,
+      "source_url": "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs",
+      "last_verified": "2027-01-01T00:00:00+10:00",
+      "verified_by": "official_price_list",
+      "notes": "Rates checked 2027-01-01 against knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, NUOS). Secondary tariff on a load the network controls, whose daily charge is 0 in the price list. knowledge/documents/ergon-energy/2027-01-01-network-tariff-guide-2026-27 (Table 14): one rate whenever supply is made available, usually at least 8 hours in any 24.",
+      "demand_charges": [],
+      "rates": [
+        {
+          "period_name": "controlled_load",
+          "rate": 0.02512,
+          "start_time": "00:00",
+          "end_time": "00:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": []
+    },
+    {
+      "dnsp": "ergon",
+      "code": "MVNT4",
+      "name": "Volume Night Controlled (Mount Isa)",
+      "tariff_class": "residential",
+      "tariff_type": "controlled_load",
+      "time_basis": "local",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 0.0,
+      "source_url": "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs",
+      "last_verified": "2027-01-01T00:00:00+10:00",
+      "verified_by": "official_price_list",
+      "notes": "Rates checked 2027-01-01 against knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, NUOS). Secondary tariff on a load the network controls, whose daily charge is 0 in the price list. knowledge/documents/ergon-energy/2027-01-01-network-tariff-guide-2026-27 (Table 14): one rate whenever supply is made available, usually at least 8 hours in any 24.",
+      "demand_charges": [],
+      "rates": [
+        {
+          "period_name": "controlled_load",
+          "rate": 0.02512,
+          "start_time": "00:00",
+          "end_time": "00:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": []
+    },
+    {
+      "dnsp": "ergon",
+      "code": "EVCT1",
+      "name": "Volume Controlled (East)",
+      "tariff_class": "residential",
+      "tariff_type": "controlled_load",
+      "time_basis": "local",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 0.0,
+      "source_url": "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs",
+      "last_verified": "2027-01-01T00:00:00+10:00",
+      "verified_by": "official_price_list",
+      "notes": "Rates checked 2027-01-01 against knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, NUOS). Secondary tariff on a load the network controls, whose daily charge is 0 in the price list. knowledge/documents/ergon-energy/2027-01-01-network-tariff-guide-2026-27 (Table 14): one rate whenever supply is made available, usually at least 16 hours in any 24.",
+      "demand_charges": [],
+      "rates": [
+        {
+          "period_name": "controlled_load",
+          "rate": 0.02512,
+          "start_time": "00:00",
+          "end_time": "00:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": []
+    },
+    {
+      "dnsp": "ergon",
+      "code": "WVCT1",
+      "name": "Volume Controlled (West)",
+      "tariff_class": "residential",
+      "tariff_type": "controlled_load",
+      "time_basis": "local",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 0.0,
+      "source_url": "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs",
+      "last_verified": "2027-01-01T00:00:00+10:00",
+      "verified_by": "official_price_list",
+      "notes": "Rates checked 2027-01-01 against knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, NUOS). Secondary tariff on a load the network controls, whose daily charge is 0 in the price list. knowledge/documents/ergon-energy/2027-01-01-network-tariff-guide-2026-27 (Table 14): one rate whenever supply is made available, usually at least 16 hours in any 24.",
+      "demand_charges": [],
+      "rates": [
+        {
+          "period_name": "controlled_load",
+          "rate": 0.02512,
+          "start_time": "00:00",
+          "end_time": "00:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": []
+    },
+    {
+      "dnsp": "ergon",
+      "code": "MVCT4",
+      "name": "Volume Controlled (Mount Isa)",
+      "tariff_class": "residential",
+      "tariff_type": "controlled_load",
+      "time_basis": "local",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 0.0,
+      "source_url": "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs",
+      "last_verified": "2027-01-01T00:00:00+10:00",
+      "verified_by": "official_price_list",
+      "notes": "Rates checked 2027-01-01 against knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, NUOS). Secondary tariff on a load the network controls, whose daily charge is 0 in the price list. knowledge/documents/ergon-energy/2027-01-01-network-tariff-guide-2026-27 (Table 14): one rate whenever supply is made available, usually at least 16 hours in any 24.",
+      "demand_charges": [],
+      "rates": [
+        {
+          "period_name": "controlled_load",
+          "rate": 0.02512,
+          "start_time": "00:00",
+          "end_time": "00:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": []
+    }
+  ]
+}
