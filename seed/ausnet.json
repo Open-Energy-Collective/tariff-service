@@ -97,6 +97,108 @@
     },
     {
       "dnsp": "ausnet",
+      "code": "NEE19",
+      "name": "Residential Single Rate & Dedicated Circuit 24hr",
+      "tariff_class": "residential",
+      "closed_to_new_customers": false,
+      "tariff_type": "flat",
+      "time_basis": "local",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 0.3981,
+      "source_url": "https://www.ausnetservices.com.au/electricity/tariffs-and-charges/network-tariffs",
+      "last_verified": "2027-01-01T00:00:00+11:00",
+      "verified_by": "official_price_list",
+      "notes": "Structures 1 and 19: NEE11's rate on the household circuit and NEE33's on the dedicated circuit. Blocks 1 and 2 have the same rate. Checked against knowledge/documents/ausnet/2026-12-24-network-tariff-schedule-2026-27.md, sheet Network 2026-27.",
+      "demand_charges": [],
+      "rates": [
+        {
+          "circuit": "general",
+          "period": "anytime",
+          "rate": 0.1343,
+          "start": null,
+          "end": null,
+          "days": "all",
+          "public_holidays": null,
+          "months": null
+        },
+        {
+          "circuit": "controlled_load",
+          "period": "anytime",
+          "rate": 0.049,
+          "start": null,
+          "end": null,
+          "days": "all",
+          "public_holidays": null,
+          "months": null
+        }
+      ],
+      "exports": []
+    },
+    {
+      "dnsp": "ausnet",
+      "code": "NAST17",
+      "name": "Residential Time of Use & Dedicated Circuit 24hr",
+      "tariff_class": "residential",
+      "closed_to_new_customers": false,
+      "tariff_type": "tou",
+      "time_basis": "local",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 0.3981,
+      "source_url": "https://www.ausnetservices.com.au/electricity/tariffs-and-charges/network-tariffs",
+      "last_verified": "2027-01-01T00:00:00+11:00",
+      "verified_by": "official_price_list",
+      "notes": "Structures 21 and 19: NASS11's rates on the household circuit and NEE33's on the dedicated circuit. Checked against knowledge/documents/ausnet/2026-12-24-network-tariff-schedule-2026-27.md, sheet Network 2026-27.",
+      "demand_charges": [],
+      "rates": [
+        {
+          "circuit": "general",
+          "period": "peak",
+          "rate": 0.26956,
+          "start": "16:00",
+          "end": "21:00",
+          "days": "all",
+          "public_holidays": null,
+          "months": null
+        },
+        {
+          "circuit": "general",
+          "period": "solar_soak",
+          "rate": 0.01,
+          "start": "11:00",
+          "end": "16:00",
+          "days": "all",
+          "public_holidays": null,
+          "months": null
+        },
+        {
+          "circuit": "general",
+          "period": "off_peak",
+          "rate": 0.0533,
+          "start": null,
+          "end": null,
+          "days": "all",
+          "public_holidays": null,
+          "months": null
+        },
+        {
+          "circuit": "controlled_load",
+          "period": "anytime",
+          "rate": 0.049,
+          "start": null,
+          "end": null,
+          "days": "all",
+          "public_holidays": null,
+          "months": null
+        }
+      ],
+      "exports": []
+    },
+    {
+      "dnsp": "ausnet",
       "code": "RCER11",
       "name": "Residential CER (Export)",
       "tariff_class": "residential",

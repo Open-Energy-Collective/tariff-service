@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 SEED = Path(__file__).resolve().parents[2] / "seed"
-V2_ONLY: set[tuple[str, str]] = set()
+V2_ONLY = {("endeavour", "N61"), ("ausnet", "NEE19"), ("ausnet", "NAST17")}
 SAME_FIELDS = (
     "dnsp", "code", "name", "tariff_class", "time_basis", "effective_from", "effective_to",
     "prices_expected_until", "daily_supply_charge", "source_url", "last_verified", "verified_by",

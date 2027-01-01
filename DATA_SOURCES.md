@@ -307,6 +307,8 @@ Exports, 0-30 kW export capacity (price list Table 1; overview Tables 2 and 4):
 |------|------|------|
 | NEE11 | Residential Single Rate | flat |
 | NASS11 | Residential Time of Use | tou |
+| NEE19 | Residential Single Rate & Dedicated Circuit 24hr | flat |
+| NAST17 | Residential Time of Use & Dedicated Circuit 24hr | tou |
 | RCER11 | Residential CER (Export) | tou_export |
 | NEE11S | Residential Single Rate, standard feed-in | flat |
 | NASS11S | Residential Time of Use, standard feed-in | tou |
@@ -320,15 +322,11 @@ Exports, 0-30 kW export capacity (price list Table 1; overview Tables 2 and 4):
 | NAST12 | Small Business Time of Use | tou |
 | NASN12 | Small Business Single Rate Demand | demand |
 
-Known limitations, codes not served by the API:
-
-| Code | Name | Why it is not seeded |
-|------|------|----------------------|
-| NEE19 | Residential Single Rate & Dedicated Circuit 24hr | One code prices two circuits at the same hours, and the model holds one rate at a time ([#147](https://github.com/Open-Energy-Collective/tariff-service/issues/147)). Use NEE11 for the household circuit and NEE33 for the dedicated circuit |
-| NAST17 | Residential Time of Use & Dedicated Circuit 24hr | As NEE19 ([#147](https://github.com/Open-Energy-Collective/tariff-service/issues/147)). Use NASS11 and NEE33 |
-
 ### Time Windows (AusNet Services)
 
+- **NEE19, NAST17** (structures 1 and 19, 21 and 19): one code for two circuits. The `general`
+  rates are those of NEE11 and NASS11, and the `controlled_load` rate is NEE33's 4.9005 c/kWh at all
+  times. On `/api/v2` only
 - **NEE11, NEE11S** (structure 1): the schedule's block 1 (1,020 kWh a quarter) and block 2 have the same rate, seeded as one anytime rate
 - **NEE24** (structure 4): peak 08:00-20:00 weekdays, off-peak all other times
 - **NSP20, NSP23** (structure 7): weekdays December to March, peak 14:00-18:00 and shoulder 12:00-14:00 and 18:00-20:00; weekdays June to August, peak 16:00-20:00 at a lower rate; off-peak all other times. Both seasons are seeded as season `high`
