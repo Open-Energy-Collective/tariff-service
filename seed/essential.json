@@ -20,6 +20,7 @@
       "code": "BLNRSS2",
       "name": "LV Residential ToU - Sun Soaker",
       "tariff_class": "residential",
+      "closed_to_new_customers": false,
       "tariff_type": "tou",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -32,31 +33,34 @@
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.17957,
-          "start_time": "07:00",
-          "end_time": "10:00",
+          "start": "07:00",
+          "end": "10:00",
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         },
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.17957,
-          "start_time": "15:00",
-          "end_time": "22:00",
+          "start": "15:00",
+          "end": "22:00",
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         },
         {
-          "period_name": "off_peak",
+          "circuit": "general",
+          "period": "off_peak",
           "rate": 0.06327,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -66,6 +70,7 @@
       "code": "BLND1AR",
       "name": "LV Residential ToU Demand",
       "tariff_class": "residential",
+      "closed_to_new_customers": false,
       "tariff_type": "tou_demand",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -81,54 +86,56 @@
           "period": "peak",
           "rate": 5.1925,
           "unit": "kVA",
+          "measurement_method": "30min_max",
+          "peak_measured_over": "month",
+          "billed_months": null,
           "start": "17:00",
           "end": "20:00",
           "days": "weekdays",
           "public_holidays": "included",
-          "months": null,
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          "months": null
         }
       ],
       "rates": [
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.1084,
-          "start_time": "17:00",
-          "end_time": "20:00",
+          "start": "17:00",
+          "end": "20:00",
           "days": "weekdays",
           "public_holidays": "included",
-          "season": "all",
-          "season_months": null
+          "months": null
         },
         {
-          "period_name": "shoulder",
+          "circuit": "general",
+          "period": "shoulder",
           "rate": 0.07371,
-          "start_time": "07:00",
-          "end_time": "17:00",
+          "start": "07:00",
+          "end": "17:00",
           "days": "weekdays",
           "public_holidays": "included",
-          "season": "all",
-          "season_months": null
+          "months": null
         },
         {
-          "period_name": "shoulder",
+          "circuit": "general",
+          "period": "shoulder",
           "rate": 0.07371,
-          "start_time": "20:00",
-          "end_time": "22:00",
+          "start": "20:00",
+          "end": "22:00",
           "days": "weekdays",
           "public_holidays": "included",
-          "season": "all",
-          "season_months": null
+          "months": null
         },
         {
-          "period_name": "off_peak",
+          "circuit": "general",
+          "period": "off_peak",
           "rate": 0.04381,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -138,6 +145,7 @@
       "code": "BLNC1AU",
       "name": "Controlled Load 1 (5-9 hrs)",
       "tariff_class": "residential",
+      "closed_to_new_customers": false,
       "tariff_type": "controlled_load",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -150,13 +158,14 @@
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "anytime",
+          "circuit": "controlled_load",
+          "period": "anytime",
           "rate": 0.03505,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -166,6 +175,7 @@
       "code": "BLNC2AU",
       "name": "Controlled Load 2 (10-19 hrs)",
       "tariff_class": "residential",
+      "closed_to_new_customers": false,
       "tariff_type": "controlled_load",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -178,13 +188,14 @@
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "anytime",
+          "circuit": "controlled_load",
+          "period": "anytime",
           "rate": 0.07001,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -194,6 +205,7 @@
       "code": "BLNBSS1",
       "name": "LV Small Business ToU - Sun Soaker",
       "tariff_class": "business",
+      "closed_to_new_customers": false,
       "tariff_type": "tou",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -206,31 +218,34 @@
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.18974,
-          "start_time": "07:00",
-          "end_time": "10:00",
+          "start": "07:00",
+          "end": "10:00",
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         },
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.18974,
-          "start_time": "15:00",
-          "end_time": "22:00",
+          "start": "15:00",
+          "end": "22:00",
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         },
         {
-          "period_name": "off_peak",
+          "circuit": "general",
+          "period": "off_peak",
           "rate": 0.08599,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -240,6 +255,7 @@
       "code": "BLND1AB",
       "name": "LV Small Business ToU Demand",
       "tariff_class": "business",
+      "closed_to_new_customers": false,
       "tariff_type": "tou_demand",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -255,54 +271,56 @@
           "period": "peak",
           "rate": 9.7035,
           "unit": "kVA",
+          "measurement_method": "30min_max",
+          "peak_measured_over": "month",
+          "billed_months": null,
           "start": "17:00",
           "end": "20:00",
           "days": "weekdays",
           "public_holidays": "included",
-          "months": null,
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          "months": null
         }
       ],
       "rates": [
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.14632,
-          "start_time": "17:00",
-          "end_time": "20:00",
+          "start": "17:00",
+          "end": "20:00",
           "days": "weekdays",
           "public_holidays": "included",
-          "season": "all",
-          "season_months": null
+          "months": null
         },
         {
-          "period_name": "shoulder",
+          "circuit": "general",
+          "period": "shoulder",
           "rate": 0.1035,
-          "start_time": "07:00",
-          "end_time": "17:00",
+          "start": "07:00",
+          "end": "17:00",
           "days": "weekdays",
           "public_holidays": "included",
-          "season": "all",
-          "season_months": null
+          "months": null
         },
         {
-          "period_name": "shoulder",
+          "circuit": "general",
+          "period": "shoulder",
           "rate": 0.1035,
-          "start_time": "20:00",
-          "end_time": "22:00",
+          "start": "20:00",
+          "end": "22:00",
           "days": "weekdays",
           "public_holidays": "included",
-          "season": "all",
-          "season_months": null
+          "months": null
         },
         {
-          "period_name": "off_peak",
+          "circuit": "general",
+          "period": "off_peak",
           "rate": 0.06101,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -312,6 +330,7 @@
       "code": "BLND3AO",
       "name": "LV Large Business Demand",
       "tariff_class": "business",
+      "closed_to_new_customers": false,
       "tariff_type": "tou_demand",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -327,102 +346,108 @@
           "period": "peak",
           "rate": 12.039,
           "unit": "kVA",
+          "measurement_method": "30min_max",
+          "peak_measured_over": "month",
+          "billed_months": null,
           "start": "17:00",
           "end": "20:00",
           "days": "weekdays",
           "public_holidays": "included",
-          "months": null,
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          "months": null
         },
         {
           "period": "shoulder",
           "rate": 10.8924,
           "unit": "kVA",
+          "measurement_method": "30min_max",
+          "peak_measured_over": "month",
+          "billed_months": null,
           "start": "07:00",
           "end": "17:00",
           "days": "weekdays",
           "public_holidays": "calendar",
-          "months": null,
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          "months": null
         },
         {
           "period": "shoulder",
           "rate": 10.8924,
           "unit": "kVA",
+          "measurement_method": "30min_max",
+          "peak_measured_over": "month",
+          "billed_months": null,
           "start": "20:00",
           "end": "22:00",
           "days": "weekdays",
           "public_holidays": "calendar",
-          "months": null,
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          "months": null
         },
         {
           "period": "off_peak",
           "rate": 2.8541,
           "unit": "kVA",
+          "measurement_method": "30min_max",
+          "peak_measured_over": "month",
+          "billed_months": null,
           "start": "22:00",
           "end": "07:00",
           "days": "weekdays",
           "public_holidays": "calendar",
-          "months": null,
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          "months": null
         },
         {
           "period": "off_peak",
           "rate": 2.8541,
           "unit": "kVA",
-          "start": "00:00",
-          "end": "00:00",
+          "measurement_method": "30min_max",
+          "peak_measured_over": "month",
+          "billed_months": null,
+          "start": null,
+          "end": null,
           "days": "weekends",
           "public_holidays": "calendar",
-          "months": null,
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          "months": null
         }
       ],
       "rates": [
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.0702,
-          "start_time": "17:00",
-          "end_time": "20:00",
+          "start": "17:00",
+          "end": "20:00",
           "days": "weekdays",
           "public_holidays": "included",
-          "season": "all",
-          "season_months": null
+          "months": null
         },
         {
-          "period_name": "shoulder",
+          "circuit": "general",
+          "period": "shoulder",
           "rate": 0.05614,
-          "start_time": "07:00",
-          "end_time": "17:00",
+          "start": "07:00",
+          "end": "17:00",
           "days": "weekdays",
           "public_holidays": "included",
-          "season": "all",
-          "season_months": null
+          "months": null
         },
         {
-          "period_name": "shoulder",
+          "circuit": "general",
+          "period": "shoulder",
           "rate": 0.05614,
-          "start_time": "20:00",
-          "end_time": "22:00",
+          "start": "20:00",
+          "end": "22:00",
           "days": "weekdays",
           "public_holidays": "included",
-          "season": "all",
-          "season_months": null
+          "months": null
         },
         {
-          "period_name": "off_peak",
+          "circuit": "general",
+          "period": "off_peak",
           "rate": 0.03645,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -432,6 +457,7 @@
       "code": "BHND3AO",
       "name": "HV Business Demand",
       "tariff_class": "business",
+      "closed_to_new_customers": false,
       "tariff_type": "tou_demand",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -447,102 +473,108 @@
           "period": "peak",
           "rate": 11.5026,
           "unit": "kVA",
+          "measurement_method": "30min_max",
+          "peak_measured_over": "month",
+          "billed_months": null,
           "start": "17:00",
           "end": "20:00",
           "days": "weekdays",
           "public_holidays": "included",
-          "months": null,
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          "months": null
         },
         {
           "period": "shoulder",
           "rate": 10.4071,
           "unit": "kVA",
+          "measurement_method": "30min_max",
+          "peak_measured_over": "month",
+          "billed_months": null,
           "start": "07:00",
           "end": "17:00",
           "days": "weekdays",
           "public_holidays": "calendar",
-          "months": null,
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          "months": null
         },
         {
           "period": "shoulder",
           "rate": 10.4071,
           "unit": "kVA",
+          "measurement_method": "30min_max",
+          "peak_measured_over": "month",
+          "billed_months": null,
           "start": "20:00",
           "end": "22:00",
           "days": "weekdays",
           "public_holidays": "calendar",
-          "months": null,
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          "months": null
         },
         {
           "period": "off_peak",
           "rate": 3.1143,
           "unit": "kVA",
+          "measurement_method": "30min_max",
+          "peak_measured_over": "month",
+          "billed_months": null,
           "start": "22:00",
           "end": "07:00",
           "days": "weekdays",
           "public_holidays": "calendar",
-          "months": null,
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          "months": null
         },
         {
           "period": "off_peak",
           "rate": 3.1143,
           "unit": "kVA",
-          "start": "00:00",
-          "end": "00:00",
+          "measurement_method": "30min_max",
+          "peak_measured_over": "month",
+          "billed_months": null,
+          "start": null,
+          "end": null,
           "days": "weekends",
           "public_holidays": "calendar",
-          "months": null,
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          "months": null
         }
       ],
       "rates": [
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.05228,
-          "start_time": "17:00",
-          "end_time": "20:00",
+          "start": "17:00",
+          "end": "20:00",
           "days": "weekdays",
           "public_holidays": "included",
-          "season": "all",
-          "season_months": null
+          "months": null
         },
         {
-          "period_name": "shoulder",
+          "circuit": "general",
+          "period": "shoulder",
           "rate": 0.04224,
-          "start_time": "07:00",
-          "end_time": "17:00",
+          "start": "07:00",
+          "end": "17:00",
           "days": "weekdays",
           "public_holidays": "included",
-          "season": "all",
-          "season_months": null
+          "months": null
         },
         {
-          "period_name": "shoulder",
+          "circuit": "general",
+          "period": "shoulder",
           "rate": 0.04224,
-          "start_time": "20:00",
-          "end_time": "22:00",
+          "start": "20:00",
+          "end": "22:00",
           "days": "weekdays",
           "public_holidays": "included",
-          "season": "all",
-          "season_months": null
+          "months": null
         },
         {
-          "period_name": "off_peak",
+          "circuit": "general",
+          "period": "off_peak",
           "rate": 0.03472,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -552,6 +584,7 @@
       "code": "BSSD3AO",
       "name": "Subtransmission Demand",
       "tariff_class": "business",
+      "closed_to_new_customers": false,
       "tariff_type": "tou_demand",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -567,102 +600,108 @@
           "period": "peak",
           "rate": 4.4388,
           "unit": "kVA",
+          "measurement_method": "30min_max",
+          "peak_measured_over": "month",
+          "billed_months": null,
           "start": "17:00",
           "end": "20:00",
           "days": "weekdays",
           "public_holidays": "included",
-          "months": null,
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          "months": null
         },
         {
           "period": "shoulder",
           "rate": 3.1645,
           "unit": "kVA",
+          "measurement_method": "30min_max",
+          "peak_measured_over": "month",
+          "billed_months": null,
           "start": "07:00",
           "end": "17:00",
           "days": "weekdays",
           "public_holidays": "calendar",
-          "months": null,
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          "months": null
         },
         {
           "period": "shoulder",
           "rate": 3.1645,
           "unit": "kVA",
+          "measurement_method": "30min_max",
+          "peak_measured_over": "month",
+          "billed_months": null,
           "start": "20:00",
           "end": "22:00",
           "days": "weekdays",
           "public_holidays": "calendar",
-          "months": null,
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          "months": null
         },
         {
           "period": "off_peak",
           "rate": 1.2614,
           "unit": "kVA",
+          "measurement_method": "30min_max",
+          "peak_measured_over": "month",
+          "billed_months": null,
           "start": "22:00",
           "end": "07:00",
           "days": "weekdays",
           "public_holidays": "calendar",
-          "months": null,
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          "months": null
         },
         {
           "period": "off_peak",
           "rate": 1.2614,
           "unit": "kVA",
-          "start": "00:00",
-          "end": "00:00",
+          "measurement_method": "30min_max",
+          "peak_measured_over": "month",
+          "billed_months": null,
+          "start": null,
+          "end": null,
           "days": "weekends",
           "public_holidays": "calendar",
-          "months": null,
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          "months": null
         }
       ],
       "rates": [
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.06741,
-          "start_time": "17:00",
-          "end_time": "20:00",
+          "start": "17:00",
+          "end": "20:00",
           "days": "weekdays",
           "public_holidays": "included",
-          "season": "all",
-          "season_months": null
+          "months": null
         },
         {
-          "period_name": "shoulder",
+          "circuit": "general",
+          "period": "shoulder",
           "rate": 0.03979,
-          "start_time": "07:00",
-          "end_time": "17:00",
+          "start": "07:00",
+          "end": "17:00",
           "days": "weekdays",
           "public_holidays": "included",
-          "season": "all",
-          "season_months": null
+          "months": null
         },
         {
-          "period_name": "shoulder",
+          "circuit": "general",
+          "period": "shoulder",
           "rate": 0.03979,
-          "start_time": "20:00",
-          "end_time": "22:00",
+          "start": "20:00",
+          "end": "22:00",
           "days": "weekdays",
           "public_holidays": "included",
-          "season": "all",
-          "season_months": null
+          "months": null
         },
         {
-          "period_name": "off_peak",
+          "circuit": "general",
+          "period": "off_peak",
           "rate": 0.03296,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -672,9 +711,9 @@
       "code": "BLNN2AU",
       "name": "LV Residential Anytime",
       "tariff_class": "residential",
+      "closed_to_new_customers": true,
       "tariff_type": "flat",
       "time_basis": "local",
-      "closed_to_new_customers": true,
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
@@ -686,13 +725,14 @@
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "anytime",
+          "circuit": "general",
+          "period": "anytime",
           "rate": 0.14549,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -702,9 +742,9 @@
       "code": "BLNT3AL",
       "name": "LV Residential ToU - Interval meter",
       "tariff_class": "residential",
+      "closed_to_new_customers": true,
       "tariff_type": "tou",
       "time_basis": "local",
-      "closed_to_new_customers": true,
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
@@ -716,43 +756,44 @@
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.20905,
-          "start_time": "17:00",
-          "end_time": "20:00",
+          "start": "17:00",
+          "end": "20:00",
           "days": "weekdays",
           "public_holidays": "included",
-          "season": "all",
-          "season_months": null
+          "months": null
         },
         {
-          "period_name": "shoulder",
+          "circuit": "general",
+          "period": "shoulder",
           "rate": 0.15167,
-          "start_time": "07:00",
-          "end_time": "17:00",
+          "start": "07:00",
+          "end": "17:00",
           "days": "weekdays",
           "public_holidays": "included",
-          "season": "all",
-          "season_months": null
+          "months": null
         },
         {
-          "period_name": "shoulder",
+          "circuit": "general",
+          "period": "shoulder",
           "rate": 0.15167,
-          "start_time": "20:00",
-          "end_time": "22:00",
+          "start": "20:00",
+          "end": "22:00",
           "days": "weekdays",
           "public_holidays": "included",
-          "season": "all",
-          "season_months": null
+          "months": null
         },
         {
-          "period_name": "off_peak",
+          "circuit": "general",
+          "period": "off_peak",
           "rate": 0.06349,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -762,7 +803,8 @@
       "code": "BLNREX2",
       "name": "LV Residential Solar Export",
       "tariff_class": "residential",
-      "tariff_type": "tou_export",
+      "closed_to_new_customers": false,
+      "tariff_type": "export",
       "time_basis": "local",
       "effective_from": "2026-07-01",
       "effective_to": null,
@@ -776,18 +818,28 @@
       "rates": [],
       "exports": [
         {
-          "credit_rate": 0.11721,
-          "credit_window_start": "17:00",
-          "credit_window_end": "20:00",
-          "credit_season_months": null,
-          "charge_rate": 0.00828,
-          "charge_window_start": "10:00",
-          "charge_window_end": "15:00",
-          "charge_season_months": null,
-          "free_threshold_kwh": 7.5,
-          "free_threshold_period": "day",
-          "free_threshold_rollover": "billing_period",
-          "days": "all"
+          "kind": "credit",
+          "rate": 0.11721,
+          "allowance": null,
+          "start": "17:00",
+          "end": "20:00",
+          "days": "all",
+          "public_holidays": null,
+          "months": null
+        },
+        {
+          "kind": "charge",
+          "rate": 0.00828,
+          "allowance": {
+            "kwh": 7.5,
+            "per": "day",
+            "rollover": "billing_period"
+          },
+          "start": "10:00",
+          "end": "15:00",
+          "days": "all",
+          "public_holidays": null,
+          "months": null
         }
       ]
     }

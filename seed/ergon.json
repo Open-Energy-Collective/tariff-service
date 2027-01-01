@@ -20,9 +20,9 @@
       "code": "ERIBT1",
       "name": "Residential Flat (East)",
       "tariff_class": "residential",
+      "closed_to_new_customers": true,
       "tariff_type": "flat",
       "time_basis": "local",
-      "closed_to_new_customers": true,
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
@@ -34,13 +34,14 @@
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "anytime",
+          "circuit": "general",
+          "period": "anytime",
           "rate": 0.08415,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -50,9 +51,9 @@
       "code": "WRIBT1",
       "name": "Residential Flat (West)",
       "tariff_class": "residential",
+      "closed_to_new_customers": true,
       "tariff_type": "flat",
       "time_basis": "local",
-      "closed_to_new_customers": true,
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
@@ -64,13 +65,14 @@
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "anytime",
+          "circuit": "general",
+          "period": "anytime",
           "rate": 0.08415,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -80,9 +82,9 @@
       "code": "MRIBT4",
       "name": "Residential Flat (Mount Isa)",
       "tariff_class": "residential",
+      "closed_to_new_customers": true,
       "tariff_type": "flat",
       "time_basis": "local",
-      "closed_to_new_customers": true,
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
@@ -94,13 +96,14 @@
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "anytime",
+          "circuit": "general",
+          "period": "anytime",
           "rate": 0.07623,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -110,6 +113,7 @@
       "code": "ERTOUET1",
       "name": "Residential ToU Energy (East)",
       "tariff_class": "residential",
+      "closed_to_new_customers": false,
       "tariff_type": "tou",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -123,31 +127,34 @@
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.18387,
-          "start_time": "16:00",
-          "end_time": "21:00",
+          "start": "16:00",
+          "end": "21:00",
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         },
         {
-          "period_name": "off_peak",
+          "circuit": "general",
+          "period": "off_peak",
           "rate": 0.00277,
-          "start_time": "11:00",
-          "end_time": "16:00",
+          "start": "11:00",
+          "end": "16:00",
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         },
         {
-          "period_name": "shoulder",
+          "circuit": "general",
+          "period": "shoulder",
           "rate": 0.04923,
-          "start_time": "21:00",
-          "end_time": "11:00",
+          "start": "21:00",
+          "end": "11:00",
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -157,6 +164,7 @@
       "code": "WRTOUET1",
       "name": "Residential ToU Energy (West)",
       "tariff_class": "residential",
+      "closed_to_new_customers": false,
       "tariff_type": "tou",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -170,31 +178,34 @@
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.18387,
-          "start_time": "16:00",
-          "end_time": "21:00",
+          "start": "16:00",
+          "end": "21:00",
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         },
         {
-          "period_name": "off_peak",
+          "circuit": "general",
+          "period": "off_peak",
           "rate": 0.00277,
-          "start_time": "11:00",
-          "end_time": "16:00",
+          "start": "11:00",
+          "end": "16:00",
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         },
         {
-          "period_name": "shoulder",
+          "circuit": "general",
+          "period": "shoulder",
           "rate": 0.04923,
-          "start_time": "21:00",
-          "end_time": "11:00",
+          "start": "21:00",
+          "end": "11:00",
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -204,6 +215,7 @@
       "code": "MRTOUET4",
       "name": "Residential ToU Energy (Mount Isa)",
       "tariff_class": "residential",
+      "closed_to_new_customers": false,
       "tariff_type": "tou",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -217,31 +229,34 @@
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.17447,
-          "start_time": "16:00",
-          "end_time": "21:00",
+          "start": "16:00",
+          "end": "21:00",
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         },
         {
-          "period_name": "off_peak",
+          "circuit": "general",
+          "period": "off_peak",
           "rate": 0.00277,
-          "start_time": "11:00",
-          "end_time": "16:00",
+          "start": "11:00",
+          "end": "16:00",
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         },
         {
-          "period_name": "shoulder",
+          "circuit": "general",
+          "period": "shoulder",
           "rate": 0.03983,
-          "start_time": "21:00",
-          "end_time": "11:00",
+          "start": "21:00",
+          "end": "11:00",
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -251,6 +266,7 @@
       "code": "ERTDEMT1",
       "name": "Residential ToU Demand & Energy (East)",
       "tariff_class": "residential",
+      "closed_to_new_customers": false,
       "tariff_type": "tou_demand",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -266,41 +282,46 @@
           "period": "peak",
           "rate": 7.0,
           "unit": "kW",
+          "measurement_method": "30min_avg",
+          "peak_measured_over": "month",
+          "billed_months": null,
           "start": "16:00",
           "end": "21:00",
           "days": "all",
-          "months": null,
-          "measurement_method": "30min_avg",
-          "peak_period": "month"
+          "public_holidays": null,
+          "months": null
         }
       ],
       "rates": [
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.01387,
-          "start_time": "16:00",
-          "end_time": "21:00",
+          "start": "16:00",
+          "end": "21:00",
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         },
         {
-          "period_name": "off_peak",
+          "circuit": "general",
+          "period": "off_peak",
           "rate": 0.00277,
-          "start_time": "11:00",
-          "end_time": "16:00",
+          "start": "11:00",
+          "end": "16:00",
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         },
         {
-          "period_name": "shoulder",
+          "circuit": "general",
+          "period": "shoulder",
           "rate": 0.04923,
-          "start_time": "21:00",
-          "end_time": "11:00",
+          "start": "21:00",
+          "end": "11:00",
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -310,6 +331,7 @@
       "code": "WRTDEMT1",
       "name": "Residential ToU Demand & Energy (West)",
       "tariff_class": "residential",
+      "closed_to_new_customers": false,
       "tariff_type": "tou_demand",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -325,41 +347,46 @@
           "period": "peak",
           "rate": 7.0,
           "unit": "kW",
+          "measurement_method": "30min_avg",
+          "peak_measured_over": "month",
+          "billed_months": null,
           "start": "16:00",
           "end": "21:00",
           "days": "all",
-          "months": null,
-          "measurement_method": "30min_avg",
-          "peak_period": "month"
+          "public_holidays": null,
+          "months": null
         }
       ],
       "rates": [
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.01387,
-          "start_time": "16:00",
-          "end_time": "21:00",
+          "start": "16:00",
+          "end": "21:00",
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         },
         {
-          "period_name": "off_peak",
+          "circuit": "general",
+          "period": "off_peak",
           "rate": 0.00277,
-          "start_time": "11:00",
-          "end_time": "16:00",
+          "start": "11:00",
+          "end": "16:00",
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         },
         {
-          "period_name": "shoulder",
+          "circuit": "general",
+          "period": "shoulder",
           "rate": 0.04923,
-          "start_time": "21:00",
-          "end_time": "11:00",
+          "start": "21:00",
+          "end": "11:00",
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -369,6 +396,7 @@
       "code": "MRTDEMT4",
       "name": "Residential ToU Demand & Energy (Mount Isa)",
       "tariff_class": "residential",
+      "closed_to_new_customers": false,
       "tariff_type": "tou_demand",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -384,41 +412,46 @@
           "period": "peak",
           "rate": 7.0,
           "unit": "kW",
+          "measurement_method": "30min_avg",
+          "peak_measured_over": "month",
+          "billed_months": null,
           "start": "16:00",
           "end": "21:00",
           "days": "all",
-          "months": null,
-          "measurement_method": "30min_avg",
-          "peak_period": "month"
+          "public_holidays": null,
+          "months": null
         }
       ],
       "rates": [
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.00447,
-          "start_time": "16:00",
-          "end_time": "21:00",
+          "start": "16:00",
+          "end": "21:00",
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         },
         {
-          "period_name": "off_peak",
+          "circuit": "general",
+          "period": "off_peak",
           "rate": 0.00277,
-          "start_time": "11:00",
-          "end_time": "16:00",
+          "start": "11:00",
+          "end": "16:00",
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         },
         {
-          "period_name": "shoulder",
+          "circuit": "general",
+          "period": "shoulder",
           "rate": 0.03983,
-          "start_time": "21:00",
-          "end_time": "11:00",
+          "start": "21:00",
+          "end": "11:00",
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -428,6 +461,7 @@
       "code": "EVNT1",
       "name": "Volume Night Controlled (East)",
       "tariff_class": "residential",
+      "closed_to_new_customers": false,
       "tariff_type": "controlled_load",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -441,13 +475,14 @@
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "controlled_load",
+          "circuit": "controlled_load",
+          "period": "anytime",
           "rate": 0.02512,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -457,6 +492,7 @@
       "code": "WVNT1",
       "name": "Volume Night Controlled (West)",
       "tariff_class": "residential",
+      "closed_to_new_customers": false,
       "tariff_type": "controlled_load",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -470,13 +506,14 @@
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "controlled_load",
+          "circuit": "controlled_load",
+          "period": "anytime",
           "rate": 0.02512,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -486,6 +523,7 @@
       "code": "MVNT4",
       "name": "Volume Night Controlled (Mount Isa)",
       "tariff_class": "residential",
+      "closed_to_new_customers": false,
       "tariff_type": "controlled_load",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -499,13 +537,14 @@
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "controlled_load",
+          "circuit": "controlled_load",
+          "period": "anytime",
           "rate": 0.02512,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -515,6 +554,7 @@
       "code": "EVCT1",
       "name": "Volume Controlled (East)",
       "tariff_class": "residential",
+      "closed_to_new_customers": false,
       "tariff_type": "controlled_load",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -528,13 +568,14 @@
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "controlled_load",
+          "circuit": "controlled_load",
+          "period": "anytime",
           "rate": 0.02512,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -544,6 +585,7 @@
       "code": "WVCT1",
       "name": "Volume Controlled (West)",
       "tariff_class": "residential",
+      "closed_to_new_customers": false,
       "tariff_type": "controlled_load",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -557,13 +599,14 @@
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "controlled_load",
+          "circuit": "controlled_load",
+          "period": "anytime",
           "rate": 0.02512,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -573,6 +616,7 @@
       "code": "MVCT4",
       "name": "Volume Controlled (Mount Isa)",
       "tariff_class": "residential",
+      "closed_to_new_customers": false,
       "tariff_type": "controlled_load",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -586,13 +630,14 @@
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "controlled_load",
+          "circuit": "controlled_load",
+          "period": "anytime",
           "rate": 0.02512,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []

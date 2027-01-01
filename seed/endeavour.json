@@ -20,6 +20,7 @@
       "code": "N70",
       "name": "Residential Flat",
       "tariff_class": "residential",
+      "closed_to_new_customers": false,
       "tariff_type": "flat",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -32,13 +33,14 @@
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "anytime",
+          "circuit": "general",
+          "period": "anytime",
           "rate": 0.12035,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -48,6 +50,7 @@
       "code": "N71",
       "name": "Residential Seasonal ToU",
       "tariff_class": "residential",
+      "closed_to_new_customers": false,
       "tariff_type": "tou",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -60,14 +63,14 @@
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.23447,
-          "start_time": "16:00",
-          "end_time": "20:00",
+          "start": "16:00",
+          "end": "20:00",
           "days": "weekdays",
           "public_holidays": "excluded",
-          "season": "high",
-          "season_months": [
+          "months": [
             1,
             2,
             3,
@@ -76,14 +79,14 @@
           ]
         },
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.15204,
-          "start_time": "16:00",
-          "end_time": "20:00",
+          "start": "16:00",
+          "end": "20:00",
           "days": "weekdays",
           "public_holidays": "excluded",
-          "season": "low",
-          "season_months": [
+          "months": [
             4,
             5,
             6,
@@ -94,22 +97,24 @@
           ]
         },
         {
-          "period_name": "solar_soak",
+          "circuit": "general",
+          "period": "solar_soak",
           "rate": 0.04535,
-          "start_time": "10:00",
-          "end_time": "14:00",
+          "start": "10:00",
+          "end": "14:00",
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         },
         {
-          "period_name": "off_peak",
+          "circuit": "general",
+          "period": "off_peak",
           "rate": 0.11734,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -119,6 +124,7 @@
       "code": "N72",
       "name": "Residential Demand",
       "tariff_class": "residential",
+      "closed_to_new_customers": false,
       "tariff_type": "tou_demand",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -134,6 +140,9 @@
           "period": "peak",
           "rate": 5.454,
           "unit": "kW",
+          "measurement_method": "30min_max",
+          "peak_measured_over": "month",
+          "billed_months": null,
           "start": "16:00",
           "end": "20:00",
           "days": "weekdays",
@@ -144,14 +153,15 @@
             3,
             11,
             12
-          ],
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          ]
         },
         {
           "period": "peak",
           "rate": 2.781,
           "unit": "kW",
+          "measurement_method": "30min_max",
+          "peak_measured_over": "month",
+          "billed_months": null,
           "start": "16:00",
           "end": "20:00",
           "days": "weekdays",
@@ -164,29 +174,29 @@
             8,
             9,
             10
-          ],
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          ]
         }
       ],
       "rates": [
         {
-          "period_name": "solar_soak",
+          "circuit": "general",
+          "period": "solar_soak",
           "rate": 0.04535,
-          "start_time": "10:00",
-          "end_time": "14:00",
+          "start": "10:00",
+          "end": "14:00",
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         },
         {
-          "period_name": "anytime",
+          "circuit": "general",
+          "period": "anytime",
           "rate": 0.10147,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -196,6 +206,7 @@
       "code": "N73",
       "name": "Residential Demand Transitional",
       "tariff_class": "residential",
+      "closed_to_new_customers": false,
       "tariff_type": "tou_demand",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -211,6 +222,9 @@
           "period": "peak",
           "rate": 4.908,
           "unit": "kW",
+          "measurement_method": "30min_max",
+          "peak_measured_over": "month",
+          "billed_months": null,
           "start": "16:00",
           "end": "20:00",
           "days": "weekdays",
@@ -221,14 +235,15 @@
             3,
             11,
             12
-          ],
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          ]
         },
         {
           "period": "peak",
           "rate": 2.502,
           "unit": "kW",
+          "measurement_method": "30min_max",
+          "peak_measured_over": "month",
+          "billed_months": null,
           "start": "16:00",
           "end": "20:00",
           "days": "weekdays",
@@ -241,29 +256,29 @@
             8,
             9,
             10
-          ],
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          ]
         }
       ],
       "rates": [
         {
-          "period_name": "solar_soak",
+          "circuit": "general",
+          "period": "solar_soak",
           "rate": 0.04535,
-          "start_time": "10:00",
-          "end_time": "14:00",
+          "start": "10:00",
+          "end": "14:00",
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         },
         {
-          "period_name": "anytime",
+          "circuit": "general",
+          "period": "anytime",
           "rate": 0.10906,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -273,6 +288,7 @@
       "code": "N50",
       "name": "Controlled Load 1",
       "tariff_class": "residential",
+      "closed_to_new_customers": false,
       "tariff_type": "controlled_load",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -285,13 +301,14 @@
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "anytime",
+          "circuit": "controlled_load",
+          "period": "anytime",
           "rate": 0.04819,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -301,6 +318,7 @@
       "code": "N54",
       "name": "Controlled Load 2",
       "tariff_class": "residential",
+      "closed_to_new_customers": false,
       "tariff_type": "controlled_load",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -313,13 +331,14 @@
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "anytime",
+          "circuit": "controlled_load",
+          "period": "anytime",
           "rate": 0.07381,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -329,6 +348,7 @@
       "code": "N90",
       "name": "General Supply Block",
       "tariff_class": "business",
+      "closed_to_new_customers": false,
       "tariff_type": "flat",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -341,22 +361,24 @@
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "block_1",
+          "circuit": "general",
+          "period": "block_1",
           "rate": 0.12575,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         },
         {
-          "period_name": "block_2",
+          "circuit": "general",
+          "period": "block_2",
           "rate": 0.1501,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -366,6 +388,7 @@
       "code": "N91",
       "name": "General Supply Seasonal ToU",
       "tariff_class": "business",
+      "closed_to_new_customers": false,
       "tariff_type": "tou",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -378,14 +401,14 @@
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.25155,
-          "start_time": "16:00",
-          "end_time": "20:00",
+          "start": "16:00",
+          "end": "20:00",
           "days": "weekdays",
           "public_holidays": "excluded",
-          "season": "high",
-          "season_months": [
+          "months": [
             1,
             2,
             3,
@@ -394,14 +417,14 @@
           ]
         },
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.16912,
-          "start_time": "16:00",
-          "end_time": "20:00",
+          "start": "16:00",
+          "end": "20:00",
           "days": "weekdays",
           "public_holidays": "excluded",
-          "season": "low",
-          "season_months": [
+          "months": [
             4,
             5,
             6,
@@ -412,22 +435,24 @@
           ]
         },
         {
-          "period_name": "solar_soak",
+          "circuit": "general",
+          "period": "solar_soak",
           "rate": 0.0517,
-          "start_time": "10:00",
-          "end_time": "14:00",
+          "start": "10:00",
+          "end": "14:00",
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         },
         {
-          "period_name": "off_peak",
+          "circuit": "general",
+          "period": "off_peak",
           "rate": 0.13442,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -437,6 +462,7 @@
       "code": "N92",
       "name": "General Supply Demand",
       "tariff_class": "business",
+      "closed_to_new_customers": false,
       "tariff_type": "tou_demand",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -452,6 +478,9 @@
           "period": "peak",
           "rate": 7.254,
           "unit": "kW",
+          "measurement_method": "30min_max",
+          "peak_measured_over": "month",
+          "billed_months": null,
           "start": "16:00",
           "end": "20:00",
           "days": "weekdays",
@@ -462,14 +491,15 @@
             3,
             11,
             12
-          ],
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          ]
         },
         {
           "period": "peak",
           "rate": 3.576,
           "unit": "kW",
+          "measurement_method": "30min_max",
+          "peak_measured_over": "month",
+          "billed_months": null,
           "start": "16:00",
           "end": "20:00",
           "days": "weekdays",
@@ -482,29 +512,29 @@
             8,
             9,
             10
-          ],
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          ]
         }
       ],
       "rates": [
         {
-          "period_name": "solar_soak",
+          "circuit": "general",
+          "period": "solar_soak",
           "rate": 0.0517,
-          "start_time": "10:00",
-          "end_time": "14:00",
+          "start": "10:00",
+          "end": "14:00",
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         },
         {
-          "period_name": "anytime",
+          "circuit": "general",
+          "period": "anytime",
           "rate": 0.1281,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -514,6 +544,7 @@
       "code": "N93",
       "name": "General Supply Demand Transitional",
       "tariff_class": "business",
+      "closed_to_new_customers": false,
       "tariff_type": "tou_demand",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -529,6 +560,9 @@
           "period": "peak",
           "rate": 6.528,
           "unit": "kW",
+          "measurement_method": "30min_max",
+          "peak_measured_over": "month",
+          "billed_months": null,
           "start": "16:00",
           "end": "20:00",
           "days": "weekdays",
@@ -539,14 +573,15 @@
             3,
             11,
             12
-          ],
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          ]
         },
         {
           "period": "peak",
           "rate": 3.219,
           "unit": "kW",
+          "measurement_method": "30min_max",
+          "peak_measured_over": "month",
+          "billed_months": null,
           "start": "16:00",
           "end": "20:00",
           "days": "weekdays",
@@ -559,29 +594,29 @@
             8,
             9,
             10
-          ],
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          ]
         }
       ],
       "rates": [
         {
-          "period_name": "solar_soak",
+          "circuit": "general",
+          "period": "solar_soak",
           "rate": 0.0517,
-          "start_time": "10:00",
-          "end_time": "14:00",
+          "start": "10:00",
+          "end": "14:00",
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         },
         {
-          "period_name": "anytime",
+          "circuit": "general",
+          "period": "anytime",
           "rate": 0.1333,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -591,6 +626,7 @@
       "code": "N19",
       "name": "LV Seasonal ToU Demand",
       "tariff_class": "business",
+      "closed_to_new_customers": false,
       "tariff_type": "tou_demand",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -606,6 +642,9 @@
           "period": "peak",
           "rate": 15.933,
           "unit": "kVA",
+          "measurement_method": "30min_max",
+          "peak_measured_over": "month",
+          "billed_months": null,
           "start": "16:00",
           "end": "20:00",
           "days": "weekdays",
@@ -616,14 +655,15 @@
             3,
             11,
             12
-          ],
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          ]
         },
         {
           "period": "peak",
           "rate": 14.499,
           "unit": "kVA",
+          "measurement_method": "30min_max",
+          "peak_measured_over": "month",
+          "billed_months": null,
           "start": "16:00",
           "end": "20:00",
           "days": "weekdays",
@@ -636,21 +676,19 @@
             8,
             9,
             10
-          ],
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          ]
         }
       ],
       "rates": [
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.06102,
-          "start_time": "16:00",
-          "end_time": "20:00",
+          "start": "16:00",
+          "end": "20:00",
           "days": "weekdays",
           "public_holidays": "excluded",
-          "season": "high",
-          "season_months": [
+          "months": [
             1,
             2,
             3,
@@ -659,14 +697,14 @@
           ]
         },
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.05528,
-          "start_time": "16:00",
-          "end_time": "20:00",
+          "start": "16:00",
+          "end": "20:00",
           "days": "weekdays",
           "public_holidays": "excluded",
-          "season": "low",
-          "season_months": [
+          "months": [
             4,
             5,
             6,
@@ -677,13 +715,14 @@
           ]
         },
         {
-          "period_name": "off_peak",
+          "circuit": "general",
+          "period": "off_peak",
           "rate": 0.04243,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -693,6 +732,7 @@
       "code": "N29",
       "name": "HV Seasonal ToU Demand",
       "tariff_class": "business",
+      "closed_to_new_customers": false,
       "tariff_type": "tou_demand",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -708,6 +748,9 @@
           "period": "peak",
           "rate": 12.588,
           "unit": "kVA",
+          "measurement_method": "30min_max",
+          "peak_measured_over": "month",
+          "billed_months": null,
           "start": "16:00",
           "end": "20:00",
           "days": "weekdays",
@@ -718,14 +761,15 @@
             3,
             11,
             12
-          ],
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          ]
         },
         {
           "period": "peak",
           "rate": 12.42,
           "unit": "kVA",
+          "measurement_method": "30min_max",
+          "peak_measured_over": "month",
+          "billed_months": null,
           "start": "16:00",
           "end": "20:00",
           "days": "weekdays",
@@ -738,21 +782,19 @@
             8,
             9,
             10
-          ],
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          ]
         }
       ],
       "rates": [
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.02941,
-          "start_time": "16:00",
-          "end_time": "20:00",
+          "start": "16:00",
+          "end": "20:00",
           "days": "weekdays",
           "public_holidays": "excluded",
-          "season": "high",
-          "season_months": [
+          "months": [
             1,
             2,
             3,
@@ -761,14 +803,14 @@
           ]
         },
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.02873,
-          "start_time": "16:00",
-          "end_time": "20:00",
+          "start": "16:00",
+          "end": "20:00",
           "days": "weekdays",
           "public_holidays": "excluded",
-          "season": "low",
-          "season_months": [
+          "months": [
             4,
             5,
             6,
@@ -779,13 +821,14 @@
           ]
         },
         {
-          "period_name": "off_peak",
+          "circuit": "general",
+          "period": "off_peak",
           "rate": 0.02723,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -795,6 +838,7 @@
       "code": "N39",
       "name": "ST Seasonal ToU Demand",
       "tariff_class": "business",
+      "closed_to_new_customers": false,
       "tariff_type": "tou_demand",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -810,6 +854,9 @@
           "period": "peak",
           "rate": 11.22,
           "unit": "kVA",
+          "measurement_method": "30min_max",
+          "peak_measured_over": "month",
+          "billed_months": null,
           "start": "16:00",
           "end": "20:00",
           "days": "weekdays",
@@ -820,14 +867,15 @@
             3,
             11,
             12
-          ],
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          ]
         },
         {
           "period": "peak",
           "rate": 11.061,
           "unit": "kVA",
+          "measurement_method": "30min_max",
+          "peak_measured_over": "month",
+          "billed_months": null,
           "start": "16:00",
           "end": "20:00",
           "days": "weekdays",
@@ -840,21 +888,19 @@
             8,
             9,
             10
-          ],
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          ]
         }
       ],
       "rates": [
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.0233,
-          "start_time": "16:00",
-          "end_time": "20:00",
+          "start": "16:00",
+          "end": "20:00",
           "days": "weekdays",
           "public_holidays": "excluded",
-          "season": "high",
-          "season_months": [
+          "months": [
             1,
             2,
             3,
@@ -863,14 +909,14 @@
           ]
         },
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.02266,
-          "start_time": "16:00",
-          "end_time": "20:00",
+          "start": "16:00",
+          "end": "20:00",
           "days": "weekdays",
           "public_holidays": "excluded",
-          "season": "low",
-          "season_months": [
+          "months": [
             4,
             5,
             6,
@@ -881,13 +927,14 @@
           ]
         },
         {
-          "period_name": "off_peak",
+          "circuit": "general",
+          "period": "off_peak",
           "rate": 0.02124,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -897,6 +944,7 @@
       "code": "N99",
       "name": "Unmetered Supply",
       "tariff_class": "business",
+      "closed_to_new_customers": false,
       "tariff_type": "flat",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -909,13 +957,14 @@
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "anytime",
+          "circuit": "general",
+          "period": "anytime",
           "rate": 0.13328,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []

@@ -10,6 +10,7 @@ VERSION = (BASE_DIR / "VERSION").read_text(encoding="utf-8").strip()
 # Databases, built by seed/build_db.py
 V1_DB_PATH = DATA_DIR / "v1.db"
 V1_DATABASE_URL = os.getenv("V1_DATABASE_URL", f"sqlite:///{V1_DB_PATH}")
+V2_DB_PATH = DATA_DIR / "v2.db"
 
 # Auth
 JWT_SECRET = os.getenv("JWT_SECRET", "dev-secret-change-me")
