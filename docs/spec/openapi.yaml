@@ -1,0 +1,986 @@
+openapi: 3.1.0
+info:
+  title: Tariff Data Service
+  version: 0.15.0
+  summary: Australian electricity network tariffs, as the distributors publish them.
+  license:
+    name: MIT
+    identifier: MIT
+  contact:
+    name: Open Energy Collective
+    url: https://openenergy.org.au
+    email: info@openenergy.org.au
+  description: |
+    Network tariffs for Australian homes and businesses: what a distributor charges to use
+    its network, by time of day, by peak demand and for solar exports. Read from each
+    distributor's approved price list. Free, with no account or key.
+
+    These are **network** prices, excluding GST. A retailer's bill adds wholesale energy,
+    its own charges and GST.
+
+    ## How the data fits together
+
+    ```
+    Distributor (DNSP)                    ausnet
+    └─ Tariff                             NEE19
+       └─ Version, by date                from 2026-07-01
+          ├─ daily_supply_charge          $ per day, whatever is used
+          ├─ rates[]                      $ per kWh used
+          ├─ demand_charges[]             $ per kW or kVA of peak demand, per month
+          └─ exports[]                    $ per kWh sent to the grid, earned or charged
+    ```
+
+    There are two ways to read a tariff:
+
+    | You want | Call | You get |
+    |---|---|---|
+    | Everything a tariff can charge | `/tariffs/{dnsp}/{code}` | Every price, each with when it applies |
+    | What applies at one moment | `/calculate/current-rate` | The same lists, holding only the prices for that moment |
+
+    ## When a price applies
+
+    Every entry in `rates`, `demand_charges` and `exports` says when it applies with the same
+    five fields. All five must match.
+
+    | Field | Meaning | `null` means |
+    |---|---|---|
+    | `start`, `end` | Time of day, `HH:MM`. `start` is included, `end` is not | All day. Both are null together |
+    | `days` | Every day, weekdays or weekends | Never null |
+    | `public_holidays` | What a public holiday does to a weekday or weekend price | The price applies every day, so holidays change nothing |
+    | `months` | Months of the year, 1 to 12 | Every month |
+
+    - **Past midnight:** when `end` is earlier than `start`, the price runs overnight. `21:00`
+      to `07:00` covers 9 pm to midnight and midnight to 7 am. Each part is judged on its own
+      date. An `end` of `00:00` is midnight at the end of the day.
+    - **Timed rates win:** in `rates`, an all-day rate is the price for every moment no timed
+      rate of the same circuit covers. This is how a price list's "all other times" is held.
+    - **Which clock:** times, days, months and holidays are read on the tariff's `time_basis`
+      clock.
+
+    ## Glossary
+
+    | Term | Meaning |
+    |---|---|
+    | DNSP | Distribution network service provider: the company that owns the poles and wires |
+    | Tariff | One set of network prices, named by the code on a bill or price list |
+    | Version | A tariff's prices for a range of dates. New prices, usually each 1 July, are a new version |
+    | In effect | The version whose dates cover a given day, on the distributor's local date |
+    | Rate | A price. In `rates` it is $ per kWh used |
+    | Period | The distributor's label for a price, such as `peak`. It is a name, not a length of time |
+    | Circuit | The wiring a rate applies to: the general supply, or a separately wired controlled load |
+    | Demand | How fast electricity is used, in kW or kVA, as opposed to how much, in kWh |
+    | Demand charge | A monthly price on the highest demand reached inside a set window |
+    | Export credit | Money earned for each kWh sent to the grid |
+    | Export charge | Money charged for each kWh sent to the grid, above any allowance |
+    | Allowance | Exports that are free of the export charge |
+
+    ## Relying on this API
+
+    - Every field listed as required is always present. A field with nothing to say is `null`,
+      and a list with nothing in it is `[]`.
+    - New fields, new tariffs and **new enum values** can appear in a minor release. Ignore
+      fields you do not know, and treat an unknown enum value as unsupported, not as an error
+      in the whole response. Removing or renaming one needs a new version of the API.
+    - Codes of distributors and tariffs are data, not enums: list them from the API.
+
+    ## Rate limit
+
+    20 requests a minute to each path, for each IP address. `/tariffs/energex` and
+    `/tariffs/ausgrid` are two paths. Past the limit the answer is `429`, with a
+    `Retry-After` header giving the seconds to wait.
+
+    ## Known limits
+
+    - AusNet NASN12 states its demand window in "ADST" and is served as local time.
+    - Essential Energy's Far West meters on Eastern Standard Time, and its Type 5 meters on
+      summer time, are not modelled: their windows are served as local time.
+    - The size of a consumption block (`block_1`) is not held. Read it from `source_url`.
+servers:
+  - url: https://api.openenergy.org.au
+tags:
+  - name: Distributors
+    description: The companies whose tariffs are held.
+  - name: Tariffs
+    description: Every price of a tariff, and when each applies.
+  - name: Calculate
+    description: What applies at a moment or over a range, and what a peak demand costs.
+  - name: Service
+    description: Whether the service is up, and which release it runs.
+
+paths:
+  /api/v2/dnsps:
+    get:
+      operationId: listDnsps
+      tags: [Distributors]
+      summary: List distributors
+      description: Every distributor held, ordered by code.
+      responses:
+        "200":
+          description: The distributors.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: "#/components/schemas/Dnsp"}
+              examples:
+                two:
+                  summary: Two of the distributors
+                  value:
+                    - {code: ausnet, name: AusNet Services, state: VIC, timezone: Australia/Melbourne, tariff_count: 16}
+                    - {code: endeavour, name: Endeavour Energy, state: NSW, timezone: Australia/Sydney, tariff_count: 15}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+
+  /api/v2/tariffs/{dnsp}:
+    get:
+      operationId: listTariffs
+      tags: [Tariffs]
+      summary: List a distributor's tariffs
+      description: |
+        The distributor's tariffs in effect today, on its local date, ordered by code. Summaries
+        only: call `/tariffs/{dnsp}/{code}` for prices.
+      parameters:
+        - {$ref: "#/components/parameters/DnspPath"}
+      responses:
+        "200":
+          description: The tariffs in effect today.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: "#/components/schemas/TariffSummary"}
+              examples:
+                endeavour:
+                  summary: Two Endeavour Energy tariffs
+                  value:
+                    - {code: N61, name: Prosumer, tariff_type: export, tariff_class: residential, closed_to_new_customers: false, effective_from: "2026-07-01", effective_to: null}
+                    - {code: N73, name: Residential Demand Transitional, tariff_type: tou_demand, tariff_class: residential, closed_to_new_customers: false, effective_from: "2026-07-01", effective_to: null}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+
+  /api/v2/tariffs/{dnsp}/{code}:
+    get:
+      operationId: getTariff
+      tags: [Tariffs]
+      summary: Get a tariff's prices
+      description: |
+        Every price of the version in effect today, on the distributor's local date, each with
+        when it applies.
+      parameters:
+        - {$ref: "#/components/parameters/DnspPath"}
+        - {$ref: "#/components/parameters/CodePath"}
+      responses:
+        "200":
+          description: The version in effect today.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Tariff"}
+              examples:
+                demand:
+                  summary: Time of use with a demand charge (Energex 3900)
+                  description: |
+                    Three rates cover the day. A demand charge of $7 a month applies to each kW
+                    of the highest demand between 4 pm and 9 pm.
+                  value:
+                    dnsp: energex
+                    code: "3900"
+                    name: Residential ToU Demand & Energy
+                    tariff_type: tou_demand
+                    tariff_class: residential
+                    closed_to_new_customers: false
+                    effective_from: "2026-07-01"
+                    effective_to: null
+                    prices_expected_until: "2027-07-01"
+                    time_basis: local
+                    daily_supply_charge: 0.574
+                    rates:
+                      - {circuit: general, period: peak, rate: 0.02533, start: "16:00", end: "21:00", days: all, public_holidays: null, months: null}
+                      - {circuit: general, period: shoulder, rate: 0.06069, start: "21:00", end: "11:00", days: all, public_holidays: null, months: null}
+                      - {circuit: general, period: off_peak, rate: 0.00434, start: "11:00", end: "16:00", days: all, public_holidays: null, months: null}
+                    demand_charges:
+                      - {period: peak, rate: 7.0, unit: kW, measurement_method: 30min_avg, peak_measured_over: month, billed_months: null, start: "16:00", end: "21:00", days: all, public_holidays: null, months: null}
+                    exports: []
+                    source_url: https://www.energex.com.au/__data/assets/excel_doc/0010/1985968/Energex-2026-27-Network-Price-List-Updated-for-Sch-8.xlsx
+                    last_verified: "2026-11-10T00:00:00+10:00"
+                two_circuits:
+                  summary: Two circuits under one code (AusNet NEE19)
+                  description: |
+                    The home pays one rate at all times, and a separately wired load pays a
+                    lower one. Each circuit is priced on its own.
+                  value:
+                    dnsp: ausnet
+                    code: NEE19
+                    name: Residential Single Rate & Dedicated Circuit 24hr
+                    tariff_type: flat
+                    tariff_class: residential
+                    closed_to_new_customers: false
+                    effective_from: "2026-07-01"
+                    effective_to: null
+                    prices_expected_until: "2027-07-01"
+                    time_basis: local
+                    daily_supply_charge: 0.3981
+                    rates:
+                      - {circuit: general, period: anytime, rate: 0.1343, start: null, end: null, days: all, public_holidays: null, months: null}
+                      - {circuit: controlled_load, period: anytime, rate: 0.049, start: null, end: null, days: all, public_holidays: null, months: null}
+                    demand_charges: []
+                    exports: []
+                    source_url: https://cdn.prod.website-files.com/6b2858e34106368f1b507709/6b2a033c0062de4eebfc5b67_AusNet%20-%20Network%20Tariff%20Schedule%202026-27%20-%2020260515.xlsx
+                    last_verified: "2027-01-01T00:00:00+11:00"
+                exports:
+                  summary: Export credits and a charge (Endeavour N61)
+                  description: |
+                    An export-only tariff, taken beside a usage tariff. Exports earn a credit
+                    from 4 pm to 8 pm on working days, at a higher rate from November to March.
+                    Exports from 10 am to 2 pm are charged, after 730 kWh free each quarter.
+                  value:
+                    dnsp: endeavour
+                    code: N61
+                    name: Prosumer
+                    tariff_type: export
+                    tariff_class: residential
+                    closed_to_new_customers: false
+                    effective_from: "2026-07-01"
+                    effective_to: null
+                    prices_expected_until: "2027-07-01"
+                    time_basis: local
+                    daily_supply_charge: 0.0
+                    rates: []
+                    demand_charges: []
+                    exports:
+                      - {kind: credit, rate: 0.11713, allowance: null, start: "16:00", end: "20:00", days: weekdays, public_holidays: excluded, months: [1, 2, 3, 11, 12]}
+                      - {kind: credit, rate: 0.0347, allowance: null, start: "16:00", end: "20:00", days: weekdays, public_holidays: excluded, months: [4, 5, 6, 7, 8, 9, 10]}
+                      - {kind: charge, rate: 0.0186, allowance: {kwh: 730.0, per: quarter, rollover: none}, start: "10:00", end: "14:00", days: all, public_holidays: null, months: null}
+                    source_url: https://www.endeavourenergy.com.au/about/corporate-information/how-were-regulated/information-for-retailers
+                    last_verified: "2027-01-01T00:00:00+11:00"
+        "404": {$ref: "#/components/responses/NotFound"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+
+  /api/v2/tariffs/{dnsp}/{code}/history:
+    get:
+      operationId: getTariffHistory
+      tags: [Tariffs]
+      summary: Get every version of a tariff
+      description: |
+        Every version held, past, present and future, newest `effective_from` first. Use it to
+        price a date other than today.
+      parameters:
+        - {$ref: "#/components/parameters/DnspPath"}
+        - {$ref: "#/components/parameters/CodePath"}
+      responses:
+        "200":
+          description: The versions, newest first.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: "#/components/schemas/Tariff"}
+              examples:
+                two_versions:
+                  summary: Two years of prices (AusNet NEE11, the older year illustrative)
+                  description: |
+                    New prices started on 1 July 2026, so the 2025-26 version ends there: its
+                    `effective_to` is the next version's `effective_from`. For 30 June 2026 use
+                    the second entry, and for 1 July 2026 the first.
+
+                    **The 2025-26 prices are illustrative, not AusNet's.** They are the 2026-27
+                    prices scaled by the change in a typical home's yearly network cost, $901.17
+                    to $822.79, in the AER's 2026-27 stakeholder report.
+                  value:
+                    - dnsp: ausnet
+                      code: NEE11
+                      name: Residential Single Rate
+                      tariff_type: flat
+                      tariff_class: residential
+                      closed_to_new_customers: false
+                      effective_from: "2026-07-01"
+                      effective_to: null
+                      prices_expected_until: "2027-07-01"
+                      time_basis: local
+                      daily_supply_charge: 0.3981
+                      rates:
+                        - {circuit: general, period: anytime, rate: 0.1343, start: null, end: null, days: all, public_holidays: null, months: null}
+                      demand_charges: []
+                      exports: []
+                      source_url: https://cdn.prod.website-files.com/6b2858e34106368f1b507709/6b2a033c0062de4eebfc5b67_AusNet%20-%20Network%20Tariff%20Schedule%202026-27%20-%2020260515.xlsx
+                      last_verified: "2026-07-21T00:00:00+10:00"
+                    - dnsp: ausnet
+                      code: NEE11
+                      name: Residential Single Rate
+                      tariff_type: flat
+                      tariff_class: residential
+                      closed_to_new_customers: false
+                      effective_from: "2025-07-01"
+                      effective_to: "2026-07-01"
+                      prices_expected_until: "2026-07-01"
+                      time_basis: local
+                      daily_supply_charge: 0.436
+                      rates:
+                        - {circuit: general, period: anytime, rate: 0.14709, start: null, end: null, days: all, public_holidays: null, months: null}
+                      demand_charges: []
+                      exports: []
+                      source_url: null
+                      last_verified: null
+        "404": {$ref: "#/components/responses/NotFound"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+
+  /api/v2/calculate/current-rate:
+    get:
+      operationId: getCurrentRate
+      tags: [Calculate]
+      summary: Get the prices that apply at a moment
+      description: |
+        The prices of a tariff that apply at `datetime`, in the same lists and with the same
+        fields as `/tariffs/{dnsp}/{code}`. The version in effect on that local date is used.
+
+        - `rates` holds one entry for each circuit with a rate at that moment. A tariff priced
+          by consumption block gives every block, since the one that applies depends on how much
+          has been used. It is empty for an export-only tariff, and a circuit is left out while
+          it is not supplied.
+        - `demand_charges` holds every charge billed in that month, each with `active` saying
+          whether `datetime` is inside its window.
+        - `exports` holds at most one credit and one charge. The service does not know how much
+          has been exported, so track any `allowance` yourself.
+      parameters:
+        - {$ref: "#/components/parameters/DnspQuery"}
+        - {$ref: "#/components/parameters/TariffQuery"}
+        - name: datetime
+          in: query
+          required: true
+          description: |
+            The moment to price, ISO 8601. Without a UTC offset it is read as the distributor's
+            local time. Send `+` as `%2B`.
+          schema: {type: string}
+          example: "2027-01-13T17:00:00+11:00"
+      responses:
+        "200":
+          description: The prices that apply.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/CurrentRate"}
+              examples:
+                demand_window:
+                  summary: Inside a demand window (Energex 3900, Wednesday 5 pm)
+                  value:
+                    dnsp: energex
+                    tariff: "3900"
+                    datetime: "2027-01-13T17:00:00+10:00"
+                    rates:
+                      - {circuit: general, period: peak, rate: 0.02533, start: "16:00", end: "21:00", days: all, public_holidays: null, months: null}
+                    demand_charges:
+                      - {active: true, period: peak, rate: 7.0, unit: kW, measurement_method: 30min_avg, peak_measured_over: month, billed_months: null, start: "16:00", end: "21:00", days: all, public_holidays: null, months: null}
+                    exports: []
+                two_circuits:
+                  summary: Two circuits (AusNet NEE19)
+                  value:
+                    dnsp: ausnet
+                    tariff: NEE19
+                    datetime: "2027-01-13T17:00:00+11:00"
+                    rates:
+                      - {circuit: general, period: anytime, rate: 0.1343, start: null, end: null, days: all, public_holidays: null, months: null}
+                      - {circuit: controlled_load, period: anytime, rate: 0.049, start: null, end: null, days: all, public_holidays: null, months: null}
+                    demand_charges: []
+                    exports: []
+                export_credit:
+                  summary: Exports earn a credit (Endeavour N61, Wednesday 5 pm in January)
+                  value:
+                    dnsp: endeavour
+                    tariff: N61
+                    datetime: "2027-01-13T17:00:00+11:00"
+                    rates: []
+                    demand_charges: []
+                    exports:
+                      - {kind: credit, rate: 0.11713, allowance: null, start: "16:00", end: "20:00", days: weekdays, public_holidays: excluded, months: [1, 2, 3, 11, 12]}
+                export_charge:
+                  summary: Exports are charged (Endeavour N61, Saturday noon)
+                  value:
+                    dnsp: endeavour
+                    tariff: N61
+                    datetime: "2027-01-16T12:00:00+11:00"
+                    rates: []
+                    demand_charges: []
+                    exports:
+                      - {kind: charge, rate: 0.0186, allowance: {kwh: 730.0, per: quarter, rollover: none}, start: "10:00", end: "14:00", days: all, public_holidays: null, months: null}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+
+  /api/v2/calculate/demand-surcharge:
+    get:
+      operationId: getDemandSurcharge
+      tags: [Calculate]
+      summary: Price a peak demand
+      description: |
+        What a peak demand costs for a month, and the same cost spread over each kWh that could
+        be used in the demand window. Uses the highest-rate demand charge of the version in
+        effect today. A tariff with no demand charge gives `400`.
+      parameters:
+        - {$ref: "#/components/parameters/DnspQuery"}
+        - {$ref: "#/components/parameters/TariffQuery"}
+        - name: peak_demand
+          in: query
+          required: true
+          description: The month's peak demand, in the charge's own unit, kW or kVA.
+          schema: {type: number, minimum: 0}
+          example: 4.5
+      responses:
+        "200":
+          description: The cost of that peak.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/DemandSurcharge"}
+              examples:
+                energex:
+                  summary: A 4.5 kW peak on Energex 3900
+                  value: {dnsp: energex, tariff: "3900", peak_demand: 4.5, unit: kW, rate: 7.0, monthly_charge: 31.5, window_hours_per_month: 150.0, surcharge_per_kwh: 0.04667}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+
+  /api/v2/calculate/demand-windows:
+    get:
+      operationId: getDemandWindows
+      tags: [Calculate]
+      summary: List demand windows in a date range
+      description: |
+        When a tariff's demand charges measure demand between `start` and `end`, as actual
+        dates and times, with weekends, seasons and public holidays already applied. The range
+        is at most 31 days. Each local date uses the version in effect on that date, and a date
+        with no version gives `404`.
+
+        - `windows` answers "when should I avoid high demand?": one merged timeline. Where
+          charges overlap, the highest rate is given.
+        - `charges` answers "what is each charge measuring?": each charge with its own windows.
+
+        Every window includes its `start` and not its `end`, and is cut to the range.
+      parameters:
+        - {$ref: "#/components/parameters/DnspQuery"}
+        - {$ref: "#/components/parameters/TariffQuery"}
+        - name: start
+          in: query
+          required: true
+          description: Start of the range, ISO 8601 with a UTC offset. Send `+` as `%2B`.
+          schema: {type: string}
+          example: "2027-01-13T00:00:00+10:00"
+        - name: end
+          in: query
+          required: true
+          description: End of the range, ISO 8601 with a UTC offset. After `start`, by at most 31 days.
+          schema: {type: string}
+          example: "2027-01-15T00:00:00+10:00"
+      responses:
+        "200":
+          description: The windows in the range.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/DemandWindows"}
+              examples:
+                two_days:
+                  summary: Two days of Energex 3900
+                  value:
+                    dnsp: energex
+                    tariff: "3900"
+                    start: "2027-01-13T00:00:00+10:00"
+                    end: "2027-01-15T00:00:00+10:00"
+                    windows:
+                      - {start: "2027-01-13T16:00:00+10:00", end: "2027-01-13T21:00:00+10:00", rate: 7.0}
+                      - {start: "2027-01-14T16:00:00+10:00", end: "2027-01-14T21:00:00+10:00", rate: 7.0}
+                    charges:
+                      - period: peak
+                        rate: 7.0
+                        unit: kW
+                        measurement_method: 30min_avg
+                        peak_measured_over: month
+                        months: null
+                        billed_months: null
+                        windows:
+                          - {start: "2027-01-13T16:00:00+10:00", end: "2027-01-13T21:00:00+10:00"}
+                          - {start: "2027-01-14T16:00:00+10:00", end: "2027-01-14T21:00:00+10:00"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+
+  /api/v2/health:
+    get:
+      operationId: getHealth
+      tags: [Service]
+      summary: Check the service
+      description: Answers when the service is up, with the release it runs.
+      responses:
+        "200":
+          description: The service is up.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Health"}
+              examples:
+                up: {summary: The service is up, value: {status: ok, service: oec-tariff-service, version: 0.15.0}}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+
+components:
+  parameters:
+    DnspPath:
+      name: dnsp
+      in: path
+      required: true
+      description: Distributor code, from `/dnsps`.
+      schema: {type: string}
+      example: energex
+    CodePath:
+      name: code
+      in: path
+      required: true
+      description: Tariff code, from `/tariffs/{dnsp}`.
+      schema: {type: string}
+      example: "3900"
+    DnspQuery:
+      name: dnsp
+      in: query
+      required: true
+      description: Distributor code, from `/dnsps`.
+      schema: {type: string}
+      example: energex
+    TariffQuery:
+      name: tariff
+      in: query
+      required: true
+      description: Tariff code, from `/tariffs/{dnsp}`.
+      schema: {type: string}
+      example: "3900"
+
+  responses:
+    BadRequest:
+      description: A parameter is missing or cannot be used. `detail` names it.
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+          examples:
+            datetime: {summary: Unreadable datetime, value: {detail: "datetime: 'yesterday' is not an ISO 8601 datetime"}}
+    NotFound:
+      description: No such distributor or tariff, or no version in effect on the date.
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+          examples:
+            tariff: {summary: Unknown tariff, value: {detail: "Tariff 'X1' not found for DNSP 'energex'"}}
+    TooManyRequests:
+      description: Over 20 requests in a minute to this path from this IP address.
+      headers:
+        Retry-After:
+          description: Seconds to wait before the next request.
+          schema: {type: integer, minimum: 0}
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+          examples:
+            limit: {summary: Over the limit, value: {detail: "Rate limit exceeded: 20 per 1 minute"}}
+
+  schemas:
+    # Enums. Every value is explained as "- `value`: meaning", which a test checks.
+    State:
+      type: string
+      description: |
+        State or territory. It sets the public holidays used.
+        - `ACT`: Australian Capital Territory
+        - `NSW`: New South Wales
+        - `NT`: Northern Territory
+        - `QLD`: Queensland
+        - `SA`: South Australia
+        - `TAS`: Tasmania
+        - `VIC`: Victoria
+        - `WA`: Western Australia
+      enum: [ACT, NSW, NT, QLD, SA, TAS, VIC, WA]
+    TariffType:
+      type: string
+      description: |
+        How the tariff prices usage. It does not say whether exports are priced too: read
+        `exports` for that.
+        - `flat`: one rate at all times, or one rate for each consumption block
+        - `tou`: time of use, with rates that change through the day
+        - `demand`: a demand charge, with one usage rate at all times
+        - `tou_demand`: a demand charge, with time of use rates
+        - `controlled_load`: a separately wired load only
+        - `export`: exports only, taken beside a main tariff
+      enum: [flat, tou, demand, tou_demand, controlled_load, export]
+    TariffClass:
+      type: string
+      description: |
+        Who the price list offers the tariff to.
+        - `residential`: homes
+        - `business`: small and medium businesses
+        - `large`: large businesses
+      enum: [residential, business, large]
+    TimeBasis:
+      type: string
+      description: |
+        The clock every time, day, month and holiday of the tariff is read on.
+        - `local`: local time, which moves with daylight saving where the state has it
+        - `standard`: standard time all year. During daylight saving, 16:00 standard is 17:00 on
+          a wall clock
+      enum: [local, standard]
+    Circuit:
+      type: string
+      description: |
+        The wiring a rate applies to. Circuits are metered and priced apart, so a tariff can
+        have a rate for each at the same moment.
+        - `general`: the main supply, which everything uses unless it is wired apart
+        - `controlled_load`: a separately wired load, such as hot water, which the distributor
+          may supply for only part of the day
+      enum: [general, controlled_load]
+    Period:
+      type: string
+      description: |
+        The distributor's label for a price. It is a name to show, not a ranking: a few tariffs
+        price their `peak` below their `shoulder`. Compare `rate` to find the cheapest.
+        - `peak`: the distributor's peak period, usually the evening
+        - `shoulder`: a period between peak and off-peak
+        - `off_peak`: a period of low network use, usually overnight
+        - `solar_soak`: a cheap period in the middle of the day, when solar output is high.
+          Distributors also call it a saver or solar sponge period
+        - `anytime`: no time of use label. The circuit has one rate, or one rate outside its
+          `solar_soak` period
+        - `block_1`: the first block of consumption, up to a limit the price list sets
+        - `block_2`: consumption above the first block
+      enum: [peak, shoulder, off_peak, solar_soak, anytime, block_1, block_2]
+    Days:
+      type: string
+      description: |
+        The days a price applies.
+        - `all`: every day
+        - `weekdays`: Monday to Friday
+        - `weekends`: Saturday and Sunday
+      enum: [all, weekdays, weekends]
+    PublicHolidays:
+      type: string
+      description: |
+        What a state-wide public holiday does to a weekday or weekend price.
+        - `included`: the price keeps its usual days, and a weekend price also applies on a
+          holiday that falls on a weekday
+        - `excluded`: the price does not apply on a holiday
+        - `calendar`: holidays change nothing. Only the day of the week counts
+      enum: [included, excluded, calendar]
+    DemandUnit:
+      type: string
+      description: |
+        The unit demand is measured and billed in.
+        - `kW`: real power
+        - `kVA`: apparent power, which is equal to or higher than the kW
+      enum: [kW, kVA]
+    MeasurementMethod:
+      type: string
+      description: |
+        How the month's peak demand is found from the demand inside the window.
+        - `30min_avg`: average each 30-minute interval, then take the highest
+        - `30min_max`: take the highest demand recorded in any 30-minute interval
+        - `monthly_peak`: take the month's highest demand. The price list names no interval
+        - `daily_window_avg`: average the whole window each day, then take the highest day
+      enum: [30min_avg, 30min_max, monthly_peak, daily_window_avg]
+    PeakMeasuredOver:
+      type: string
+      description: |
+        How far back the billed peak is taken from.
+        - `month`: the billing month, so each month starts again
+        - `rolling_12_months`: the last 12 months, so one high peak is billed for a year
+      enum: [month, rolling_12_months]
+    ExportKind:
+      type: string
+      description: |
+        Whether an export price is earned or paid.
+        - `credit`: the customer earns `rate` for each kWh exported
+        - `charge`: the customer pays `rate` for each kWh exported above the `allowance`
+      enum: [credit, charge]
+    AllowancePer:
+      type: string
+      description: |
+        The time the free amount covers.
+        - `day`: each day
+        - `quarter`: each billing quarter
+        - `year`: each year
+      enum: [day, quarter, year]
+    AllowanceRollover:
+      type: string
+      description: |
+        What happens to free exports that are not used.
+        - `none`: they are lost at the end of each `per`
+        - `billing_period`: they are pooled over the billing period. 9 kWh a day is 270 kWh over
+          a 30-day bill, used on any of its days
+        - `billing_period_like_days`: they are pooled over the billing period, but only between
+          days of the same kind, such as weekdays with weekdays
+      enum: [none, billing_period, billing_period_like_days]
+
+    # Entities.
+    Dnsp:
+      type: object
+      description: A distributor.
+      required: [code, name, state, timezone, tariff_count]
+      properties:
+        code: {type: string, description: "The code used in every other call, such as `energex`."}
+        name: {type: string, description: The distributor's name.}
+        state: {$ref: "#/components/schemas/State", description: The state or territory it serves.}
+        timezone: {type: string, description: "IANA timezone of its local time, such as `Australia/Brisbane`."}
+        tariff_count: {type: integer, minimum: 0, description: "How many tariffs are in effect today: the length of `/tariffs/{dnsp}`."}
+
+    TariffSummary:
+      type: object
+      description: What a tariff is, without its prices.
+      required: [code, name, tariff_type, tariff_class, closed_to_new_customers, effective_from, effective_to]
+      properties:
+        code: {type: string, description: "The network tariff code, as printed in the price list."}
+        name: {type: string, description: The tariff's name in the price list.}
+        tariff_type: {$ref: "#/components/schemas/TariffType", description: How the tariff prices usage.}
+        tariff_class: {$ref: "#/components/schemas/TariffClass", description: Who it is offered to.}
+        closed_to_new_customers: {type: boolean, description: "True when only customers already on the tariff can stay on it."}
+        effective_from: {type: string, format: date, description: "The version's first day, on the distributor's local date."}
+        effective_to:
+          type: [string, "null"]
+          format: date
+          description: The day the next version takes over. This version does not cover it. Null for the newest version.
+
+    Tariff:
+      description: One version of a tariff, with every price and when each applies.
+      allOf:
+        - $ref: "#/components/schemas/TariffSummary"
+        - type: object
+          required: [dnsp, prices_expected_until, time_basis, daily_supply_charge, rates, demand_charges, exports, source_url, last_verified]
+          properties:
+            dnsp: {type: string, description: The distributor's code.}
+            prices_expected_until:
+              type: [string, "null"]
+              format: date
+              description: The day new prices are expected, usually 1 July. A guide only. It does not end the version.
+            time_basis: {$ref: "#/components/schemas/TimeBasis", description: The clock every time below is read on.}
+            daily_supply_charge:
+              type: [number, "null"]
+              description: Fixed charge, $ per day. Zero where the price list gives the tariff none, as for most taken beside a main tariff. Null when not known.
+            rates:
+              type: array
+              description: Usage prices. Empty for an export-only tariff.
+              items: {$ref: "#/components/schemas/Rate"}
+            demand_charges:
+              type: array
+              description: |
+                Peak demand prices, highest `rate` first. Empty when the tariff has none.
+
+                Entries with the same `period` and `months` are **one charge** whose window has
+                several parts, such as weekday and weekend hours. They share one peak and are
+                billed once: do not add their rates together.
+              items: {$ref: "#/components/schemas/DemandCharge"}
+            exports:
+              type: array
+              description: |
+                Prices for energy sent to the grid. Empty when the tariff does not price exports.
+                No two credits apply at the same moment, and no two charges do.
+              items: {$ref: "#/components/schemas/ExportPrice"}
+            source_url: {type: [string, "null"], description: Where the distributor publishes the price list these prices came from.}
+            last_verified:
+              type: [string, "null"]
+              format: date-time
+              description: When the prices were last checked against the price list.
+
+    PriceWindow:
+      type: object
+      description: When a price applies. All five fields must match.
+      required: [start, end, days, public_holidays, months]
+      properties:
+        start:
+          type: [string, "null"]
+          pattern: "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+          description: First minute, `HH:MM` on the tariff's clock. Null, with `end`, for all day.
+        end:
+          type: [string, "null"]
+          pattern: "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+          description: |
+            The time it stops, `HH:MM`, not included. Earlier than `start` when it runs past
+            midnight. Null, with `start`, for all day.
+        days: {$ref: "#/components/schemas/Days", description: The days it applies.}
+        public_holidays:
+          anyOf: [{$ref: "#/components/schemas/PublicHolidays"}, {type: "null"}]
+          description: What a public holiday does to it. Null when `days` is `all`.
+        months:
+          type: [array, "null"]
+          items: {type: integer, minimum: 1, maximum: 12}
+          minItems: 1
+          uniqueItems: true
+          description: The months it applies, 1 for January. Null for every month.
+
+    Rate:
+      description: |
+        A usage price on one circuit, and when it applies. An all-day rate applies only while no
+        timed rate of the same circuit does.
+      allOf:
+        - type: object
+          required: [circuit, period, rate]
+          properties:
+            circuit: {$ref: "#/components/schemas/Circuit", description: The wiring it applies to.}
+            period: {$ref: "#/components/schemas/Period", description: The distributor's label for it.}
+            rate: {type: number, minimum: 0, description: "$ per kWh used, excluding GST."}
+        - $ref: "#/components/schemas/PriceWindow"
+
+    DemandTerms:
+      type: object
+      description: What a demand charge costs and how its peak is measured.
+      required: [period, rate, unit, measurement_method, peak_measured_over, billed_months]
+      properties:
+        period: {$ref: "#/components/schemas/Period", description: The distributor's label for it.}
+        rate: {type: number, minimum: 0, description: "$ per `unit` of peak demand, per month, excluding GST."}
+        unit: {$ref: "#/components/schemas/DemandUnit", description: The unit demand is measured in.}
+        measurement_method: {$ref: "#/components/schemas/MeasurementMethod", description: How the peak is found.}
+        peak_measured_over: {$ref: "#/components/schemas/PeakMeasuredOver", description: How far back the peak is taken from.}
+        billed_months:
+          type: [array, "null"]
+          items: {type: integer, minimum: 1, maximum: 12}
+          minItems: 1
+          uniqueItems: true
+          description: |
+            The months it is billed, when they differ from `months`, the months it is measured.
+            Null when they are the same.
+
+    DemandCharge:
+      description: A price on peak demand, and the window the peak is measured in.
+      allOf:
+        - $ref: "#/components/schemas/DemandTerms"
+        - $ref: "#/components/schemas/PriceWindow"
+
+    DemandChargeNow:
+      description: A demand charge billed in the month asked about.
+      allOf:
+        - type: object
+          required: [active]
+          properties:
+            active: {type: boolean, description: "True when `datetime` is inside this entry's window, so demand now counts towards the peak."}
+        - $ref: "#/components/schemas/DemandCharge"
+
+    Allowance:
+      type: object
+      description: Exports that are free of the export charge.
+      required: [kwh, per, rollover]
+      properties:
+        kwh: {type: number, exclusiveMinimum: 0, description: "The free amount for each `per`, in kWh."}
+        per: {$ref: "#/components/schemas/AllowancePer", description: The time the free amount covers.}
+        rollover: {$ref: "#/components/schemas/AllowanceRollover", description: What happens to the part not used.}
+
+    ExportPrice:
+      description: |
+        A price for energy sent to the grid, and when it applies. Each entry is one price: a
+        tariff that credits exports in the evening and charges them at noon has two.
+      allOf:
+        - type: object
+          required: [kind, rate, allowance]
+          properties:
+            kind: {$ref: "#/components/schemas/ExportKind", description: Whether it is earned or paid.}
+            rate: {type: number, minimum: 0, description: "$ per kWh exported, excluding GST. Never negative: `kind` says which way the money goes."}
+            allowance:
+              anyOf: [{$ref: "#/components/schemas/Allowance"}, {type: "null"}]
+              description: Exports free of a `charge`. Null on a `credit`, and on a charge that applies from the first kWh.
+        - $ref: "#/components/schemas/PriceWindow"
+
+    CurrentRate:
+      type: object
+      description: The prices of a tariff that apply at one moment.
+      required: [dnsp, tariff, datetime, rates, demand_charges, exports]
+      properties:
+        dnsp: {type: string, description: The distributor's code.}
+        tariff: {type: string, description: The tariff's code.}
+        datetime: {type: string, format: date-time, description: "The moment priced, in the distributor's local offset."}
+        rates:
+          type: array
+          description: "The usage price now: one for each circuit supplied, or every block of a block tariff."
+          items: {$ref: "#/components/schemas/Rate"}
+        demand_charges:
+          type: array
+          description: Every demand charge billed this month, highest `rate` first, active now or not.
+          items: {$ref: "#/components/schemas/DemandChargeNow"}
+        exports:
+          type: array
+          maxItems: 2
+          description: The export prices now, at most one credit and one charge.
+          items: {$ref: "#/components/schemas/ExportPrice"}
+
+    DemandSurcharge:
+      type: object
+      description: What a peak demand costs.
+      required: [dnsp, tariff, peak_demand, unit, rate, monthly_charge, window_hours_per_month, surcharge_per_kwh]
+      properties:
+        dnsp: {type: string, description: The distributor's code.}
+        tariff: {type: string, description: The tariff's code.}
+        peak_demand: {type: number, minimum: 0, description: "The peak demand asked about, in `unit`."}
+        unit: {$ref: "#/components/schemas/DemandUnit", description: The unit of `peak_demand` and `rate`.}
+        rate: {type: number, minimum: 0, description: "The charge used, $ per `unit` per month."}
+        monthly_charge: {type: number, minimum: 0, description: "`peak_demand` × `rate`, in $, to the cent."}
+        window_hours_per_month: {type: number, minimum: 0, description: "Hours the demand window runs in a 30-day month. Weekdays count as 5/7 of the days and weekends as 2/7."}
+        surcharge_per_kwh:
+          type: number
+          minimum: 0
+          description: |
+            The charge spread over the window, $ per kWh: `rate` ÷ `window_hours_per_month`. Add
+            it to a usage rate to compare hours. Zero when `peak_demand` is zero.
+
+    TimeSpan:
+      type: object
+      description: A stretch of actual time.
+      required: [start, end]
+      properties:
+        start: {type: string, format: date-time, description: "First moment, in the distributor's local offset."}
+        end: {type: string, format: date-time, description: "The moment it stops, not included, in the distributor's local offset."}
+
+    DemandWindow:
+      description: A stretch of time in which demand is measured, with the highest rate covering it.
+      allOf:
+        - $ref: "#/components/schemas/TimeSpan"
+        - type: object
+          required: [rate]
+          properties:
+            rate: {type: number, minimum: 0, description: "The highest demand rate covering it, $ per unit per month."}
+
+    DemandChargeWindows:
+      description: |
+        One demand charge, with the times it measures demand in the range. Entries of a tariff
+        that form one charge are joined here.
+      allOf:
+        - $ref: "#/components/schemas/DemandTerms"
+        - type: object
+          required: [months, windows]
+          properties:
+            months:
+              type: [array, "null"]
+              items: {type: integer, minimum: 1, maximum: 12}
+              minItems: 1
+              uniqueItems: true
+              description: The months it is measured, 1 for January. Null for every month.
+            windows:
+              type: array
+              description: When it measures demand, in time order.
+              items: {$ref: "#/components/schemas/TimeSpan"}
+
+    DemandWindows:
+      description: The demand windows of a tariff in a date range.
+      type: object
+      required: [dnsp, tariff, start, end, windows, charges]
+      properties:
+        dnsp: {type: string, description: The distributor's code.}
+        tariff: {type: string, description: The tariff's code.}
+        start: {type: string, format: date-time, description: "Start of the range, in the distributor's local offset."}
+        end: {type: string, format: date-time, description: "End of the range, in the distributor's local offset."}
+        windows:
+          type: array
+          description: One merged timeline of every charge, in time order. Neighbouring stretches are joined when their rate is the same.
+          items: {$ref: "#/components/schemas/DemandWindow"}
+        charges:
+          type: array
+          description: |
+            Each charge with a window in the range, highest `rate` first. A charge whose version
+            changes in the range appears once for each version.
+          items: {$ref: "#/components/schemas/DemandChargeWindows"}
+
+    Health:
+      type: object
+      description: The state of the service.
+      required: [status, service, version]
+      properties:
+        status: {type: string, const: ok, description: Always `ok` when the service answers.}
+        service: {type: string, description: The service's name.}
+        version: {type: string, description: "The release running, such as `0.15.0`."}
+
+    Error:
+      type: object
+      description: Why a request failed. Every error has this shape.
+      required: [detail]
+      properties:
+        detail: {type: string, description: "What was wrong, in words."}

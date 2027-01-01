@@ -22,26 +22,26 @@ The version lives in one place: the `VERSION` file at the repo root.
 
 All other references read from it:
 - `pyproject.toml`. Uses hatchling's `version` directive.
-- `app/main.py`. Reads the `VERSION` file at import time.
-- `/api/v1/health`. Returns the same version.
-- OpenAPI spec. Shows the same version.
+- `app/config.py`. Reads the `VERSION` file at import time.
+- `/api/v2/health`. Returns the same version.
+- `docs/spec/openapi.yaml`. Its `info.version` is set by hand, and a test holds it to `VERSION`.
 
 ## Release Process
 
-Each release is a GitHub milestone `feat/X.Y.Z` worked on its own release branch of the
+Each release is a GitHub milestone `dev/X.Y.Z` worked on its own release branch of the
 same name.
 
-1. Cut `feat/X.Y.Z` from `main` at the previous release's merge commit.
-2. Commit work directly to `feat/X.Y.Z`. Pushes to it run no CI. CI runs on the pull request
+1. Cut `dev/X.Y.Z` from `main` at the previous release's merge commit.
+2. Commit work directly to `dev/X.Y.Z`. Pushes to it run no CI. CI runs on the pull request
    into `main` (`ci.yml`: `test` and `deploy-check`) and again on the merge to `main` (`deploy.yml`).
 3. On the release branch, set `VERSION` to `X.Y.Z` and add the `X.Y.Z` section to
    `CHANGELOG.md`. The maintainer approves the release notes before they are pushed.
 4. Close the milestone's issues and the milestone.
-5. Merge `feat/X.Y.Z` into `main` with one pull request. The push to `main` tests, deploys and
-   checks that `/api/v1/health` reports `VERSION`.
+5. Merge `dev/X.Y.Z` into `main` with one pull request. The push to `main` tests, deploys and
+   checks that `/api/v2/health` reports `VERSION`.
 6. Tag the merge commit and push the tag:
    ```bash
-   git tag -a X.Y.Z <merge-commit> -m "feat/X.Y.Z: <capability>"
+   git tag -a X.Y.Z <merge-commit> -m "dev/X.Y.Z: <capability>"
    git push origin X.Y.Z
    ```
 7. Publish a GitHub Release on the tag, named for the tag, with the approved
@@ -50,6 +50,12 @@ same name.
 
 Tags have no `v` prefix (`0.6.1`, `0.7.0`). Tags mark releases for rollback; `deploy.yml`
 deploys on every push to `main` and is not tag-gated.
+
+## API Versions
+
+A breaking change to a served API is a new path, `/api/v3` after `/api/v2`. The version before it is
+deprecated with a switch-off date. A new field, tariff or enum value is not breaking, and the API
+documentation says so. `/api/v1` will be switched off on 30 January 2027, in `1.0.0`.
 
 ## Pre-1.0 Convention
 
