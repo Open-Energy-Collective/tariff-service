@@ -278,8 +278,8 @@ SOURCE_CASES.append(
     SourceCase(
         dnsp="ergon",
         code="ERTDEMT1",
-        entry="aer/2026-12-23-consolidated-stakeholder-report-2026-27.md; "
-        "ergon-energy/2027-01-01-amended-tss-2025-30.md (Table 3)",
+        entry="ergon-energy/2027-01-01-network-price-list-2026-27.xlsx; "
+        "ergon-energy/2027-01-01-network-tariff-guide-2026-27.pdf (Table 11)",
         source_rate="7 $/kW/month",
         conversion="none",
         seed_rate=7.0,
@@ -574,8 +574,8 @@ ENERGEX = "energex/2026-10-21-network-price-list-2026-27.md; " \
 ESSENTIAL = "essential-energy/2026-10-21-price-list-explanatory-notes-2026-27.md (p 1, s 4, s 6)"
 EVOENERGY = "evoenergy/2026-10-21-schedule-of-charges-2026-27.md; " \
     "evoenergy/2026-10-23-revised-tss-2024-29.md (winter months)"
-ERGON = "aer/2026-12-23-consolidated-stakeholder-report-2026-27.md; " \
-    "ergon-energy/2027-01-01-amended-tss-2025-30.md (Table 3)"
+ERGON = "ergon-energy/2027-01-01-network-price-list-2026-27.xlsx; " \
+    "ergon-energy/2027-01-01-network-tariff-guide-2026-27.pdf (Tables 6 and 11)"
 POWERWATER = "power-and-water/2026-10-21-network-tariffs-2026-27.md"
 SAPN = "sa-power-networks/2026-10-21-customer-overview-2026-27.md (Table 4, 5, 9)"
 

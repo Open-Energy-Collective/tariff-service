@@ -21,7 +21,7 @@ Public REST API serving curated Australian DNSP network tariff data, including t
 | CitiPower | VIC | 6 | 2026-27 Pricing + Tariff Summary |
 | Endeavour Energy | NSW | 14 | 2026-27 NUOS Price List |
 | Energex | QLD | 16 | 2026-27 Network Price List |
-| Ergon Energy | QLD | 15 | AER 2026-27 Consolidated Stakeholder Report |
+| Ergon Energy | QLD | 15 | Ergon Energy 2026-27 Network Price List |
 | Essential Energy | NSW | 12 | 2026-27 Price List & Explanatory Notes |
 | Evoenergy | ACT | 12 | 2026-27 Schedule of Charges |
 | Jemena | VIC | 6 | 2026-27 Network Tariff Schedule |

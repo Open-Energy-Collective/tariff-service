@@ -1083,6 +1083,7 @@ SEED_ROUNDING = 6e-6  # the seed holds 5 decimal places
 # Codes added in 0.14.0 (#106, #109, #110, #111).
 AER = "aer/2026-12-23-consolidated-stakeholder-report-2026-27.xlsx, sheet Tariff schedule"
 AUSNET_SUPPLY = per_year(145.30522)
+ERGON = "ergon-energy/2027-01-01-network-price-list-2026-27.xlsx, sheet SACS Residential, NUOS"
 ERGON_TOU = ("peak", "off_peak", "shoulder")
 SAPN_CL = (("peak", 0.2133), ("off_peak", 0.1067), ("solar_sponge", 0.0535))
 
@@ -1133,24 +1134,24 @@ SOURCE_PRICES += [
     flat("sapn", "OPCL", SAPN, 0.0, 0.0817, "controlled_load"),
     SourcePrices("sapn", "CL", SAPN, 0.0, SAPN_CL),
     *(
-        flat("ergon", code, AER, supply, rate)
+        flat("ergon", code, ERGON, supply, rate)
         for code, supply, rate in (
-            ("ERIBT1", 2.088, 0.08415), ("WRIBT1", 9.152, 0.08415), ("MRIBT4", 2.147, 0.07623),
+            ("ERIBT1", 2.204, 0.08415), ("WRIBT1", 9.268, 0.08415), ("MRIBT4", 2.263, 0.07623),
         )
     ),
     *(
-        SourcePrices("ergon", code, AER, supply, tuple(zip(ERGON_TOU, rates, strict=True)))
+        SourcePrices("ergon", code, ERGON, supply, tuple(zip(ERGON_TOU, rates, strict=True)))
         for code, supply, rates in (
-            ("ERTOUET1", 1.730, (0.18387, 0.00277, 0.04923)),
-            ("WRTOUET1", 7.464, (0.18387, 0.00277, 0.04923)),
-            ("MRTOUET4", 1.743, (0.17447, 0.00277, 0.03983)),
-            ("ERTDEMT1", 1.603, (0.01387, 0.00277, 0.04923)),
-            ("WRTDEMT1", 6.768, (0.01387, 0.00277, 0.04923)),
-            ("MRTDEMT4", 1.561, (0.00447, 0.00277, 0.03983)),
+            ("ERTOUET1", 1.846, (0.18387, 0.00277, 0.04923)),
+            ("WRTOUET1", 7.580, (0.18387, 0.00277, 0.04923)),
+            ("MRTOUET4", 1.859, (0.17447, 0.00277, 0.03983)),
+            ("ERTDEMT1", 1.719, (0.01387, 0.00277, 0.04923)),
+            ("WRTDEMT1", 6.884, (0.01387, 0.00277, 0.04923)),
+            ("MRTDEMT4", 1.677, (0.00447, 0.00277, 0.03983)),
         )
     ),
     *(
-        flat("ergon", code, AER, 0.0, 0.02512, "controlled_load")
+        flat("ergon", code, ERGON, 0.0, 0.02512, "controlled_load")
         for code in ("EVNT1", "WVNT1", "MVNT4", "EVCT1", "WVCT1", "MVCT4")
     ),
 ]

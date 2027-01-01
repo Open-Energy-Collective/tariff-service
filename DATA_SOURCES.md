@@ -633,9 +633,12 @@ Queensland has no daylight saving.
 
 | Source | Notes |
 |--------|-------|
-| **[AER 2026-27 consolidated stakeholder report][aer-report] (authoritative)** | Rates, sheet "Tariff schedule". Excluding metering. `knowledge/documents/aer/2026-12-23-consolidated-stakeholder-report-2026-27.md` |
-| [Amended Tariff Structure Statement 2025-30][ergon-tss] | Windows, demand measurement and closed status, Tables 3 and 7. PDF, May 2026, hosted by the AER. `knowledge/documents/ergon-energy/2027-01-01-amended-tss-2025-30.md` |
-| [Network pricing page][ergon-pricing] | Ergon's own price list and tariff guide. It answers automated requests with HTTP 403, so they are not captured |
+| **[2026-27 Network Price List][ergon-pricing] (authoritative)** | Rates, sheet "SACS Residential", NUOS. Excel. The fixed charge of each primary tariff includes metering of 0.116 $/day; the AER report leaves it out and is otherwise the same. `knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27.md` |
+| [2026-27 Network Tariff Guide][ergon-pricing] | Windows and demand measurement, Tables 6, 11 and 14. PDF. `knowledge/documents/ergon-energy/2027-01-01-network-tariff-guide-2026-27.md` |
+| [Amended Tariff Structure Statement 2025-30][ergon-tss] | Tariff rules for 2025-30, Tables 3 and 7. PDF, May 2026, hosted by the AER. `knowledge/documents/ergon-energy/2027-01-01-amended-tss-2025-30.md` |
+
+Both Ergon documents are on its network pricing page, which answers automated requests with
+HTTP 403. Download them in a browser.
 
 ### Tariff Codes (Ergon Energy), residential subset only
 
@@ -679,7 +682,7 @@ customers are on regulated retail prices (#106), which may differ in structure f
 | Evoenergy | `evoenergy/2026-10-21-schedule-of-charges-2026-27.md` | "Charge applicability (times in AEST)" on every tariff table | `standard` (every seeded tariff) |
 | Power and Water | `power-and-water/2026-10-21-network-tariffs-2026-27.md` | Source silent. NT has no daylight saving, so both bases agree | `local` |
 | Energex | `energex/2026-10-21-network-tariff-guide-2026-27.md`, `energex/2026-10-21-residential-tariffs-page.md` | Source silent. Queensland has no daylight saving, so both bases agree | `local` |
-| Ergon Energy | `ergon-energy/2027-01-01-amended-tss-2025-30.md` | Source silent. Queensland has no daylight saving, so both bases agree | `local` |
+| Ergon Energy | `ergon-energy/2027-01-01-network-tariff-guide-2026-27.md` | Source silent. Queensland has no daylight saving, so both bases agree | `local` |
 
 - **Public holidays**: looked up by the DNSP's state with the `holidays` Python package (MIT, pinned in `pyproject.toml`), state-wide only. The captured price lists do not name a holiday list, so regional holidays are not modelled.
 - **Treatment**: `public_holidays` on a weekday or weekend window is `excluded` (the window does not apply on a holiday), `included` (a weekday window applies on a weekday holiday only, a weekend window applies on any holiday) or `calendar` (holidays are ignored, the window follows the day of the week). The Essential shoulder and off-peak demand rows and the Energex 7200 shoulder demand rows are `calendar`. Ausgrid, Endeavour, CitiPower, Powercor and United Energy weekdays are `excluded`, Power and Water weekdays are `included`. Essential and Energex sources keep weekday times on a weekday holiday, so their weekdays are `included`. The AusNet and Evoenergy sources state no treatment for their weekday demand windows, which keep the seeded `included`. Other weekday windows are not checked against their sources here.
