@@ -55,7 +55,7 @@ deploys on every push to `main` and is not tag-gated.
 
 A breaking change to a served API is a new path, `/api/v3` after `/api/v2`. The version before it is
 deprecated with a switch-off date. A new field, tariff or enum value is not breaking, and the API
-documentation says so. `/api/v1` is switched off on 30 June 2027, in `1.0.0`.
+documentation says so. `/api/v1` will be switched off on 30 January 2027, in `1.0.0`.
 
 ## Pre-1.0 Convention
 

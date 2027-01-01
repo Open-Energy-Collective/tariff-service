@@ -1,4 +1,4 @@
-"""/api/v1, frozen as 0.14.0 served it and switched off on 30 June 2027 (#152).
+"""/api/v1, frozen as 0.14.0 served it, and will be switched off on 30 January 2027 (#152).
 
 This package, seed/v1 and tests/v1 hold everything v1 needs, so the switch-off is a deletion.
 """
@@ -20,15 +20,15 @@ from app.config import RATE_LIMIT_PER_MINUTE, VERSION
 from app.v1.routers import calculate, dnsps, docs, tariffs
 
 PREFIX = "/api/v1"
-TITLE = "Tariff Data Service v1 (deprecated, switched off on 30 June 2027)"
+TITLE = "Tariff Data Service v1 (deprecated, will be switched off on 30 January 2027)"
 DEPRECATION_HEADERS = {
     "Deprecation": "@1798848000",  # 2027-01-02T00:00:00Z, RFC 9745
-    "Sunset": "Wed, 30 Jun 2027 00:00:00 GMT",  # RFC 8594
+    "Sunset": "Sat, 30 Jan 2027 00:00:00 GMT",  # RFC 8594
     "Link": '</docs>; rel="successor-version"',
 }
 DESCRIPTION = (
-    "**Deprecated.** `/api/v2` replaces this version, which is switched off on 30 June 2027. "
-    "Tariffs added from 0.15.0 are on `/api/v2` only.\n\n"
+    "**Deprecated.** `/api/v2` replaces this version, which will be switched off on "
+    "30 January 2027. Tariffs added from 0.15.0 are on `/api/v2` only.\n\n"
     "Public REST API serving curated Australian DNSP network tariff data: "
     "time-of-use rates, demand charges, and export tariffs sourced from "
     "official AER-approved Network Price Lists. Free and unauthenticated. "

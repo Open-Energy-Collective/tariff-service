@@ -1,4 +1,4 @@
-"""/api/v1 is deprecated from 0.15.0 and switched off on 30 June 2027 (#152)."""
+"""/api/v1 is deprecated from 0.15.0 and will be switched off on 30 January 2027 (#152)."""
 
 import ast
 from pathlib import Path
@@ -12,7 +12,7 @@ from app.v1.database import engine
 ROOT = Path(__file__).resolve().parents[2]
 HEADERS = {
     "deprecation": "@1798848000",  # 2027-01-02, RFC 9745
-    "sunset": "Wed, 30 Jun 2027 00:00:00 GMT",  # RFC 8594
+    "sunset": "Sat, 30 Jan 2027 00:00:00 GMT",  # RFC 8594
     "link": '</docs>; rel="successor-version"',
 }
 
@@ -54,7 +54,7 @@ def test_other_paths_are_not_deprecated(client, path):
 def test_v1_has_its_own_document(client):
     document = client.get("/v1/openapi.json").json()
     assert "deprecated" in document["info"]["title"].lower()
-    assert "30 June 2027" in document["info"]["title"]
+    assert "will be switched off on 30 January 2027" in document["info"]["title"]
     assert "/api/v2" in document["info"]["description"]
     assert document["paths"]
     assert all(path.startswith("/api/v1/") for path in document["paths"])

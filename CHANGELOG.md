@@ -21,9 +21,9 @@ that date (see `tariff-service@2486cff:.agent/status.md`'s 2026-08-11 entry).
   N90 and Evoenergy 020 and 030. v1 gives `none`.
 
 ### Deprecated
-- `/api/v1` is switched off on **30 June 2027**. Until then it serves the 143 tariffs of `0.14.0`, and
-  every response carries `Deprecation`, `Sunset` and `Link` headers. Its documentation moves to
-  https://api.openenergy.org.au/v1/docs, and `/docs` and `/openapi.json` are now v2's.
+- `/api/v1` will be switched off on **30 January 2027**. Until then it serves the 143 tariffs of
+  `0.14.0`, and every response carries `Deprecation`, `Sunset` and `Link` headers. Its documentation
+  moves to https://api.openenergy.org.au/v1/docs, and `/docs` and `/openapi.json` are now v2's.
   `/redoc` is removed.
 
 ### Fixed
