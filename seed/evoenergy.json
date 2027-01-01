@@ -512,6 +512,64 @@
         }
       ],
       "exports": []
+    },
+    {
+      "dnsp": "evoenergy",
+      "code": "065",
+      "name": "Flexible Controlled Load",
+      "tariff_class": "residential",
+      "tariff_type": "controlled_load",
+      "time_basis": "standard",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 0.0,
+      "source_url": "https://www.evoenergy.com.au/Your-Energy/Pricing-and-tariffs",
+      "last_verified": "2027-01-01T00:00:00+11:00",
+      "verified_by": "official_price_list",
+      "notes": "Secondary tariff for a controlled load. Checked 2027-01-01 against knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27 (p 5, times in AEST, so time_basis standard): off-peak 6.195 c/kWh, any duration between 22:00-07:00 and 09:00-17:00 every day. The network sets the hours, so the one rate is seeded at all times, as 060.",
+      "demand_charges": [],
+      "rates": [
+        {
+          "period_name": "anytime",
+          "rate": 0.06195,
+          "start_time": "00:00",
+          "end_time": "00:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": []
+    },
+    {
+      "dnsp": "evoenergy",
+      "code": "070",
+      "name": "Off-Peak (3) Day & Night",
+      "tariff_class": "residential",
+      "tariff_type": "controlled_load",
+      "time_basis": "standard",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 0.0,
+      "source_url": "https://www.evoenergy.com.au/Your-Energy/Pricing-and-tariffs",
+      "last_verified": "2027-01-01T00:00:00+11:00",
+      "verified_by": "official_price_list",
+      "notes": "Secondary tariff for a controlled load. Checked 2027-01-01 against knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27 (p 5, times in AEST, so time_basis standard): off-peak 6.195 c/kWh, 8 hours between 22:00-07:00 and 5 hours between 09:00-17:00 every day. The network sets the hours, so the one rate is seeded at all times, as 060.",
+      "demand_charges": [],
+      "rates": [
+        {
+          "period_name": "anytime",
+          "rate": 0.06195,
+          "start_time": "00:00",
+          "end_time": "00:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": []
     }
   ]
 }

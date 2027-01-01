@@ -926,6 +926,8 @@ SOURCE_PRICES = [
         (("solar_soak", cents(4.665)), ("off_peak", cents(6.569))),
     ),
     flat("evoenergy", "060", EVOENERGY, 0.0, cents(5.413)),
+    flat("evoenergy", "065", EVOENERGY, 0.0, cents(6.195)),
+    flat("evoenergy", "070", EVOENERGY, 0.0, cents(6.195)),
     flat("jemena", "A100", JEMENA, per_year(120.774), cents(9.486)),
     SourcePrices(
         "jemena",

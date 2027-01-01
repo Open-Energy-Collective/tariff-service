@@ -176,6 +176,8 @@ def test_standard_time_tariffs(seed_session):
         ("evoenergy", "025"),
         ("evoenergy", "030"),
         ("evoenergy", "060"),
+        ("evoenergy", "065"),
+        ("evoenergy", "070"),
         ("evoenergy", "090"),
         ("evoenergy", "101"),
         ("jemena", "A180"),
@@ -191,7 +193,7 @@ def test_prices_expected_until_on_every_last_version(seed_session):
     last: dict[tuple[int, str], Tariff] = {}
     for tariff in sorted(tariffs, key=lambda t: t.effective_from):
         last[(tariff.dnsp_id, tariff.code)] = tariff
-    assert len(last) == 141
+    assert len(last) == 143
     assert {t.prices_expected_until for t in last.values()} == {"2027-07-01"}
 
 

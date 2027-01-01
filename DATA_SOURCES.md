@@ -11,6 +11,18 @@ workbook. Its rates exclude metering, which is on its own "Metering" sheet
 
 [aer-report]: https://www.aer.gov.au/system/files/2026-08/AER%20%E2%80%93%202026%E2%80%9327%20%E2%80%93%20Consolidated%20stakeholder%20report%20%E2%80%93%2026%20August%202026.xlsx
 
+## Coverage
+
+In scope: every residential, controlled load and small business tariff with a published price.
+Out of scope: large business, high voltage, storage, unmetered supply and street lighting. Some
+large business and high voltage tariffs are seeded and stay. A code the source lists without a
+price is not seeded. Trial tariffs and tariffs with dynamic or event prices are out of scope;
+Energex 96200 is seeded and stays. Evoenergy's second code of each pair, which excludes metering,
+waits on [#113](https://github.com/Open-Energy-Collective/tariff-service/issues/113).
+
+Small business tariffs in scope and not seeded yet are listed in [#148](https://github.com/Open-Energy-Collective/tariff-service/issues/148). In-scope codes the model
+cannot hold are under Known limitations in each DNSP's section.
+
 ## Ausgrid (NSW)
 
 | Source | Notes |
@@ -152,7 +164,7 @@ Known limitations, codes not served by the API:
 
 | Code | Name | Why it is not seeded |
 |------|------|----------------------|
-| BLNT3AU | LV Residential ToU - Basic meter (closed) | Its windows follow the price list's Summer Time, last Sunday in October to last Sunday in March. `time_basis` has only local time and standard time, so the windows would be an hour out for a few weeks a year ([#147](https://github.com/Open-Energy-Collective/tariff-service/issues/147)) |
+| BLNT3AU | LV Residential ToU - Basic meter (closed) | Its windows follow the price list's Summer Time, last Sunday in October to last Sunday in March. `time_basis` has only local time and standard time, so the windows would be an hour out for a few weeks a year |
 | BLNE23AU | Residential Anytime Export | The price list names it with no price |
 
 #### Business
@@ -343,10 +355,9 @@ CRCER on 2026-11-18 (`knowledge/findings/2026-11-18-victorian-2026-27-residentia
 
 ### Tariff Codes (CitiPower), seeded subset only
 
-Seeded: the tariffs with an unambiguous rate and period mapping. Not seeded: CG, CMG, CMGO21
-and every large, HV and sub-transmission tariff, whose demand charge is split across summer
-(December to March) and non-summer (April to November) windows; they wait on a modelling
-decision, not on data.
+Not seeded yet: CG, small business ([#148](https://github.com/Open-Energy-Collective/tariff-service/issues/148)). Its demand charge has summer (December to March) and
+non-summer (April to November) rates, which the model holds as `months`, as AusNet NASN12. Out of
+scope: the medium business tariffs CMG and CMGO21, and every large, HV and sub-transmission tariff.
 
 | Code | Name | Type |
 |------|------|------|
@@ -396,7 +407,8 @@ Summary: PRSTOU on 2026-11-10 (#46), D1, DD1, NDTOU and ND1 on 2026-11-10 (#73),
 
 ### Tariff Codes (Powercor), seeded subset only
 
-Not seeded, as for CitiPower: NDD, NDM, NDMO and every large, HV and sub-transmission tariff.
+Not seeded yet: NDD, small business ([#148](https://github.com/Open-Energy-Collective/tariff-service/issues/148)). Out of scope: the medium business tariffs NDM and
+NDMO, and every large, HV and sub-transmission tariff.
 
 | Code | Name | Type |
 |------|------|------|
@@ -435,7 +447,8 @@ Summary, checked 2026-12-24 (#112). The seed code LVDed is the summary's LVDED.
 
 ### Tariff Codes (United Energy), seeded subset only
 
-Not seeded, as for CitiPower: LVMKW1R, UMBD, UMBO and every large and HV tariff.
+Not seeded yet: LVMKW1R, small business ([#148](https://github.com/Open-Energy-Collective/tariff-service/issues/148)). Out of scope: the medium business tariffs UMBD
+and UMBO, and every large and HV tariff.
 
 | Code | Name | Type |
 |------|------|------|
@@ -481,6 +494,8 @@ Numeric codes, such as 017, 023 and 090.
 | 025 | Residential Demand (closed) | demand |
 | 030 | Residential with Heat Pump (closed) | flat |
 | 060 | Controlled Load 1 | controlled_load |
+| 065 | Flexible Controlled Load | controlled_load |
+| 070 | Off-Peak (3) Day & Night | controlled_load |
 | 090 | General TOU | tou |
 | 101 | LV TOU kVA Demand | tou_demand |
 
@@ -493,6 +508,7 @@ Numeric codes, such as 017, 023 and 090.
 - **017**: peak 07:00-09:00 and 17:00-21:00, solar soak 11:00-15:00, off-peak all other times, every day
 - **023**: demand 17:00-21:00 every day, 21.808 c/kW/day in winter and 13.083 c/kW/day otherwise; off-peak demand 21:00-09:00 every day, 2.076 c/kW/day; energy solar soak 11:00-15:00 every day, off-peak all other times. Winter is June to August, defined by the revised TSS 2024-29 (pp. 7, 15), not the schedule
 - **060**: off-peak, 6 to 8 hours between 22:00 and 07:00 every day, 5.413 c/kWh, no fixed charge; seeded as anytime
+- **065, 070**: off-peak 6.195 c/kWh, no fixed charge; seeded as anytime. 065 runs for any duration between 22:00-07:00 and 09:00-17:00 every day, 070 for 8 hours between 22:00-07:00 and 5 hours between 09:00-17:00
 - **090, 101**: peak 07:00-17:00 weekdays, shoulder 17:00-22:00 weekdays, off-peak all other times. 101 peak demand 44.217 c/kVA/day, 07:00-17:00 weekdays (`unit` `kVA`)
 
 [evo-schedule]: https://www.evoenergy.com.au/-/media/Project/Evoenergy/EVO/Documents/Electricity/Evoenergy-2026-27-Schedule-of-Charges-June-2026_V2.pdf
