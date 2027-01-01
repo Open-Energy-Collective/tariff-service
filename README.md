@@ -129,6 +129,9 @@ python seed/build_db.py
 # Run tests
 pytest --cov=app
 
+# Regenerate app/v2/generated/ after a change to docs/spec/openapi.yaml (--check only compares)
+python -m scripts.contract
+
 # Run locally
 uvicorn app.main:app --reload
 ```
