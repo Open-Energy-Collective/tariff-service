@@ -37,10 +37,10 @@ class TariffDemandResponse(BaseModel):
         )
     )
     window_start: str = Field(
-        description="Start of the demand measurement window (HH:MM, local time)"
+        description="Start of the demand measurement window (HH:MM, tariff clock)"
     )
     window_end: str = Field(
-        description="End of the demand measurement window (HH:MM, local time)"
+        description="End of the demand measurement window (HH:MM, tariff clock)"
     )
     measurement_method: str = Field(
         description=(
@@ -156,13 +156,13 @@ class TariffRateResponse(BaseModel):
     rate: float = Field(description="Energy rate in $/kWh (excluding GST)")
     start_time: str = Field(
         description=(
-            "Start of the time window (HH:MM, local time). "
+            "Start of the time window (HH:MM, tariff clock). "
             "'00:00' with end_time '00:00' means applies at all times."
         )
     )
     end_time: str = Field(
         description=(
-            "End of the time window (HH:MM, local time). "
+            "End of the time window (HH:MM, tariff clock). "
             "'00:00' with start_time '00:00' means applies at all times."
         )
     )

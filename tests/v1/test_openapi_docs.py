@@ -52,3 +52,23 @@ def test_every_response_schema_describes_its_entity():
         and not schema.get("description")
     ]
     assert missing == []
+
+
+def test_window_times_are_described_on_the_tariffs_clock():
+    """Sixteen tariffs are written in standard time all year, so not in local time (#149)."""
+    schemas = document()["components"]["schemas"]
+    for name, fields in {
+        "TariffRateResponse": ("start_time", "end_time"),
+        "TariffDemandResponse": ("window_start", "window_end"),
+    }.items():
+        for field in fields:
+            description = schemas[name]["properties"][field]["description"]
+            assert "HH:MM, tariff clock" in description, f"{name}.{field}"
+            assert "local time" not in description, f"{name}.{field}"
+
+
+def test_the_rate_limit_is_described_as_it_is_counted():
+    """Each path has its own count (#150)."""
+    description = document()["info"]["description"]
+    assert "across all endpoints" not in description
+    assert "for each path" in description

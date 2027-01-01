@@ -57,7 +57,7 @@ DESCRIPTION = (
     "served: such a consumer gets local-time windows.\n\n"
     "### Rate limiting\n"
     f"Requests are limited to **{RATE_LIMIT_PER_MINUTE} per minute, per IP "
-    "address**, enforced across all endpoints. Exceeding the limit returns "
+    "address**, counted for each path. Exceeding the limit returns "
     "`429 Too Many Requests` with a `Retry-After` header indicating how "
     "many seconds to wait before retrying."
 )
