@@ -94,6 +94,12 @@ Codes are prefixed `N`.
 | N50 | Controlled Load 1 | controlled_load |
 | N54 | Controlled Load 2 | controlled_load |
 
+Known limitations, codes not served by the API:
+
+| Code | Name | Why it is not seeded |
+|------|------|----------------------|
+| N61 | Prosumer (secondary export tariff beside N71, N72 or N73) | Its export reward has two seasonal rates on business days and its export charge applies every day. The model holds one reward rate and one set of days per tariff ([#147](https://github.com/Open-Energy-Collective/tariff-service/issues/147)) |
+
 #### Business
 
 | Code | Name | Type |
@@ -142,9 +148,12 @@ Alphanumeric codes, such as BLNRSS2 and BLND1AR.
 | BLNN2AU | LV Residential Anytime (closed) | flat |
 | BLNT3AL | LV Residential ToU - Interval meter (closed) | tou |
 
-Not seeded: BLNT3AU (closed), whose basic meters follow the price list's Summer Time, which
-starts and ends on other dates than daylight saving; and BLNE23AU, for which the price list
-gives no price.
+Known limitations, codes not served by the API:
+
+| Code | Name | Why it is not seeded |
+|------|------|----------------------|
+| BLNT3AU | LV Residential ToU - Basic meter (closed) | Its windows follow the price list's Summer Time, last Sunday in October to last Sunday in March. `time_basis` has only local time and standard time, so the windows would be an hour out for a few weeks a year ([#147](https://github.com/Open-Energy-Collective/tariff-service/issues/147)) |
+| BLNE23AU | Residential Anytime Export | The price list names it with no price |
 
 #### Business
 
@@ -297,8 +306,12 @@ Exports, 0-30 kW export capacity (price list Table 1; overview Tables 2 and 4):
 | NAST12 | Small Business Time of Use | tou |
 | NASN12 | Small Business Single Rate Demand | demand |
 
-Not seeded: NEE19 and NAST17, which price a household circuit and a dedicated circuit at the
-same hours under one code. NEE19 is NEE11 plus NEE33; NAST17 is NASS11 plus NEE33.
+Known limitations, codes not served by the API:
+
+| Code | Name | Why it is not seeded |
+|------|------|----------------------|
+| NEE19 | Residential Single Rate & Dedicated Circuit 24hr | One code prices two circuits at the same hours, and the model holds one rate at a time ([#147](https://github.com/Open-Energy-Collective/tariff-service/issues/147)). Use NEE11 for the household circuit and NEE33 for the dedicated circuit |
+| NAST17 | Residential Time of Use & Dedicated Circuit 24hr | As NEE19 ([#147](https://github.com/Open-Energy-Collective/tariff-service/issues/147)). Use NASS11 and NEE33 |
 
 ### Time Windows (AusNet Services)
 

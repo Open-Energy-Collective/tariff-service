@@ -30,6 +30,18 @@ Public REST API serving curated Australian DNSP network tariff data, including t
 | SA Power Networks | SA | 13 | 2026-27 Annual Pricing Proposal |
 | United Energy | VIC | 6 | 2026-27 Pricing + Tariff Summary |
 
+### Known limitations
+
+These residential codes are in the 2026-27 price lists and are not served: a request for one
+returns 404. [DATA_SOURCES.md](DATA_SOURCES.md) gives the detail under each DNSP.
+
+| DNSP | Code | Limitation |
+|------|------|------------|
+| Endeavour Energy | N61 | Two seasonal export rewards, on other days than the export charge ([#147](https://github.com/Open-Energy-Collective/tariff-service/issues/147)) |
+| AusNet Services | NEE19, NAST17 | Two circuits priced at the same hours under one code ([#147](https://github.com/Open-Energy-Collective/tariff-service/issues/147)). Use NEE11 or NASS11, with NEE33 |
+| Essential Energy | BLNT3AU | Windows follow Summer Time dates, not daylight saving ([#147](https://github.com/Open-Energy-Collective/tariff-service/issues/147)) |
+| Essential Energy | BLNE23AU | No price in the price list |
+
 ## Endpoints
 
 Every field, parameter and response is described in the [Swagger UI](https://api.openenergy.org.au/docs)
