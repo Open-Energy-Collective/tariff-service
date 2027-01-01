@@ -637,8 +637,8 @@ Queensland has no daylight saving.
 | [2026-27 Network Tariff Guide][ergon-pricing] | Windows and demand measurement, Tables 6, 11 and 14. PDF. `knowledge/documents/ergon-energy/2027-01-01-network-tariff-guide-2026-27.md` |
 | [Amended Tariff Structure Statement 2025-30][ergon-tss] | Tariff rules for 2025-30, Tables 3 and 7. PDF, May 2026, hosted by the AER. `knowledge/documents/ergon-energy/2027-01-01-amended-tss-2025-30.md` |
 
-Both Ergon documents are on its network pricing page, which answers automated requests with
-HTTP 403. Download them in a browser.
+The price list and the tariff guide are on Ergon's network pricing page, which answers automated
+requests with HTTP 403. Download them in a browser.
 
 ### Tariff Codes (Ergon Energy), residential subset only
 
