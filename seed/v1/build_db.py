@@ -441,7 +441,7 @@ def raise_seed_errors(seed_files: list[dict]) -> None:
     """Raise one ValueError listing every seed error, if there is any."""
     errors = check_seed(seed_files)
     if errors:
-        raise ValueError("\n".join(f"{error.file}: {error.message}" for error in errors))
+        raise ValueError("\n".join(_line(f"{error.file}: {error.message}") for error in errors))
 
 
 def populate(session: Session, seed_files: list[dict]) -> None:
@@ -462,7 +462,7 @@ def populate(session: Session, seed_files: list[dict]) -> None:
                 session.add(dnsp)
                 session.flush()
                 dnsp_map[dnsp_data["code"]] = dnsp
-                print(f"  + DNSP: {dnsp.name} ({dnsp.code})")
+                print(_line(f"+ DNSP: {dnsp.name} ({dnsp.code})"))
 
         # Create Tariffs
         for tariff_data in data.get("tariffs", []):
@@ -555,20 +555,21 @@ def populate(session: Session, seed_files: list[dict]) -> None:
                 )
                 session.add(export)
 
-            print(f"  + Tariff: {tariff.code} ({tariff.name})")
+            print(_line(f"+ Tariff: {tariff.code} ({tariff.name})"))
 
     session.commit()
 
 
-def build_database() -> None:
-    """Create SQLite database from seed data."""
+def build_database(path: Path | None = None) -> None:
+    """Create the SQLite database from seed data, at DB_PATH unless given a path."""
+    path = path or DB_PATH
     # Load and check the seed first: a failed build keeps the existing database
     seed_files = load_seed_files()
     raise_seed_errors(seed_files)
 
     # Build beside the old database, then replace it: a build that fails part way leaves it
-    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    handle, name = tempfile.mkstemp(dir=DB_PATH.parent, suffix=".tmp")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    handle, name = tempfile.mkstemp(dir=path.parent, suffix=".tmp")
     os.close(handle)
     engine = create_engine(f"sqlite:///{name}")
     try:
@@ -577,12 +578,17 @@ def build_database() -> None:
             populate(session, seed_files)
         engine.dispose()
         os.chmod(name, 0o644)
-        os.replace(name, DB_PATH)
+        os.replace(name, path)
     except BaseException:
         engine.dispose()
         os.unlink(name)
         raise
-    print(f"\n✓ Database built: {DB_PATH} ({DB_PATH.stat().st_size} bytes)")
+    print(f"\n✓ Database built: {path} ({path.stat().st_size} bytes)")
+
+
+def _line(text: object) -> str:
+    """On one line, so text from a seed file cannot start a workflow command."""
+    return " ".join(str(text).split())
 
 
 def _escape(value: str, *, prop: bool = False) -> str:
@@ -631,7 +637,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     errors = check_seed(load_seed_files(args.seed_dir))
     for error in errors:
-        print(f"{error.file}: {error.message}")
+        print(_line(f"{error.file}: {error.message}"))
     if args.github and errors:
         report_github(errors)
     print(f"Seed check: {_count(errors)}")

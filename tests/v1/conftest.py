@@ -1,16 +1,21 @@
 """Test fixtures — uses a temporary SQLite database, set in tests/conftest.py."""
 
 import json
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
+from app.config import DATA_DIR
 from app.main import app
 from app.v1.database import Base, engine, get_db
 from app.v1.models.tariff import Dnsp, Tariff, TariffDemandCharge, TariffRate
 from seed.v1.build_db import load_seed_files, populate
+
+# Every test drops this engine's tables, so it must not be the built database.
+assert not Path(engine.url.database).is_relative_to(DATA_DIR), "tests/conftest.py did not run"
 
 
 @pytest.fixture(autouse=True)

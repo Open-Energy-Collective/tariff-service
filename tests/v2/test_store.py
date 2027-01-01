@@ -156,12 +156,36 @@ def test_a_missing_database_is_an_error_not_an_empty_service(tmp_path):
     assert not list(tmp_path.iterdir())
 
 
+def _paths(tmp_path, monkeypatch) -> tuple:
+    v1, v2 = tmp_path / "data" / "v1.db", tmp_path / "data" / "v2.db"
+    monkeypatch.setattr(build_db.v1, "DB_PATH", v1)
+    monkeypatch.setattr(build_db, "V2_DB_PATH", v2)
+    return v1, v2
+
+
 def test_the_build_command_builds_both_versions(tmp_path, monkeypatch):
-    built = []
-    monkeypatch.setattr(build_db, "V2_DB_PATH", tmp_path / "data" / "v2.db")
-    monkeypatch.setattr(build_db.v1, "build_database", lambda: built.append("v1"))
+    v1, v2 = _paths(tmp_path, monkeypatch)
     assert build_db.main([]) == 0
-    assert built == ["v1"]
-    store = Store(tmp_path / "data" / "v2.db")
+    with closing(sqlite3.connect(v1)) as db:
+        assert db.execute("SELECT COUNT(*) FROM tariff").fetchone() == (143,)
     seeded = [t for data in load_seed_files() for t in data["tariffs"]]
-    assert sum(d.tariff_count for d in store.dnsps(datetime(2027, 1, 2, tzinfo=UTC))) == len(seeded)
+    counts = [d.tariff_count for d in Store(v2).dnsps(datetime(2027, 1, 2, tzinfo=UTC))]
+    assert sum(counts) == len(seeded)
+    assert sorted(p.name for p in v1.parent.iterdir()) == ["v1.db", "v2.db"]
+    assert [p.stat().st_mode & 0o777 for p in (v1, v2)] == [0o644, 0o644]
+
+
+def test_a_v2_write_that_fails_keeps_both_old_databases(tmp_path, monkeypatch):
+    v1, v2 = _paths(tmp_path, monkeypatch)
+    v1.parent.mkdir()
+    for path in (v1, v2):
+        path.write_bytes(b"old")
+
+    def fails(*args):
+        raise OSError("disk full")
+
+    monkeypatch.setattr("app.v2.store._row", fails)
+    with pytest.raises(OSError, match="disk full"):
+        build_db.main([])
+    assert [p.read_bytes() for p in (v1, v2)] == [b"old", b"old"]
+    assert sorted(p.name for p in v1.parent.iterdir()) == ["v1.db", "v2.db"]

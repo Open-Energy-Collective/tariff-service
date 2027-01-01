@@ -10,6 +10,7 @@ writes nothing; --github adds annotations and a job summary table (#66).
 import argparse
 import os
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -81,8 +82,14 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if not args.check:
         seed = _read(load_seed_files())  # A wrong seed stops here, before either is written.
-        v1.build_database()
-        _store(V2_DB_PATH, seed)
+        V2_DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+        # Both are built before either is put in place.
+        with tempfile.TemporaryDirectory(dir=V2_DB_PATH.parent, prefix="build-") as folder:
+            new_v1, new_v2 = Path(folder, "v1.db"), Path(folder, "v2.db")
+            v1.build_database(new_v1)
+            _store(new_v2, seed)
+            os.replace(new_v1, v1.DB_PATH)
+            os.replace(new_v2, V2_DB_PATH)
         return 0
     errors = check_seed(load_seed_files(args.seed_dir))
     for error in errors:
