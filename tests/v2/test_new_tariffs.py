@@ -23,6 +23,12 @@ def test_the_contracts_tariffs_are_the_live_ones(client, example):
     assert get(client, f"/api/v2/tariffs/{expected['dnsp']}/{expected['code']}") == expected
 
 
+def test_the_contracts_distributors_are_the_live_ones(client):
+    live = get(client, "/api/v2/dnsps")
+    expected = _examples(CONTRACT["paths"]["/api/v2/dnsps"]["get"])["two"]["value"]
+    assert [d for d in live if d["code"] in {e["code"] for e in expected}] == expected
+
+
 @pytest.mark.parametrize("example", _examples(MOMENT))
 def test_the_contracts_moments_are_the_live_ones(client, example):
     expected = _examples(MOMENT)[example]["value"]

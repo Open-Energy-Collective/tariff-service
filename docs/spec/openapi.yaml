@@ -126,8 +126,8 @@ paths:
                 two:
                   summary: Two of the distributors
                   value:
-                    - {code: ausnet, name: AusNet Services, state: VIC, timezone: Australia/Melbourne, tariff_count: 14}
-                    - {code: endeavour, name: Endeavour Energy, state: NSW, timezone: Australia/Sydney, tariff_count: 14}
+                    - {code: ausnet, name: AusNet Services, state: VIC, timezone: Australia/Melbourne, tariff_count: 16}
+                    - {code: endeavour, name: Endeavour Energy, state: NSW, timezone: Australia/Sydney, tariff_count: 15}
         "429": {$ref: "#/components/responses/TooManyRequests"}
 
   /api/v2/tariffs/{dnsp}:

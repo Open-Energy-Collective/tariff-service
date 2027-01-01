@@ -67,14 +67,14 @@
                         "name": "AusNet Services",
                         "state": "VIC",
                         "timezone": "Australia/Melbourne",
-                        "tariff_count": 14
+                        "tariff_count": 16
                       },
                       {
                         "code": "endeavour",
                         "name": "Endeavour Energy",
                         "state": "NSW",
                         "timezone": "Australia/Sydney",
-                        "tariff_count": 14
+                        "tariff_count": 15
                       }
                     ]
                   }
