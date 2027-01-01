@@ -11,6 +11,18 @@ workbook. Its rates exclude metering, which is on its own "Metering" sheet
 
 [aer-report]: https://www.aer.gov.au/system/files/2026-08/AER%20%E2%80%93%202026%E2%80%9327%20%E2%80%93%20Consolidated%20stakeholder%20report%20%E2%80%93%2026%20August%202026.xlsx
 
+## Coverage
+
+In scope: every residential, controlled load and small business tariff with a published price.
+Out of scope: large business, high voltage, storage, unmetered supply and street lighting. Some
+large business and high voltage tariffs are seeded and stay. A code the source lists without a
+price is not seeded. Trial tariffs and tariffs with dynamic or event prices are out of scope;
+Energex 96200 is seeded and stays. Evoenergy's second code of each pair, which excludes metering,
+waits on [#113](https://github.com/Open-Energy-Collective/tariff-service/issues/113).
+
+Small business tariffs in scope and not seeded yet are listed in [#148](https://github.com/Open-Energy-Collective/tariff-service/issues/148). In-scope codes the model
+cannot hold are under Known limitations in each DNSP's section.
+
 ## Ausgrid (NSW)
 
 | Source | Notes |
@@ -94,6 +106,12 @@ Codes are prefixed `N`.
 | N50 | Controlled Load 1 | controlled_load |
 | N54 | Controlled Load 2 | controlled_load |
 
+Known limitations, codes not served by the API:
+
+| Code | Name | Why it is not seeded |
+|------|------|----------------------|
+| N61 | Prosumer (secondary export tariff beside N71, N72 or N73, or for general supply N91, N92 or N93) | Its export reward has two seasonal rates on business days and its export charge applies every day. The model holds one reward rate and one set of days per tariff ([#147](https://github.com/Open-Energy-Collective/tariff-service/issues/147)) |
+
 #### Business
 
 | Code | Name | Type |
@@ -138,6 +156,17 @@ Alphanumeric codes, such as BLNRSS2 and BLND1AR.
 | BLND1AR | LV Residential ToU Demand | tou_demand |
 | BLNC1AU | Controlled Load 1 (5-9 hrs) | controlled_load |
 | BLNC2AU | Controlled Load 2 (10-19 hrs) | controlled_load |
+| BLNREX2 | LV Residential Solar Export | tou_export |
+| BLNN2AU | LV Residential Anytime (closed) | flat |
+| BLNT3AL | LV Residential ToU - Interval meter (closed) | tou |
+
+Known limitations, codes not served by the API:
+
+| Code | Name | Why it is not seeded |
+|------|------|----------------------|
+| BLNT3AU | LV Residential ToU - Basic meter (closed) | Its windows follow the price list's Summer Time, last Sunday in October to last Sunday in March. `time_basis` has only local time and standard time, so the windows would be an hour out for a few weeks a year |
+| BLNE23AU | Residential Anytime Export | The price list names it with no price |
+| BLNE24AU | QLD Government Solar Bonus Scheme (closed) | A Queensland Government rebate of $0.44/kWh for eligible residential customers, not a network price |
 
 #### Business
 
@@ -151,7 +180,7 @@ Alphanumeric codes, such as BLNRSS2 and BLND1AR.
 
 ### Time Windows (Essential Energy)
 
-PSO-Int (interval meter, the default for new connections):
+PSO-Int (interval meter: BLND1AR, BLNT3AL and the business demand tariffs):
 
 - **Peak**: 17:00-20:00 weekdays; also the demand window
 - **Shoulder**: 07:00-17:00 and 20:00-22:00 weekdays
@@ -163,6 +192,11 @@ Sun Soaker (SS) tariffs:
 
 - **Peak**: 07:00-10:00 and 15:00-22:00 all days
 - **Off-peak**: 10:00-15:00 (solar soak) and overnight
+
+BLNREX2 (EXP), a secondary export tariff, compulsory beside BLNRSS2 where the site has an export meter:
+
+- **Charge**: 0.8277 c/kWh, 10:00-15:00 every day, above 7.5 kWh times the days in the billing period (`free_threshold_rollover` `billing_period`)
+- **Credit**: 11.7212 c/kWh, 17:00-20:00 every day
 
 [essential-npl]: https://www.essentialenergy.com.au/-/media/Project/EssentialEnergy/Website/Files/Our-Network/PriceListAndExplanatoryNotes2026-27.ashx
 
@@ -187,6 +221,11 @@ Short codes, such as RSR, RTOU and RESELE.
 | RSR | Residential Single Rate (closed) | flat |
 | RTOU | Residential Time of Use | tou |
 | RESELE | Residential Electrify | tou |
+| RSRNE | Residential Single Rate, over 30 kW export (closed) | flat |
+| RTOUNE | Residential Time of Use, over 30 kW export | tou |
+| RESELENE | Residential Electrify, over 30 kW export | tou |
+| OPCL | Off Peak Controlled Load (closed) | controlled_load |
+| CL | Time of Use Controlled Load | controlled_load |
 
 #### Business
 
@@ -201,10 +240,13 @@ Short codes, such as RSR, RTOU and RESELE.
 ### Time Windows (SA Power Networks)
 
 From the customer overview (Tables 2, 4, 5) and the price list (Table 1). Windows are local
-time (ACST/ACDT), except BSR, which is standard time (ACST) (#68, Table 4).
+time (ACST/ACDT), except BSR (#68, Table 4), OPCL and CL (Table 3), which are standard time (ACST).
 
 - **RTOU**: off-peak 00:00-06:00, solar sponge 10:00-16:00, peak all other times; no shoulder
 - **RESELE**: peak 17:00-21:00 and solar sponge 10:00-16:00, all days; shoulder all other times; no off-peak (Table 2)
+- **RSRNE, RTOUNE, RESELENE**: the RSR, RTOU and RESELE import charges, with no export tariff, for sites with more than 30 kW of export capacity (Table 2)
+- **CL**: off-peak 23:30-06:30, solar sponge 09:30-16:30, peak all other times, every day (Table 3), at the rates in the price list's CL Time of Use columns. Partners RTOU, RESELE, RTOUNE and RESELENE, which have the same controlled load rates
+- **OPCL**: one rate, the price list's CL Single Rate column, seeded at all times. SA Power Networks sets the time clock, typically 23:00-07:00 and 10:00-15:00 (Table 3)
 - **SBTOU, MBTOUD**: peak 17:00-21:00 all days November to March; shoulder 07:00-17:00 workdays November to March and 07:00-21:00 workdays April to October; off-peak all other times
 - **SBELE**: peak 17:00-21:00 all days; shoulder 07:00-10:00 and 16:00-17:00 workdays; off-peak all other times (Table 4). Off-peak $0.1072/kWh and shoulder $0.1875/kWh, from the Off-Peak and Shoulder columns of the overview's NUoS schedule (Table 9)
 - **MBTOUD demand**: anytime, per kVA, highest 30-minute interval in the last 12 months (`peak_period` `rolling_12_months`)
@@ -265,13 +307,32 @@ Exports, 0-30 kW export capacity (price list Table 1; overview Tables 2 and 4):
 | NEE11 | Residential Single Rate | flat |
 | NASS11 | Residential Time of Use | tou |
 | RCER11 | Residential CER (Export) | tou_export |
+| NEE11S | Residential Single Rate, standard feed-in | flat |
+| NASS11S | Residential Time of Use, standard feed-in | tou |
+| NEE24 | Residential Two Rate 8:00 to 8:00 (closed) | tou |
+| NSP20 | Residential Interval Meter Time of Use (closed) | tou |
+| NSP23 | Residential Interval Meter Time of Use, solar (closed) | tou |
+| NEE30 | Dedicated Circuit (closed) | controlled_load |
+| NEE31 | Dedicated Circuit with Afternoon Boost (closed) | controlled_load |
+| NEE32 | Dedicated Circuit 8:00 to 8:00 (closed) | controlled_load |
 | NEE33 | Dedicated Circuit 24hr (closed) | controlled_load |
 | NAST12 | Small Business Time of Use | tou |
 | NASN12 | Small Business Single Rate Demand | demand |
 
+Known limitations, codes not served by the API:
+
+| Code | Name | Why it is not seeded |
+|------|------|----------------------|
+| NEE19 | Residential Single Rate & Dedicated Circuit 24hr | One code prices two circuits at the same hours, and the model holds one rate at a time ([#147](https://github.com/Open-Energy-Collective/tariff-service/issues/147)). Use NEE11 for the household circuit and NEE33 for the dedicated circuit |
+| NAST17 | Residential Time of Use & Dedicated Circuit 24hr | As NEE19 ([#147](https://github.com/Open-Energy-Collective/tariff-service/issues/147)). Use NASS11 and NEE33 |
+
 ### Time Windows (AusNet Services)
 
-- **NASS11, RCER11**: peak 16:00-21:00, solar soak 11:00-16:00 (1 c/kWh), off-peak all other times, every day
+- **NEE11, NEE11S** (structure 1): the schedule's block 1 (1,020 kWh a quarter) and block 2 have the same rate, seeded as one anytime rate
+- **NEE24** (structure 4): peak 08:00-20:00 weekdays, off-peak all other times
+- **NSP20, NSP23** (structure 7): weekdays December to March, peak 14:00-18:00 and shoulder 12:00-14:00 and 18:00-20:00; weekdays June to August, peak 16:00-20:00 at a lower rate; off-peak all other times. Both seasons are seeded as season `high`
+- **NEE30, NEE31, NEE32** (structures 9 to 11): supplied 23:00-07:00; 23:00-07:00 and 13:00-16:00; and 6 or 8 hours between 20:00 and 08:00. No rate applies outside those windows
+- **NASS11, NASS11S, RCER11**: peak 16:00-21:00, solar soak 11:00-16:00 (1 c/kWh), off-peak all other times, every day
 - **RCER11 export** (sheet "Tariff structures", structure 20): charge 1 c/kWh 11:00-16:00 above a basic export level of 1 kWh per day; reward 10 c/kWh 16:00-21:00; every day
 - **NAST12** (structure 17): peak 09:00-21:00 weekdays, local time; off-peak all other times
 - **NASN12**: demand window 15:00-21:00 weekdays, all year (structure 15), at 11.473 $/kW/month December to March (`months` 12, 1, 2, 3) and 2.862 $/kW/month April to November (`months` 4 to 11). Energy anytime 16.796 c/kWh (sheet "Network 2026-27")
@@ -295,10 +356,9 @@ CRCER on 2026-11-18 (`knowledge/findings/2026-11-18-victorian-2026-27-residentia
 
 ### Tariff Codes (CitiPower), seeded subset only
 
-Seeded: the tariffs with an unambiguous rate and period mapping. Not seeded: CG, CMG, CMGO21
-and every large, HV and sub-transmission tariff, whose demand charge is split across summer
-(December to March) and non-summer (April to November) windows; they wait on a modelling
-decision, not on data.
+Not seeded yet: CG, small business ([#148](https://github.com/Open-Energy-Collective/tariff-service/issues/148)). Its demand charge has summer (December to March) and
+non-summer (April to November) rates, which the model holds as `months`, as AusNet NASN12. Out of
+scope: the medium business tariffs CMG and CMGO21, and every large, HV and sub-transmission tariff.
 
 | Code | Name | Type |
 |------|------|------|
@@ -348,7 +408,8 @@ Summary: PRSTOU on 2026-11-10 (#46), D1, DD1, NDTOU and ND1 on 2026-11-10 (#73),
 
 ### Tariff Codes (Powercor), seeded subset only
 
-Not seeded, as for CitiPower: NDD, NDM, NDMO and every large, HV and sub-transmission tariff.
+Not seeded yet: NDD, small business ([#148](https://github.com/Open-Energy-Collective/tariff-service/issues/148)). Out of scope: the medium business tariffs NDM and
+NDMO, and every large, HV and sub-transmission tariff.
 
 | Code | Name | Type |
 |------|------|------|
@@ -387,7 +448,8 @@ Summary, checked 2026-12-24 (#112). The seed code LVDed is the summary's LVDED.
 
 ### Tariff Codes (United Energy), seeded subset only
 
-Not seeded, as for CitiPower: LVMKW1R, UMBD, UMBO and every large and HV tariff.
+Not seeded yet: LVMKW1R, small business ([#148](https://github.com/Open-Energy-Collective/tariff-service/issues/148)). Out of scope: the medium business tariffs UMBD
+and UMBO, and every large and HV tariff.
 
 | Code | Name | Type |
 |------|------|------|
@@ -425,18 +487,29 @@ Numeric codes, such as 017, 023 and 090.
 
 | Code | Name | Type |
 |------|------|------|
+| 010 | Residential Basic (closed) | flat |
+| 015 | Residential TOU (closed) | tou |
 | 017 | New Residential TOU | tou |
+| 020 | Residential 5000 (closed) | flat |
 | 023 | New Residential Demand | tou_demand |
+| 025 | Residential Demand (closed) | demand |
+| 030 | Residential with Heat Pump (closed) | flat |
 | 060 | Controlled Load 1 | controlled_load |
+| 065 | Flexible Controlled Load | controlled_load |
+| 070 | Off-Peak (3) Day & Night | controlled_load |
 | 090 | General TOU | tou |
 | 101 | LV TOU kVA Demand | tou_demand |
 
 ### Time Windows (Evoenergy)
 
 - **Time basis**: `standard` for every Evoenergy tariff. The schedule heads each tariff table "Charge applicability (times in AEST)". In daylight saving each window runs one hour later on the Canberra clock, so 101's 07:00-17:00 peak is 08:00-18:00 AEDT (#68)
+- **010, 025**: one energy rate at all times. 025 demand 18.879 c/kW/day, 17:00-20:00 every day
+- **015**: peak 07:00-09:00 and 17:00-20:00, shoulder 09:00-17:00 and 20:00-22:00, off-peak all other times, every day
+- **020, 030**: block 1 is the first 60 kWh (020) or 165 kWh (030) a day, block 2 the rest
 - **017**: peak 07:00-09:00 and 17:00-21:00, solar soak 11:00-15:00, off-peak all other times, every day
 - **023**: demand 17:00-21:00 every day, 21.808 c/kW/day in winter and 13.083 c/kW/day otherwise; off-peak demand 21:00-09:00 every day, 2.076 c/kW/day; energy solar soak 11:00-15:00 every day, off-peak all other times. Winter is June to August, defined by the revised TSS 2024-29 (pp. 7, 15), not the schedule
 - **060**: off-peak, 6 to 8 hours between 22:00 and 07:00 every day, 5.413 c/kWh, no fixed charge; seeded as anytime
+- **065, 070**: off-peak 6.195 c/kWh, no fixed charge; seeded as anytime. 065 runs for any duration between 22:00-07:00 and 09:00-17:00 every day, 070 for 8 hours between 22:00-07:00 and 5 hours between 09:00-17:00
 - **090, 101**: peak 07:00-17:00 weekdays, shoulder 17:00-22:00 weekdays, off-peak all other times. 101 peak demand 44.217 c/kVA/day, 07:00-17:00 weekdays (`unit` `kVA`)
 
 [evo-schedule]: https://www.evoenergy.com.au/-/media/Project/Evoenergy/EVO/Documents/Electricity/Evoenergy-2026-27-Schedule-of-Charges-June-2026_V2.pdf
@@ -556,6 +629,41 @@ Queensland has no daylight saving.
 
 ---
 
+## Ergon Energy (QLD)
+
+| Source | Notes |
+|--------|-------|
+| **[2026-27 Network Price List][ergon-pricing] (authoritative)** | Rates, sheet "SACS Residential", NUOS. Excel. The fixed charge of each primary tariff includes metering of 0.116 $/day; the AER report leaves it out and is otherwise the same. `knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27.md` |
+| [2026-27 Network Tariff Guide][ergon-pricing] | Windows and demand measurement, Tables 6, 11 and 14. PDF. `knowledge/documents/ergon-energy/2027-01-01-network-tariff-guide-2026-27.md` |
+| [Amended Tariff Structure Statement 2025-30][ergon-tss] | Tariff rules for 2025-30, Tables 3 and 7. PDF, May 2026, hosted by the AER. `knowledge/documents/ergon-energy/2027-01-01-amended-tss-2025-30.md` |
+
+The price list and the tariff guide are on Ergon's network pricing page, which answers automated
+requests with HTTP 403. Download them in a browser.
+
+### Tariff Codes (Ergon Energy), residential subset only
+
+Each tariff has one code per pricing zone: East, West and Mount Isa. Ergon-area
+customers are on regulated retail prices (#106), which may differ in structure from these.
+
+| East | West | Mount Isa | Name | Type |
+|------|------|-----------|------|------|
+| ERIBT1 | WRIBT1 | MRIBT4 | Residential Flat (closed) | flat |
+| ERTOUET1 | WRTOUET1 | MRTOUET4 | Residential ToU Energy | tou |
+| ERTDEMT1 | WRTDEMT1 | MRTDEMT4 | Residential ToU Demand & Energy | tou_demand |
+| EVNT1 | WVNT1 | MVNT4 | Volume Night Controlled | controlled_load |
+| EVCT1 | WVCT1 | MVCT4 | Volume Controlled | controlled_load |
+
+### Time Windows (Ergon Energy)
+
+- **ToU Energy, ToU Demand & Energy**: peak 16:00-21:00, off-peak 11:00-16:00, shoulder 21:00-11:00, every day, public holidays included
+- **Demand**: 7 $/kW/month on the single highest 30-minute kW in the month, in the peak window
+- **Controlled load**: one rate whenever supply is available, usually at least 8 hours (night controlled) or 16 hours (controlled) in any 24; seeded at all times
+
+[ergon-tss]: https://www.aer.gov.au/system/files/2026-05/Ergon%20Energy%20-%20MARKED%20UP%20-%20Amended%202025-30%20Tariff%20Structure%20Statement%20-%20May%202026.pdf
+[ergon-pricing]: https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs
+
+---
+
 ## Time Basis and Public Holidays
 
 - **Time basis**: every tariff version carries `time_basis`. `local` windows follow the distributor's clock with daylight saving; `standard` windows follow standard time all year. A tariff is `standard` only where its source states standard time; where the source is silent or ambiguous it stays `local`. Each DNSP's 2026-27 source was checked on 2026-11-10 (#68), and Ausgrid's again against ES7 on 2026-12-24 (#112). Entry paths below are under `knowledge/documents/`.
@@ -565,15 +673,16 @@ Queensland has no daylight saving.
 | Ausgrid | `ausgrid/2026-12-23-es7-network-price-guide-2026-27.md`, Appendix G | Time periods follow NSW local time, with daylight saving while it operates. The exception is Table B.4 (EA030 and EA040 switching on type 4 meters), in Eastern Standard Time; both are seeded all-day | `local` |
 | Endeavour Energy | `endeavour-energy/2026-10-21-network-price-list-2026-27.md`, sections 6.1 and 6.7 | Periods "apply during both Eastern Standard Time (EST) and Daylight Saving Time (DST)"; "billing data is adjusted by shifting the data forward an hour to accommodate for the time shift during DST" | `local` |
 | Essential Energy | `essential-energy/2026-10-21-price-list-explanatory-notes-2026-27.md`, section 4 | "DAYLIGHT SAVINGS TIME will be applied to all customers with interval read meters and unmetered supplies in determining Network charges." Far West region: "based on either Eastern Standard Time or Summer Time depending on when the meter was installed or programmed" (page 10 of the `.pdf`). Type 5: "SUMMER TIME is the period from the last Sunday in October at 2am to the last Sunday in March at 3am of the following year. Summer time adjustments will be made to Time of Use (ToU) Type 5 (Basic) meters." (section 4 of the `.pdf`). Far West meters on Eastern Standard Time and Type 5 summer time are not served (#79): the seeded time-of-use and demand tariffs are interval-metered and outside the Far West, and such a consumer gets local-time windows | `local` |
-| SA Power Networks | `sa-power-networks/2026-10-21-customer-overview-2026-27.md` and its `.pdf`, Tables 2, 3, 4, 5 | "Interval meter tariff structures are based on local time: ACST/ ACDT." BSR is accumulation-metered and Table 4 says "Accumulation meter tariff structures are based on ACST." (the wording is in the `.pdf`, not the `.md`). RSR is accumulation-metered and Table 2 states nothing for accumulation meters (source silent). Table 3 says "Tariff structures are based on ACST." for OPCL and CL, which are not seeded | BSR `standard`, all other SAPN tariffs `local` (RSR included) |
+| SA Power Networks | `sa-power-networks/2026-10-21-customer-overview-2026-27.md` and its `.pdf`, Tables 2, 3, 4, 5 | "Interval meter tariff structures are based on local time: ACST/ ACDT." BSR is accumulation-metered and Table 4 says "Accumulation meter tariff structures are based on ACST." (the wording is in the `.pdf`, not the `.md`). RSR is accumulation-metered and Table 2 states nothing for accumulation meters (source silent). Table 3 says "Tariff structures are based on ACST." for OPCL and CL | BSR, OPCL and CL `standard`, all other SAPN tariffs `local` (RSR included) |
 | Jemena | `jemena/2026-10-21-network-tariff-schedule-2026-27.md` | A180: "11 pm to 7 am AEST all days". A130, A10E, A210, A230: "(local time)" on each window. A100: "Single rate all times", no window | A180 `standard`, others `local` |
-| AusNet Services | `ausnet/2026-10-21-network-tariff-schedule-2026-27.md`, sheet "Tariff structures" | NASS11, RCER11, NAST12 (structures 21, 20, 17): "* Based on local time". NEE11, NEE33 (structures 1, 19): no window, source silent. NASN12 (structure 15): "3:00PM to 9:00PM ADST Monday to Friday", read as local time: structure 8 on the same sheet states "AEDT in summer, AEST all other times" (the wording is in the `.xlsx`, not the `.md`) | `local` |
+| AusNet Services | `ausnet/2026-10-21-network-tariff-schedule-2026-27.md`, sheet "Tariff structures" | NASS11, RCER11, NAST12 (structures 21, 20, 17): "* Based on local time". NASS11S as NASS11. NEE11, NEE11S, NEE33 (structures 1, 19): no window, source silent. NEE24, NSP20, NSP23, NEE30, NEE31, NEE32 (structures 4, 7, 9, 10, 11): windows with no clock stated, source silent. NASN12 (structure 15): "3:00PM to 9:00PM ADST Monday to Friday", read as local time: structure 8 on the same sheet states "AEDT in summer, AEST all other times" (the wording is in the `.xlsx`, not the `.md`) | `local` |
 | CitiPower | `citipower/2026-10-21-pricing-2026-27.md`, Tables 4 and 5; `citipower/2026-11-10-tariff-summary-2026-27.md` | "All times are local time, except for C2U which is in AEST". C2U is not seeded | `local` |
 | Powercor | `powercor/2026-10-21-pricing-2026-27.md`, Tables 4 and 5; `powercor/2026-11-10-tariff-summary-2026-27.md` | "All times are local time, except for PL2 which is in AEST". PL2 is not seeded | `local` |
 | United Energy | `united-energy/2026-10-21-pricing-2026-27.md`, Tables 4 and 5 | "All times are local time, except for UNMET which is in AEST". UNMET is not seeded | `local` |
-| Evoenergy | `evoenergy/2026-10-21-schedule-of-charges-2026-27.md` | "Charge applicability (times in AEST)" on every tariff table | `standard` (017, 023, 060, 090, 101) |
+| Evoenergy | `evoenergy/2026-10-21-schedule-of-charges-2026-27.md` | "Charge applicability (times in AEST)" on every tariff table | `standard` (every seeded tariff) |
 | Power and Water | `power-and-water/2026-10-21-network-tariffs-2026-27.md` | Source silent. NT has no daylight saving, so both bases agree | `local` |
 | Energex | `energex/2026-10-21-network-tariff-guide-2026-27.md`, `energex/2026-10-21-residential-tariffs-page.md` | Source silent. Queensland has no daylight saving, so both bases agree | `local` |
+| Ergon Energy | `ergon-energy/2027-01-01-network-tariff-guide-2026-27.md` | Source silent. Queensland has no daylight saving, so both bases agree | `local` |
 
 - **Public holidays**: looked up by the DNSP's state with the `holidays` Python package (MIT, pinned in `pyproject.toml`), state-wide only. The captured price lists do not name a holiday list, so regional holidays are not modelled.
 - **Treatment**: `public_holidays` on a weekday or weekend window is `excluded` (the window does not apply on a holiday), `included` (a weekday window applies on a weekday holiday only, a weekend window applies on any holiday) or `calendar` (holidays are ignored, the window follows the day of the week). The Essential shoulder and off-peak demand rows and the Energex 7200 shoulder demand rows are `calendar`. Ausgrid, Endeavour, CitiPower, Powercor and United Energy weekdays are `excluded`, Power and Water weekdays are `included`. Essential and Energex sources keep weekday times on a weekday holiday, so their weekdays are `included`. The AusNet and Evoenergy sources state no treatment for their weekday demand windows, which keep the seeded `included`. Other weekday windows are not checked against their sources here.

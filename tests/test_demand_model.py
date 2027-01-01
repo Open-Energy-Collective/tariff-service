@@ -21,8 +21,13 @@ from sqlalchemy.pool import StaticPool
 from app.database import Base, get_db
 from app.main import app
 from app.models.tariff import Dnsp, Tariff, TariffDemandCharge, TariffExport, TariffRate
-from app.routers.docs import described_tariff, measurement_explanation
-from seed.build_db import load_seed_files, populate, validate_tariff_fields
+from app.routers.docs import described_tariff, measurement_explanation, season_explanation
+from seed.build_db import (
+    MEASUREMENT_METHODS,
+    load_seed_files,
+    populate,
+    validate_tariff_fields,
+)
 
 FIXTURE = json.loads(
     (Path(__file__).parent / "fixtures" / "demand_0_8_0.json").read_text(encoding="utf-8")
@@ -63,15 +68,23 @@ def test_demand_methodology_matches_0_8_0(seed_client):
     test_methodology_names_the_described_tariff); the `ausgrid` `calculation_example` is
     skipped, since it now describes EA111. From 0.12.0 (#70) the `jemena` entry, which
     describes A230, serves `30min_max`, was `rolling_12month_max`, and so has that method's
-    `measurement_explanation` for a rolling 12-month peak, was null.
+    `measurement_explanation` for a rolling 12-month peak, was null. From 0.14.0 (#100) the
+    description covers a rolling 12-month peak, and the `ausnet` entry explains
+    `monthly_peak`, was null. The `ergon` entry is new (#106) and skipped.
     """
     body = seed_client.get("/api/v1/docs/demand-methodology").json()
+    body["dnsps"] = [d for d in body["dnsps"] if d["dnsp_code"] != "ergon"]
     expected = FIXTURE["methodology"]
     assert {k: v for k, v in body.items() if k not in ("dnsps", "description")} == {
         k: v for k, v in expected.items() if k not in ("dnsps", "description")
     }
     assert body["description"] == expected["description"].replace(
         "measured in kW", "measured in kW or kVA, as each tariff states"
+    ).replace(
+        "reducing peak usage — the single highest draw during the billing period determines "
+        "the charge.",
+        "reducing peak usage. The highest demand in the period each tariff measures, the "
+        "billing month or the last 12 months, determines the charge.",
     )
     assert len(body["dnsps"]) == len(expected["dnsps"])
     for got, want in zip(body["dnsps"], expected["dnsps"], strict=True):
@@ -90,6 +103,8 @@ def test_demand_methodology_matches_0_8_0(seed_client):
         assert {k: v for k, v in got.items() if k not in skip} == {
             k: v for k, v in want.items() if k not in skip
         }
+        if got["dnsp_code"] == "ausnet":
+            want = {**want, "measurement_explanation": MONTHLY_PEAK}
         text = want["measurement_explanation"]
         if got["rate_unit"] == "$/kVA/month" and text is not None:
             text = text.replace("power draw (kW)", "apparent power (kVA)")
@@ -148,17 +163,27 @@ def test_nasn12_has_both_seasons(seed_session):
 
 
 def test_standard_time_tariffs(seed_session):
-    # Jemena A180, SAPN BSR (ACST) and every Evoenergy tariff state standard time (#68).
+    # Jemena A180, SAPN BSR, CL and OPCL (ACST) and every Evoenergy tariff state standard
+    # time (#68).
     tariffs = seed_session.execute(select(Tariff).join(Dnsp)).scalars().all()
     standard = sorted((t.dnsp.code, t.code) for t in tariffs if t.time_basis == "standard")
     assert standard == [
+        ("evoenergy", "010"),
+        ("evoenergy", "015"),
         ("evoenergy", "017"),
+        ("evoenergy", "020"),
         ("evoenergy", "023"),
+        ("evoenergy", "025"),
+        ("evoenergy", "030"),
         ("evoenergy", "060"),
+        ("evoenergy", "065"),
+        ("evoenergy", "070"),
         ("evoenergy", "090"),
         ("evoenergy", "101"),
         ("jemena", "A180"),
         ("sapn", "BSR"),
+        ("sapn", "CL"),
+        ("sapn", "OPCL"),
     ]
     assert {t.time_basis for t in tariffs} == {"local", "standard"}
 
@@ -168,7 +193,7 @@ def test_prices_expected_until_on_every_last_version(seed_session):
     last: dict[tuple[int, str], Tariff] = {}
     for tariff in sorted(tariffs, key=lambda t: t.effective_from):
         last[(tariff.dnsp_id, tariff.code)] = tariff
-    assert len(last) == 105
+    assert len(last) == 143
     assert {t.prices_expected_until for t in last.values()} == {"2027-07-01"}
 
 
@@ -441,6 +466,11 @@ def test_methodology_explanation_is_unchanged_for_a_kw_entry(seed_client):
     )
 
 
+MONTHLY_PEAK = (
+    "The highest power draw (kW) recorded within the demand window during the billing month."
+)
+
+
 ROLLING_30MIN_MAX = (
     "The maximum power draw (kW) recorded in any 30-minute interval within "
     "the demand window over the last 12 months. The chargeable value is the highest "
@@ -473,13 +503,28 @@ def test_daily_window_avg_explanation_for_a_monthly_peak():
     )
 
 
-@pytest.mark.parametrize("method", ["30min_avg", "30min_max", "daily_window_avg"])
+@pytest.mark.parametrize("method", MEASUREMENT_METHODS)
 def test_measurement_explanation_reads_the_peak_period(method):
     monthly = measurement_explanation(method, "kW", "month")
     rolling = measurement_explanation(method, "kW", "rolling_12_months")
     assert "during the billing month" in monthly
     assert "over the last 12 months" in rolling
     assert "during the billing month" not in rolling
+
+
+def test_methodology_separates_measured_months_from_billed_months(seed_client):
+    """#100: SAPN LBAD's peak is measured in November to March and billed all year."""
+    assert _methodology(seed_client)["sapn"]["seasonal_applicability"] == (
+        "Peak measured in months: [11, 12, 1, 2, 3]. Billed every month."
+    )
+
+
+def test_season_text_for_a_charge_billed_in_some_months():
+    assert season_explanation("[1, 2]", "[1, 2, 3]") == (
+        "Peak measured in months: [1, 2]. Billed in months: [1, 2, 3]."
+    )
+    assert season_explanation("[1, 2]", "[2, 1]") == "Applies in months: [1, 2]"
+    assert season_explanation("[1, 2]", None) == "Applies in months: [1, 2]"
 
 
 def test_methodology_description_states_both_units(seed_client):

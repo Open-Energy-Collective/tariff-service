@@ -274,6 +274,28 @@ SOURCE_CASES = [
     ),
 ]
 
+SOURCE_CASES.append(
+    SourceCase(
+        dnsp="ergon",
+        code="ERTDEMT1",
+        entry="ergon-energy/2027-01-01-network-price-list-2026-27.xlsx; "
+        "ergon-energy/2027-01-01-network-tariff-guide-2026-27.pdf (Table 11)",
+        source_rate="7 $/kW/month",
+        conversion="none",
+        seed_rate=7.0,
+        window=("16:00", "21:00"),
+        days="all",
+        season_months=None,
+        method="30min_avg",
+        inside="2026-08-15T16:00:00+10:00",  # Saturday
+        outside="2026-08-15T21:00:00+10:00",
+        outside_expected=False,
+        window_hours_per_month=150.0,
+        surcharge_per_kwh=0.04667,
+        monthly_charge=35.0,
+    )
+)
+
 
 def test_source_cases_cover_every_dnsp_with_a_demand_tariff():
     with_demand = {
@@ -552,6 +574,8 @@ ENERGEX = "energex/2026-10-21-network-price-list-2026-27.md; " \
 ESSENTIAL = "essential-energy/2026-10-21-price-list-explanatory-notes-2026-27.md (p 1, s 4, s 6)"
 EVOENERGY = "evoenergy/2026-10-21-schedule-of-charges-2026-27.md; " \
     "evoenergy/2026-10-23-revised-tss-2024-29.md (winter months)"
+ERGON = "ergon-energy/2027-01-01-network-price-list-2026-27.xlsx; " \
+    "ergon-energy/2027-01-01-network-tariff-guide-2026-27.pdf (Tables 6 and 11)"
 POWERWATER = "power-and-water/2026-10-21-network-tariffs-2026-27.md"
 SAPN = "sa-power-networks/2026-10-21-customer-overview-2026-27.md (Table 4, 5, 9)"
 
@@ -613,6 +637,12 @@ SOURCE_CHARGES: dict[tuple[str, str], tuple[str, list[tuple]]] = {
         dc(3.9249, "17:00", "21:00", "all", EVOENERGY_NON_WINTER),
         dc(0.6228, "21:00", "09:00", "all", period="off_peak"),
     ]),
+    **{
+        ("ergon", code): (ERGON, [dc(7.0, "16:00", "21:00", "all", method="30min_avg")])
+        for code in ("ERTDEMT1", "WRTDEMT1", "MRTDEMT4")
+    },
+    # 18.879 c/kW/day, 5pm to 8pm AEST every day
+    ("evoenergy", "025"): (EVOENERGY, [dc(5.6637, "17:00", "20:00", "all")]),
     ("evoenergy", "101"): (EVOENERGY, [
         dc(13.2651, "07:00", "17:00", "weekdays", holidays="included", unit="kVA"),
     ]),

@@ -1,5 +1,7 @@
 """Documentation endpoints for tariff methodology explanations."""
 
+import json
+
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
@@ -38,7 +40,11 @@ class DnspDemandMethodology(BaseModel):
         default=None, description="Which days the demand window applies"
     )
     seasonal_applicability: str | None = Field(
-        default=None, description="When demand charges apply across the year"
+        default=None,
+        description=(
+            "When the demand charge applies across the year: the months its peak is measured "
+            "in and, where they differ, the months it is billed"
+        ),
     )
     rate_unit: str = Field(
         default="$/kW/month",
@@ -85,6 +91,10 @@ MEASUREMENT_EXPLANATIONS = {
         "The average power draw ({unit}) over the demand window on each day. The "
         "measured peak is the highest daily value during the billing month."
     ),
+    "monthly_peak": (
+        "The highest power draw ({unit}) recorded within the demand window during the "
+        "billing month."
+    ),
 }
 
 # The same methods for a charge whose peak_period is rolling_12_months.
@@ -103,6 +113,10 @@ ROLLING_MEASUREMENT_EXPLANATIONS = {
         "The average power draw ({unit}) over the demand window on each day. The "
         "measured peak is the highest daily value over the last 12 months, not only in "
         "the billing month."
+    ),
+    "monthly_peak": (
+        "The highest power draw ({unit}) recorded within the demand window over the last "
+        "12 months, not only in the billing month."
     ),
 }
 
@@ -132,6 +146,21 @@ SEASON_EXPLANATIONS = {
         "September, and October."
     ),
 }
+
+
+def season_explanation(months: str | None, billed_months: str | None) -> str:
+    """When a charge applies, from its stored `months` and `billed_months` JSON lists.
+
+    A charge billed in other months than its peak is measured in states both.
+    """
+    if not months:
+        return SEASON_EXPLANATIONS[None]
+    billed = set(json.loads(billed_months or months))
+    if billed == set(json.loads(months)):
+        return SEASON_EXPLANATIONS.get(months, f"Applies in months: {months}")
+    when = "every month" if len(billed) == 12 else f"in months: {billed_months}"
+    return f"Peak measured in months: {months}. Billed {when}."
+
 
 CALCULATION_EXAMPLES = {
     "energex": (
@@ -213,7 +242,6 @@ def demand_methodology(db: Session = Depends(get_db)) -> DemandMethodologyRespon
             continue
 
         demand = demand_tariff.demand
-        season_key = demand.months if demand.months else None
 
         dnsp_methods.append(
             DnspDemandMethodology(
@@ -234,9 +262,8 @@ def demand_methodology(db: Session = Depends(get_db)) -> DemandMethodologyRespon
                     if demand.days == "all"
                     else "Weekdays only (Monday to Friday)"
                 ),
-                seasonal_applicability=SEASON_EXPLANATIONS.get(
-                    season_key,
-                    f"Applies in months: {season_key}",
+                seasonal_applicability=season_explanation(
+                    demand.months, demand.billed_months
                 ),
                 rate_unit=f"$/{demand.unit}/month",
                 rate_units=sorted(
@@ -254,8 +281,9 @@ def demand_methodology(db: Session = Depends(get_db)) -> DemandMethodologyRespon
             "customers based on their peak electricity demand (measured in kW or kVA, "
             "as each tariff states) during specified time windows. Unlike energy charges "
             "($/kWh) which are based on "
-            "total consumption, demand charges incentivise reducing peak usage — "
-            "the single highest draw during the billing period determines the charge. "
+            "total consumption, demand charges incentivise reducing peak usage. "
+            "The highest demand in the period each tariff measures, the billing month or the "
+            "last 12 months, determines the charge. "
             "This means running multiple high-power appliances simultaneously during "
             "peak hours costs more than spreading usage throughout the day."
         ),

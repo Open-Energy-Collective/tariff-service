@@ -51,6 +51,13 @@ NO_RATE_AT = {
     ("ausgrid", "EA029"): lambda at: True,  # #49: export terms only, no energy rates
     ("endeavour", "N90"): lambda at: True,  # #47: the block depends on consumption
     ("jemena", "A180"): lambda at: 7 <= at.hour < 23,  # #48: one rate, 23:00-07:00
+    ("essential", "BLNREX2"): lambda at: True,  # #110: export terms only
+    ("evoenergy", "020"): lambda at: True,  # #109: blocks, as N90
+    ("evoenergy", "030"): lambda at: True,  # #109: blocks, as N90
+    # #109: dedicated circuits, supplied in their windows only
+    ("ausnet", "NEE30"): lambda at: 7 <= at.hour < 23,
+    ("ausnet", "NEE31"): lambda at: 7 <= at.hour < 13 or 16 <= at.hour < 23,
+    ("ausnet", "NEE32"): lambda at: 8 <= at.hour < 20,
 }
 
 
@@ -623,10 +630,29 @@ def assert_populate_rejects(seed: dict, message: str) -> None:
         assert session.query(Dnsp).count() == 0
 
 
+@pytest.mark.parametrize("period", [5, True, ["peak"], {"name": "peak"}])
+def test_a_demand_period_that_is_not_text_is_reported(period):
+    """The row is left out of the later checks, so it must be an error itself (#99)."""
+    seed = full_seed()
+    seed["tariffs"][0]["demand_charges"][0]["period"] = period
+    errors = build_db.check_seed([seed])
+    assert [(e.field, e.message) for e in errors] == [
+        ("period", "x/T: demand_charges entry 1 missing period")
+    ]
+
+
+@pytest.mark.parametrize("code", [["d"], {"code": "d"}])
+def test_a_dnsp_code_that_is_not_text_is_reported(code):
+    seed = full_seed()
+    seed["dnsps"][0]["code"] = code
+    errors = build_db.check_seed([seed])
+    assert ("code", f"dnsp {code}: missing code") in [(e.field, e.message) for e in errors]
+
+
 def test_seeded_class_and_closed_status_are_stored(seed_engine):
     with Session(seed_engine) as s:
         rows = {(t.dnsp.code, t.code): t for t in s.scalars(select(Tariff))}
-    # Every tariff the 2026-27 price lists mark closed (#90, #92).
+    # Every tariff the 2026-27 sources mark closed (#90, #92, #106, #109, #111).
     closed = {
         ("ausgrid", "EA010"),
         ("ausgrid", "EA050"),
@@ -635,6 +661,11 @@ def test_seeded_class_and_closed_status_are_stored(seed_engine):
         ("ausnet", "NEE33"),
         ("sapn", "RSR"),
         ("sapn", "BSR"),
+        *(("ausnet", c) for c in ("NEE24", "NSP20", "NSP23", "NEE30", "NEE31", "NEE32")),
+        *(("essential", c) for c in ("BLNN2AU", "BLNT3AL")),
+        *(("evoenergy", c) for c in ("010", "015", "020", "025", "030")),
+        *(("sapn", c) for c in ("RSRNE", "OPCL")),
+        *(("ergon", c) for c in ("ERIBT1", "WRIBT1", "MRIBT4")),
     }
     for t in SEED_TARIFFS:
         row = rows[(t["dnsp"], t["code"])]
@@ -669,6 +700,7 @@ DNSP_TIME_ZONES = {
     "citipower": "Australia/Melbourne",
     "endeavour": "Australia/Sydney",
     "energex": "Australia/Brisbane",
+    "ergon": "Australia/Brisbane",
     "essential": "Australia/Sydney",
     "evoenergy": "Australia/Sydney",
     "jemena": "Australia/Melbourne",
@@ -913,6 +945,8 @@ SOURCE_PRICES = [
         (("solar_soak", cents(4.665)), ("off_peak", cents(6.569))),
     ),
     flat("evoenergy", "060", EVOENERGY, 0.0, cents(5.413)),
+    flat("evoenergy", "065", EVOENERGY, 0.0, cents(6.195)),
+    flat("evoenergy", "070", EVOENERGY, 0.0, cents(6.195)),
     flat("jemena", "A100", JEMENA, per_year(120.774), cents(9.486)),
     SourcePrices(
         "jemena",
@@ -1044,6 +1078,83 @@ SOURCE_PRICES = [
 ]
 
 SEED_ROUNDING = 6e-6  # the seed holds 5 decimal places
+
+
+# Codes added in 0.14.0 (#106, #109, #110, #111).
+AER = "aer/2026-12-23-consolidated-stakeholder-report-2026-27.xlsx, sheet Tariff schedule"
+AUSNET_SUPPLY = per_year(145.30522)
+ERGON = "ergon-energy/2027-01-01-network-price-list-2026-27.xlsx, sheet SACS Residential, NUOS"
+ERGON_TOU = ("peak", "off_peak", "shoulder")
+SAPN_CL = (("peak", 0.2133), ("off_peak", 0.1067), ("solar_sponge", 0.0535))
+
+SOURCE_PRICES += [
+    flat("ausnet", "NEE11S", AUSNET, AUSNET_SUPPLY, cents(13.42965)),
+    SourcePrices("ausnet", "NASS11S", AUSNET, AUSNET_SUPPLY, (
+        ("peak", cents(26.95562)), ("solar_soak", cents(1)), ("off_peak", cents(5.32994)),
+    )),
+    SourcePrices("ausnet", "NEE24", AUSNET, AUSNET_SUPPLY, (
+        ("peak", cents(12.05344)), ("off_peak", cents(4.68131)),
+    )),
+    *(
+        SourcePrices("ausnet", code, AUSNET, AUSNET_SUPPLY, (
+            ("peak", cents(37.41486)),  # winter peak
+            ("peak", cents(47.80297)),  # summer peak
+            ("shoulder", cents(42.25958)),
+            ("off_peak", cents(4.83836)),
+        ))
+        for code in ("NSP20", "NSP23")
+    ),
+    *(
+        flat("ausnet", code, AUSNET, 0.0, cents(4.90046), "controlled_load")
+        for code in ("NEE30", "NEE31", "NEE32")
+    ),
+    flat("essential", "BLNN2AU", ESSENTIAL, 1.4704, cents(14.5489)),
+    SourcePrices("essential", "BLNT3AL", ESSENTIAL, 1.4704, (
+        ("peak", cents(20.9051)), ("shoulder", cents(15.1672)), ("off_peak", cents(6.3486)),
+    )),
+    SourcePrices(
+        "essential", "BLNREX2", ESSENTIAL, 0.0, (), export=(cents(11.7212), cents(0.8277)),
+    ),
+    flat("evoenergy", "010", EVOENERGY, cents(39.331), cents(11.783)),
+    SourcePrices("evoenergy", "015", EVOENERGY, cents(39.331), (
+        ("peak", cents(18.912)), ("shoulder", cents(10.065)), ("off_peak", cents(6.477)),
+    )),
+    SourcePrices("evoenergy", "020", EVOENERGY, cents(72.573), (
+        ("block_1", cents(9.833)), ("block_2", cents(11.248)),
+    )),
+    flat("evoenergy", "025", EVOENERGY, cents(39.391), cents(6.374)),
+    SourcePrices("evoenergy", "030", EVOENERGY, cents(139.520), (
+        ("block_1", cents(7.446)), ("block_2", cents(11.555)),
+    )),
+    flat("sapn", "RSRNE", SAPN, 0.6553, 0.1634),
+    SourcePrices("sapn", "RTOUNE", SAPN, 0.6553, SAPN_CL),
+    SourcePrices("sapn", "RESELENE", SAPN, 0.6553, (
+        ("peak", 0.3601), ("shoulder", 0.1068), ("solar_sponge", 0.0321),
+    )),
+    flat("sapn", "OPCL", SAPN, 0.0, 0.0817, "controlled_load"),
+    SourcePrices("sapn", "CL", SAPN, 0.0, SAPN_CL),
+    *(
+        flat("ergon", code, ERGON, supply, rate)
+        for code, supply, rate in (
+            ("ERIBT1", 2.204, 0.08415), ("WRIBT1", 9.268, 0.08415), ("MRIBT4", 2.263, 0.07623),
+        )
+    ),
+    *(
+        SourcePrices("ergon", code, ERGON, supply, tuple(zip(ERGON_TOU, rates, strict=True)))
+        for code, supply, rates in (
+            ("ERTOUET1", 1.846, (0.18387, 0.00277, 0.04923)),
+            ("WRTOUET1", 7.580, (0.18387, 0.00277, 0.04923)),
+            ("MRTOUET4", 1.859, (0.17447, 0.00277, 0.03983)),
+            ("ERTDEMT1", 1.719, (0.01387, 0.00277, 0.04923)),
+            ("WRTDEMT1", 6.884, (0.01387, 0.00277, 0.04923)),
+            ("MRTDEMT4", 1.677, (0.00447, 0.00277, 0.03983)),
+        )
+    ),
+    *(
+        flat("ergon", code, ERGON, 0.0, 0.02512, "controlled_load")
+        for code in ("EVNT1", "WVNT1", "MVNT4", "EVCT1", "WVCT1", "MVCT4")
+    ),
+]
 
 
 def source_params():
@@ -1400,3 +1511,221 @@ def test_invalid_json_is_an_error(tmp_path):
     errors = build_db.check_seed(seed_files)
     assert [(e.file, e.field) for e in errors] == [("a.json", None)]
     assert errors[0].message.startswith("not valid JSON")
+
+
+# ── Top-level, DNSP and required value keys (#99) ──
+
+
+@pytest.mark.parametrize(
+    ("change", "dnsp", "field"),
+    [
+        (lambda s: s.update(tarifs=s.pop("tariffs")), None, "tarifs"),
+        (lambda s: s["dnsps"][0].update(time_zone="x"), "x", "time_zone"),
+    ],
+    ids=["top-level", "dnsp"],
+)
+def test_unknown_key_outside_a_tariff_is_an_error(change, dnsp, field):
+    seed = full_seed() | {"_file": "x.json", "metadata": {}}
+    change(seed)
+    [error] = build_db.check_seed([seed])
+    assert (error.file, error.dnsp, error.field) == ("x.json", dnsp, field)
+    assert repr(field) in error.message
+
+
+@pytest.mark.parametrize("absent", ["removed", "null"])
+@pytest.mark.parametrize(
+    ("section", "key"),
+    [
+        ("dnsps", "name"),
+        ("dnsps", "timezone"),
+        ("tariff", "name"),
+        ("tariff", "tariff_type"),
+        *(("rates", k) for k in ("rate", "start_time", "end_time")),
+        *(("demand_charges", k) for k in ("rate", "unit", "start", "end", "peak_period")),
+    ],
+)
+def test_each_key_the_build_reads_is_required(section, key, absent):
+    seed = full_seed() | {"_file": "x.json"}
+    tariff = seed["tariffs"][0]
+    target = {"dnsps": seed["dnsps"][0], "tariff": tariff}.get(section) or tariff[section][0]
+    if absent == "removed":
+        del target[key]
+    else:
+        target[key] = None
+    [error] = build_db.check_seed([seed])
+    assert (error.file, error.dnsp, error.field) == ("x.json", "x", key)
+    assert error.code == (None if section == "dnsps" else "T")
+    assert error.message.endswith(f"missing {key}")
+
+
+def test_a_missing_row_key_names_the_entry_and_leaves_its_other_errors():
+    seed = full_seed()
+    rates = seed["tariffs"][0]["rates"]
+    rates.append({**rates[0], "period_name": "evening"})
+    del rates[1]["rate"]
+    errors = build_db.check_seed([seed])
+    assert {e.field for e in errors} == {"rate", "period_name"}
+    assert "x/T: rates entry 2 missing rate" in {e.message for e in errors}
+
+
+def test_a_zero_rate_is_not_missing():
+    seed = full_seed()
+    seed["tariffs"][0]["rates"][0]["rate"] = 0
+    assert build_db.check_seed([seed]) == []
+
+
+@pytest.mark.parametrize("export", [{"days": "all"}, {"credit_rate": None, "charge_rate": None}])
+def test_an_export_with_no_rate_is_listed_by_the_check(export):
+    seed = full_seed()
+    seed["tariffs"][0]["exports"] = [export]
+    [error] = build_db.check_seed([seed])
+    assert (error.code, error.field) == ("T", "credit_rate")
+
+
+def test_a_tariff_of_an_undeclared_dnsp_is_an_error():
+    seed = full_seed()
+    seed["tariffs"][0]["dnsp"] = "y"
+    [error] = build_db.check_seed([seed])
+    assert (error.dnsp, error.code, error.field) == ("y", "T", "dnsp")
+
+
+def test_a_dnsp_may_be_declared_in_another_file():
+    seed = full_seed()
+    dnsps = {"dnsps": seed.pop("dnsps")}
+    assert build_db.check_seed([seed, dnsps]) == []
+
+
+# ── Export windows are whole, and on both sides or neither (#101) ──
+
+
+@pytest.mark.parametrize("kind", ["credit", "charge"])
+@pytest.mark.parametrize(("given", "omitted"), [("start", "end"), ("end", "start")])
+def test_export_window_with_one_end_fails(kind, given, omitted):
+    seed = full_seed()
+    seed["tariffs"][0]["exports"] = [{f"{kind}_rate": 0.05, f"{kind}_window_{given}": "10:00"}]
+    [error] = build_db.check_seed([seed])
+    assert (error.dnsp, error.code, error.field) == ("x", "T", f"{kind}_window_{omitted}")
+
+
+@pytest.mark.parametrize(("windowed", "bare"), [("credit", "charge"), ("charge", "credit")])
+def test_windowless_export_rate_beside_a_windowed_one_fails(windowed, bare):
+    seed = full_seed()
+    seed["tariffs"][0]["exports"] = [
+        {
+            "credit_rate": 0.05,
+            "charge_rate": 0.01,
+            f"{windowed}_window_start": "10:00",
+            f"{windowed}_window_end": "15:00",
+        }
+    ]
+    [error] = build_db.check_seed([seed])
+    assert (error.dnsp, error.code, error.field) == ("x", "T", f"{bare}_window_start")
+    assert f"export {bare} has no window" in error.message
+
+
+def test_export_rates_with_a_window_each_or_one_rate_with_none_are_accepted():
+    seed = full_seed()
+    both = {
+        "credit_rate": 0.05,
+        "credit_window_start": "16:00",
+        "credit_window_end": "20:00",
+        "charge_rate": 0.01,
+        "charge_window_start": "10:00",
+        "charge_window_end": "15:00",
+    }
+    for export in (both, {"credit_rate": 0.05}, {"charge_rate": 0.01}):
+        seed["tariffs"][0]["exports"] = [export]
+        assert build_db.check_seed([seed]) == []
+
+
+# ── Codes added in 0.14.0: windows and exports (#106, #109, #110, #111) ──
+
+AEDT, AEST, BRISBANE, ACST, ACDT = "+11:00", "+10:00", "+10:00", "+09:30", "+10:30"
+ERGON_TOU_TIMES = [
+    ("10:59", "shoulder"), ("11:00", "off_peak"), ("15:59", "off_peak"),
+    ("16:00", "peak"), ("20:59", "peak"), ("21:00", "shoulder"), ("00:00", "shoulder"),
+]
+INTERVAL_7 = [  # AusNet structure 7. 2027-01-13 and 2026-07-15 are Wednesdays, local time.
+    ("2027-01-13T11:59:00+11:00", "off_peak", 4.83836),
+    ("2027-01-13T12:00:00+11:00", "shoulder", 42.25958),
+    ("2027-01-13T14:00:00+11:00", "peak", 47.80297),
+    ("2027-01-13T17:59:00+11:00", "peak", 47.80297),
+    ("2027-01-13T18:00:00+11:00", "shoulder", 42.25958),
+    ("2027-01-13T20:00:00+11:00", "off_peak", 4.83836),
+    ("2027-01-16T15:00:00+11:00", "off_peak", 4.83836),  # Saturday
+    ("2026-07-15T15:59:00+10:00", "off_peak", 4.83836),
+    ("2026-07-15T16:00:00+10:00", "peak", 37.41486),
+    ("2026-07-15T20:00:00+10:00", "off_peak", 4.83836),
+    ("2026-10-14T16:00:00+11:00", "off_peak", 4.83836),  # neither season
+]
+NEW_CODE_PERIODS = [
+    *(
+        ("ergon", code, f"2026-08-15T{hhmm}:00{BRISBANE}", period)  # a Saturday: daily windows
+        for code in ("ERTOUET1", "WRTOUET1", "MRTOUET4", "ERTDEMT1", "WRTDEMT1", "MRTDEMT4")
+        for hhmm, period in ERGON_TOU_TIMES
+    ),
+    *(("ausnet", code, at, period) for code in ("NSP20", "NSP23") for at, period, _ in INTERVAL_7),
+    # NEE24, structure 4: 8:00 to 20:00 Monday to Friday
+    ("ausnet", "NEE24", f"2026-08-12T08:00:00{AEST}", "peak"),
+    ("ausnet", "NEE24", f"2026-08-12T20:00:00{AEST}", "off_peak"),
+    ("ausnet", "NEE24", f"2026-08-15T12:00:00{AEST}", "off_peak"),
+    ("ausnet", "NASS11S", f"2026-08-12T11:00:00{AEST}", "solar_soak"),
+    ("ausnet", "NASS11S", f"2026-08-12T16:00:00{AEST}", "peak"),
+    ("ausnet", "NASS11S", f"2026-08-12T21:00:00{AEST}", "off_peak"),
+    # Dedicated circuits, structures 9 to 11
+    ("ausnet", "NEE30", f"2026-08-12T23:00:00{AEST}", "controlled_load"),
+    ("ausnet", "NEE30", f"2026-08-12T13:00:00{AEST}", "none"),
+    ("ausnet", "NEE31", f"2026-08-12T13:00:00{AEST}", "controlled_load"),
+    ("ausnet", "NEE31", f"2026-08-12T16:00:00{AEST}", "none"),
+    ("ausnet", "NEE32", f"2026-08-12T20:00:00{AEST}", "controlled_load"),
+    ("ausnet", "NEE32", f"2026-08-12T08:00:00{AEST}", "none"),
+    # BLNT3AL: PSO-Int
+    ("essential", "BLNT3AL", f"2026-08-12T07:00:00{AEST}", "shoulder"),
+    ("essential", "BLNT3AL", f"2026-08-12T17:00:00{AEST}", "peak"),
+    ("essential", "BLNT3AL", f"2026-08-12T20:00:00{AEST}", "shoulder"),
+    ("essential", "BLNT3AL", f"2026-08-12T22:00:00{AEST}", "off_peak"),
+    ("essential", "BLNT3AL", f"2026-08-15T17:00:00{AEST}", "off_peak"),
+    # 015: times in AEST, so an hour later on the clock in January
+    ("evoenergy", "015", f"2026-08-15T07:00:00{AEST}", "peak"),
+    ("evoenergy", "015", f"2026-08-15T09:00:00{AEST}", "shoulder"),
+    ("evoenergy", "015", f"2026-08-15T17:00:00{AEST}", "peak"),
+    ("evoenergy", "015", f"2026-08-15T20:00:00{AEST}", "shoulder"),
+    ("evoenergy", "015", f"2026-08-15T22:00:00{AEST}", "off_peak"),
+    ("evoenergy", "015", f"2027-01-13T07:30:00{AEDT}", "off_peak"),
+    ("sapn", "RTOUNE", f"2027-01-13T10:00:00{ACDT}", "solar_sponge"),
+    ("sapn", "RESELENE", f"2027-01-13T17:00:00{ACDT}", "peak"),
+    # CL: Table 3, times in ACST, so an hour later on the clock in January
+    ("sapn", "CL", f"2026-08-12T23:30:00{ACST}", "off_peak"),
+    ("sapn", "CL", f"2026-08-12T06:30:00{ACST}", "peak"),
+    ("sapn", "CL", f"2026-08-12T09:30:00{ACST}", "solar_sponge"),
+    ("sapn", "CL", f"2026-08-12T16:30:00{ACST}", "peak"),
+    ("sapn", "CL", f"2027-01-13T10:00:00{ACDT}", "peak"),
+    ("sapn", "CL", f"2027-01-13T10:30:00{ACDT}", "solar_sponge"),
+]
+
+
+@pytest.mark.parametrize(("dnsp", "code", "at", "period"), NEW_CODE_PERIODS)
+def test_new_code_periods_match_the_source(seed_client, dnsp, code, at, period):
+    assert current_rate(seed_client, dnsp, code, at).json()["period"] == period
+
+
+@pytest.mark.parametrize(("at", "period", "rate"), INTERVAL_7)
+def test_nsp20_summer_and_winter_rates_match_the_source(seed_client, at, period, rate):
+    body = current_rate(seed_client, "ausnet", "NSP20", at).json()
+    assert body["rate"] == pytest.approx(cents(rate), abs=SEED_ROUNDING), period
+
+
+def test_blnrex2_export_terms_match_the_source(seed_client):
+    """Price list p 1 and section 4, EXP: every day, 7.5 kWh times the days in the bill."""
+    [export] = seed_client.get("/api/v1/tariffs/essential/BLNREX2").json()["export"]
+    assert (export["charge_window_start"], export["charge_window_end"]) == ("10:00", "15:00")
+    assert (export["credit_window_start"], export["credit_window_end"]) == ("17:00", "20:00")
+    assert (export["free_threshold_kwh"], export["free_threshold_period"]) == (7.5, "day")
+    assert export["free_threshold_rollover"] == "billing_period"
+    assert export["days"] == "all"
+    assert export["credit_season_months"] is None and export["charge_season_months"] is None
+
+
+@pytest.mark.parametrize("code", ["RSRNE", "RTOUNE", "RESELENE"])
+def test_sapn_over_30_kw_codes_have_no_export_tariff(seed_client, code):
+    assert seed_client.get(f"/api/v1/tariffs/sapn/{code}").json()["export"] == []

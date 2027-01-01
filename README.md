@@ -17,17 +17,47 @@ Public REST API serving curated Australian DNSP network tariff data, including t
 | DNSP | State | Tariffs | Source |
 |------|-------|---------|--------|
 | Ausgrid | NSW | 16 | 2026-27 Network Price List |
-| AusNet Services | VIC | 6 | 2026-27 Network Tariff Schedule |
+| AusNet Services | VIC | 14 | 2026-27 Network Tariff Schedule |
 | CitiPower | VIC | 6 | 2026-27 Pricing + Tariff Summary |
 | Endeavour Energy | NSW | 14 | 2026-27 NUOS Price List |
 | Energex | QLD | 16 | 2026-27 Network Price List |
-| Essential Energy | NSW | 9 | 2026-27 Price List & Explanatory Notes |
-| Evoenergy | ACT | 5 | 2026-27 Schedule of Charges |
+| Ergon Energy | QLD | 15 | Ergon Energy 2026-27 Network Price List |
+| Essential Energy | NSW | 12 | 2026-27 Price List & Explanatory Notes |
+| Evoenergy | ACT | 12 | 2026-27 Schedule of Charges |
 | Jemena | VIC | 6 | 2026-27 Network Tariff Schedule |
 | Powercor | VIC | 6 | 2026-27 Pricing + Tariff Summary |
 | Power and Water Corporation | NT | 7 | 2026-27 Network Tariffs |
-| SA Power Networks | SA | 8 | 2026-27 Annual Pricing Proposal |
+| SA Power Networks | SA | 13 | 2026-27 Annual Pricing Proposal |
 | United Energy | VIC | 6 | 2026-27 Pricing + Tariff Summary |
+
+### Coverage
+
+The service aims to hold every residential, controlled load and small business tariff that has
+a published price. The counts above are the tariffs seeded, not all that a DNSP publishes.
+
+| Tariffs | Status |
+|---------|--------|
+| Residential and controlled load | Seeded for every DNSP above, except the codes in Known limitations |
+| Small business | Seeded for Ausgrid, Endeavour Energy, Energex and Power and Water. In part, or not yet, for the others ([#148](https://github.com/Open-Energy-Collective/tariff-service/issues/148)) |
+| Large business, high voltage, storage, unmetered supply and street lighting | Out of scope. Some large business and high voltage tariffs are seeded and stay |
+| Trial tariffs, and tariffs with dynamic or event prices | Out of scope. Energex 96200 is seeded and stays |
+| Evoenergy codes that exclude metering (such as 018, the pair of 017) | Waiting on how metering is held ([#113](https://github.com/Open-Energy-Collective/tariff-service/issues/113)). The rates and windows are those of the seeded code |
+| Codes with no published price | Not seeded until a price is published |
+
+TasNetworks is not seeded yet ([#107](https://github.com/Open-Energy-Collective/tariff-service/issues/107)).
+
+### Known limitations
+
+These residential codes are in the 2026-27 price lists and are not served: a request for one
+returns 404. [DATA_SOURCES.md](DATA_SOURCES.md) gives the detail under each DNSP.
+
+| DNSP | Code | Limitation |
+|------|------|------------|
+| Endeavour Energy | N61 | Two seasonal export rewards, on other days than the export charge ([#147](https://github.com/Open-Energy-Collective/tariff-service/issues/147)) |
+| AusNet Services | NEE19, NAST17 | Two circuits priced at the same hours under one code ([#147](https://github.com/Open-Energy-Collective/tariff-service/issues/147)). Use NEE11 or NASS11, with NEE33 |
+| Essential Energy | BLNT3AU | Closed tariff on basic meters, whose windows follow Summer Time dates, not daylight saving. Not modelled |
+| Essential Energy | BLNE23AU | No price in the price list |
+| Essential Energy | BLNE24AU | Closed Queensland Government solar rebate, not a network price |
 
 ## Endpoints
 

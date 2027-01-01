@@ -45,7 +45,11 @@ RATE_PERIODS = (
 CHARGE_GROUP_FIELDS = ("rate", "unit", "measurement_method", "peak_period", "billed_months")
 TARIFF_CLASSES = ("residential", "business", "large")
 
-# The keys populate() maps to a column. A key in no list fails the build (#82).
+# `_file` and `_error` are set by load_seed_files.
+TOP_LEVEL_KEYS = {"metadata", "dnsps", "tariffs", "_file", "_error"}
+DNSP_KEYS = {"code", "name", "state", "timezone"}
+
+# The keys populate() maps to a column. A key in no list fails the build (#82, #99).
 TARIFF_KEYS = {
     "dnsp",
     "code",
@@ -108,6 +112,12 @@ ROW_KEYS = {
     },
 }
 
+# The keys populate() reads from every row, which no other check reports when absent (#99).
+REQUIRED_ROW_KEYS = {
+    "rates": ("rate", "start_time", "end_time"),
+    "demand_charges": ("period", "rate", "unit", "start", "end", "peak_period"),
+}
+
 
 @dataclass(frozen=True)
 class SeedError:
@@ -150,8 +160,14 @@ def load_seed_files(seed_dir: Path | None = None) -> list[dict]:
 
 
 def validate_seed_keys(seed_files: list[dict], errors: list[SeedError] | None = None) -> None:
-    """Report each tariff, rate, demand charge or export key populate() does not map."""
+    """Report each key, at any level of a seed file, that populate() does not map."""
     for data in seed_files:
+        for key in sorted(data.keys() - TOP_LEVEL_KEYS):
+            _fail(errors, data, f"unknown top-level key {key!r}", field=key)
+        for dnsp in data.get("dnsps", []):
+            for key in sorted(dnsp.keys() - DNSP_KEYS):
+                _fail(errors, data, f"{dnsp.get('code')}: unknown dnsp key {key!r}",
+                      dnsp=dnsp.get("code"), field=key)
         for tariff in data.get("tariffs", []):
             dnsp, code = tariff.get("dnsp"), tariff.get("code")
             name = f"{dnsp}/{code}"
@@ -279,18 +295,33 @@ def validate_tariff_fields(
                     and export.get("free_threshold_period") is None
                 ):
                     fail("free_threshold_period", "free threshold has no free_threshold_period")
-                windowless = all(
-                    export.get(f"{kind}_window_start") is None
-                    or export.get(f"{kind}_window_end") is None
+                if export.get("credit_rate") is None and export.get("charge_rate") is None:
+                    # Also an export written in the shape of "rates" (2026-08-10).
+                    fail("credit_rate", "export has neither credit_rate nor charge_rate")
+                    continue
+                ends = {
+                    kind: [
+                        end for end in ("start", "end")
+                        if export.get(f"{kind}_window_{end}") is not None
+                    ]
                     for kind in ("credit", "charge")
-                )
-                if (
-                    windowless
-                    and export.get("credit_rate") is not None
-                    and export.get("charge_rate") is not None
-                ):
-                    # Both would be in effect at every instant.
+                }
+                half = [kind for kind, given in ends.items() if len(given) == 1]
+                for kind in half:
+                    omitted = "end" if ends[kind] == ["start"] else "start"
+                    fail(f"{kind}_window_{omitted}", f"export {kind} window has no {omitted}")
+                if half or export.get("credit_rate") is None or export.get("charge_rate") is None:
+                    continue
+                # A rate with no window is in effect all day, so beside the other it overlaps.
+                bare = [kind for kind, given in ends.items() if not given]
+                if len(bare) == 2:
                     fail("exports", "export credit and charge both have no window")
+                elif bare:
+                    other = "charge" if bare == ["credit"] else "credit"
+                    fail(
+                        f"{bare[0]}_window_start",
+                        f"export {bare[0]} has no window beside a windowed {other}",
+                    )
 
 
 def validate_charge_groups(
@@ -335,9 +366,12 @@ def validate_charge_groups(
 
 
 def checkable(seed_files: list[dict], errors: list[SeedError]) -> list[dict]:
-    """Report each file that did not parse, and each DNSP, tariff or demand charge missing a
-    key the other checks read; return the seed without them, so the rest is still checked.
+    """Report each file that did not parse, each key populate() reads that is missing, and
+    each tariff of an undeclared DNSP (#99). Return the seed without the DNSPs, tariffs and
+    demand charges the other checks cannot read, so the rest is still checked.
     """
+    codes = [dnsp.get("code") for data in seed_files for dnsp in data.get("dnsps", [])]
+    declared = {code for code in codes if isinstance(code, str)}
     kept = []
     for data in seed_files:
         if "_error" in data:
@@ -345,28 +379,37 @@ def checkable(seed_files: list[dict], errors: list[SeedError]) -> list[dict]:
             continue
         dnsps = []
         for dnsp in data.get("dnsps", []):
-            missing = [k for k in ("code", "state") if not isinstance(dnsp.get(k), str)]
+            missing = [k for k in sorted(DNSP_KEYS) if not isinstance(dnsp.get(k), str)]
             for key in missing:
                 _fail(errors, data, f"dnsp {dnsp.get('code')}: missing {key}",
                       dnsp=dnsp.get("code"), field=key)
-            if not missing:
+            if not {"code", "state"} & set(missing):
                 dnsps.append(dnsp)
         tariffs = []
         for tariff in data.get("tariffs", []):
             dnsp, code = tariff.get("dnsp"), tariff.get("code")
             missing = [
-                k for k in ("dnsp", "code", "effective_from")
+                k for k in ("dnsp", "code", "effective_from", "name", "tariff_type")
                 if not isinstance(tariff.get(k), str)
             ]
             for key in missing:
                 _fail(errors, data, f"{dnsp}/{code}: missing {key}",
                       dnsp=dnsp, code=code, field=key)
+            if isinstance(dnsp, str) and dnsp not in declared:
+                _fail(errors, data, f"{dnsp}/{code}: dnsp {dnsp!r} is not declared in any file",
+                      dnsp=dnsp, code=code, field="dnsp")
+            for section, keys in REQUIRED_ROW_KEYS.items():
+                for number, row in enumerate(tariff.get(section) or [], start=1):
+                    for key in keys:
+                        value = row.get(key)
+                        # A period that is not text leaves the row out of the checks below.
+                        if value is None or (key == "period" and not isinstance(value, str)):
+                            _fail(errors, data,
+                                  f"{dnsp}/{code}: {section} entry {number} missing {key}",
+                                  dnsp=dnsp, code=code, field=key)
             charges = tariff.get("demand_charges") or []
             unnamed = [c for c in charges if not isinstance(c.get("period"), str)]
-            for _ in unnamed:
-                _fail(errors, data, f"{dnsp}/{code}: demand charge missing period",
-                      dnsp=dnsp, code=code, field="period")
-            if missing:
+            if {"dnsp", "code", "effective_from"} & set(missing):
                 continue
             if unnamed:
                 # A copy: the build never runs with errors, so the seed row stays as written.
@@ -484,20 +527,6 @@ def populate(session: Session, seed_files: list[dict]) -> None:
 
             # Exports
             for export_data in tariff_data.get("exports", []):
-                # Guard against the 2026-08-10 bug class: seed data
-                # authored in the same shape as "rates" (period_name/
-                # rate/start_time/end_time) instead of this model's real
-                # credit_rate/charge_rate columns silently produced an
-                # all-null row -- every field access below is a .get()
-                # with no required-key check, so a shape mismatch never
-                # raised, it just lost the data. Fail loudly instead.
-                if "credit_rate" not in export_data and "charge_rate" not in export_data:
-                    raise ValueError(
-                        f"Tariff {tariff_data['dnsp']}/{tariff_data['code']}: "
-                        f"exports entry has neither 'credit_rate' nor 'charge_rate' "
-                        f"({list(export_data.keys())}) -- wrong shape, see "
-                        f"TariffExportResponse for the expected fields."
-                    )
                 export = TariffExport(
                     tariff_id=tariff.id,
                     credit_rate=export_data.get("credit_rate"),
