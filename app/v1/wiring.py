@@ -22,7 +22,7 @@ TITLE = "Tariff Data Service v1 (deprecated, switched off on 30 June 2027)"
 DEPRECATION_HEADERS = {
     "Deprecation": "@1798848000",  # 2027-01-02T00:00:00Z, RFC 9745
     "Sunset": "Wed, 30 Jun 2027 00:00:00 GMT",  # RFC 8594
-    "Link": '</api/v2>; rel="successor-version"',
+    "Link": '</docs>; rel="successor-version"',
 }
 DESCRIPTION = (
     "**Deprecated.** `/api/v2` replaces this version, which is switched off on 30 June 2027. "

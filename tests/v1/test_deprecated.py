@@ -5,13 +5,15 @@ from pathlib import Path
 
 import pytest
 
+from app.config import DATA_DIR
 from app.main import app
+from app.v1.database import engine
 
 ROOT = Path(__file__).resolve().parents[2]
 HEADERS = {
     "deprecation": "@1798848000",  # 2027-01-02, RFC 9745
     "sunset": "Wed, 30 Jun 2027 00:00:00 GMT",  # RFC 8594
-    "link": '</api/v2>; rel="successor-version"',
+    "link": '</docs>; rel="successor-version"',
 }
 
 
@@ -85,3 +87,13 @@ def test_the_versions_import_nothing_from_each_other(version, other):
                 else []
             )
             assert not [n for n in names if other in n.split(".")], path
+
+
+def test_the_successor_link_opens(seed_client):
+    link = seed_client.get("/api/v1/health").headers["link"]
+    assert seed_client.get(link[1 : link.index(">")]).status_code == 200
+
+
+def test_the_tests_leave_the_built_database_alone():
+    """Each v1 test drops every table of `engine`, whichever folder's tests run first."""
+    assert not Path(engine.url.database).is_relative_to(DATA_DIR)

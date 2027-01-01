@@ -1,24 +1,16 @@
-"""Test fixtures — uses a temporary file-based SQLite database."""
+"""Test fixtures — uses a temporary SQLite database, set in tests/conftest.py."""
 
 import json
-import os
-import tempfile
 
 import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session, sessionmaker
 
-# Set test database BEFORE importing app
-_test_db = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
-_test_db.close()
-os.environ["V1_DATABASE_URL"] = f"sqlite:///{_test_db.name}"
-
-from fastapi.testclient import TestClient  # noqa: E402
-from sqlalchemy import create_engine  # noqa: E402
-from sqlalchemy.orm import Session, sessionmaker  # noqa: E402
-
-from app.main import app  # noqa: E402
-from app.v1.database import Base, engine, get_db  # noqa: E402
-from app.v1.models.tariff import Dnsp, Tariff, TariffDemandCharge, TariffRate  # noqa: E402
-from seed.v1.build_db import load_seed_files, populate  # noqa: E402
+from app.main import app
+from app.v1.database import Base, engine, get_db
+from app.v1.models.tariff import Dnsp, Tariff, TariffDemandCharge, TariffRate
+from seed.v1.build_db import load_seed_files, populate
 
 
 @pytest.fixture(autouse=True)
