@@ -1400,3 +1400,128 @@ def test_invalid_json_is_an_error(tmp_path):
     errors = build_db.check_seed(seed_files)
     assert [(e.file, e.field) for e in errors] == [("a.json", None)]
     assert errors[0].message.startswith("not valid JSON")
+
+
+# ── Top-level, DNSP and required value keys (#99) ──
+
+
+@pytest.mark.parametrize(
+    ("change", "dnsp", "field"),
+    [
+        (lambda s: s.update(tarifs=s.pop("tariffs")), None, "tarifs"),
+        (lambda s: s["dnsps"][0].update(time_zone="x"), "x", "time_zone"),
+    ],
+    ids=["top-level", "dnsp"],
+)
+def test_unknown_key_outside_a_tariff_is_an_error(change, dnsp, field):
+    seed = full_seed() | {"_file": "x.json", "metadata": {}}
+    change(seed)
+    [error] = build_db.check_seed([seed])
+    assert (error.file, error.dnsp, error.field) == ("x.json", dnsp, field)
+    assert repr(field) in error.message
+
+
+@pytest.mark.parametrize("absent", ["removed", "null"])
+@pytest.mark.parametrize(
+    ("section", "key"),
+    [
+        ("dnsps", "name"),
+        ("dnsps", "timezone"),
+        ("tariff", "name"),
+        ("tariff", "tariff_type"),
+        *(("rates", k) for k in ("rate", "start_time", "end_time")),
+        *(("demand_charges", k) for k in ("rate", "unit", "start", "end", "peak_period")),
+    ],
+)
+def test_each_key_the_build_reads_is_required(section, key, absent):
+    seed = full_seed() | {"_file": "x.json"}
+    tariff = seed["tariffs"][0]
+    target = {"dnsps": seed["dnsps"][0], "tariff": tariff}.get(section) or tariff[section][0]
+    if absent == "removed":
+        del target[key]
+    else:
+        target[key] = None
+    [error] = build_db.check_seed([seed])
+    assert (error.file, error.dnsp, error.field) == ("x.json", "x", key)
+    assert error.code == (None if section == "dnsps" else "T")
+    assert error.message.endswith(f"missing {key}")
+
+
+def test_a_missing_row_key_names_the_entry_and_leaves_its_other_errors():
+    seed = full_seed()
+    rates = seed["tariffs"][0]["rates"]
+    rates.append({**rates[0], "period_name": "evening"})
+    del rates[1]["rate"]
+    errors = build_db.check_seed([seed])
+    assert {e.field for e in errors} == {"rate", "period_name"}
+    assert "x/T: rates entry 2 missing rate" in {e.message for e in errors}
+
+
+def test_a_zero_rate_is_not_missing():
+    seed = full_seed()
+    seed["tariffs"][0]["rates"][0]["rate"] = 0
+    assert build_db.check_seed([seed]) == []
+
+
+@pytest.mark.parametrize("export", [{"days": "all"}, {"credit_rate": None, "charge_rate": None}])
+def test_an_export_with_no_rate_is_listed_by_the_check(export):
+    seed = full_seed()
+    seed["tariffs"][0]["exports"] = [export]
+    [error] = build_db.check_seed([seed])
+    assert (error.code, error.field) == ("T", "credit_rate")
+
+
+def test_a_tariff_of_an_undeclared_dnsp_is_an_error():
+    seed = full_seed()
+    seed["tariffs"][0]["dnsp"] = "y"
+    [error] = build_db.check_seed([seed])
+    assert (error.dnsp, error.code, error.field) == ("y", "T", "dnsp")
+
+
+def test_a_dnsp_may_be_declared_in_another_file():
+    seed = full_seed()
+    dnsps = {"dnsps": seed.pop("dnsps")}
+    assert build_db.check_seed([seed, dnsps]) == []
+
+
+# ── Export windows are whole, and on both sides or neither (#101) ──
+
+
+@pytest.mark.parametrize("kind", ["credit", "charge"])
+@pytest.mark.parametrize(("given", "omitted"), [("start", "end"), ("end", "start")])
+def test_export_window_with_one_end_fails(kind, given, omitted):
+    seed = full_seed()
+    seed["tariffs"][0]["exports"] = [{f"{kind}_rate": 0.05, f"{kind}_window_{given}": "10:00"}]
+    [error] = build_db.check_seed([seed])
+    assert (error.dnsp, error.code, error.field) == ("x", "T", f"{kind}_window_{omitted}")
+
+
+@pytest.mark.parametrize(("windowed", "bare"), [("credit", "charge"), ("charge", "credit")])
+def test_windowless_export_rate_beside_a_windowed_one_fails(windowed, bare):
+    seed = full_seed()
+    seed["tariffs"][0]["exports"] = [
+        {
+            "credit_rate": 0.05,
+            "charge_rate": 0.01,
+            f"{windowed}_window_start": "10:00",
+            f"{windowed}_window_end": "15:00",
+        }
+    ]
+    [error] = build_db.check_seed([seed])
+    assert (error.dnsp, error.code, error.field) == ("x", "T", f"{bare}_window_start")
+    assert f"export {bare} has no window" in error.message
+
+
+def test_export_rates_with_a_window_each_or_one_rate_with_none_are_accepted():
+    seed = full_seed()
+    both = {
+        "credit_rate": 0.05,
+        "credit_window_start": "16:00",
+        "credit_window_end": "20:00",
+        "charge_rate": 0.01,
+        "charge_window_start": "10:00",
+        "charge_window_end": "15:00",
+    }
+    for export in (both, {"credit_rate": 0.05}, {"charge_rate": 0.01}):
+        seed["tariffs"][0]["exports"] = [export]
+        assert build_db.check_seed([seed]) == []
