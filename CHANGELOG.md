@@ -24,6 +24,7 @@ that date (see `tariff-service@2486cff:.agent/status.md`'s 2026-08-11 entry).
 - `/api/v1` is switched off on **30 June 2027**. Until then it serves the 143 tariffs of `0.14.0`, and
   every response carries `Deprecation`, `Sunset` and `Link` headers. Its documentation moves to
   https://api.openenergy.org.au/v1/docs, and `/docs` and `/openapi.json` are now v2's.
+  `/redoc` is removed.
 
 ### Fixed
 - `source_url` opens the price list for the SA Power Networks and AusNet Services tariffs, on both

@@ -42,7 +42,7 @@ class TariffType(StrEnum):
     - `tou`: time of use, with rates that change through the day
     - `demand`: a demand charge, with one usage rate at all times
     - `tou_demand`: a demand charge, with time of use rates
-    - `controlled_load`: a separately wired load only, taken beside a main tariff
+    - `controlled_load`: a separately wired load only
     - `export`: exports only, taken beside a main tariff
 
     """
@@ -692,7 +692,7 @@ class Tariff(TariffSummary):
     """
     daily_supply_charge: float | None
     """
-    Fixed charge, $ per day. Zero for a tariff taken beside a main tariff, which carries the charge. Null when not known.
+    Fixed charge, $ per day. Zero where the price list gives the tariff none, as for most taken beside a main tariff. Null when not known.
     """
     rates: list[Rate]
     """

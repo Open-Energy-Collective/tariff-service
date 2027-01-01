@@ -35,7 +35,7 @@ To move a client to v2:
 | `current-rate` `period`, `rate`, `in_demand_window` | `rates`, and `demand_charges` with `active` |
 | `current-rate` `demand_charges`, one entry per charge | Every entry of a charge, with `active` true on those that apply. Count or add only those |
 | `current-rate` `period` `none` | `rates` is empty, or holds every block of a block tariff |
-| `demand-surcharge` `peak_demand_kw`, `demand_rate`, `demand_unit`, `demand_window_hours_per_month`, `monthly_demand_charge` | `peak_demand`, `rate`, `unit`, `window_hours_per_month`, `monthly_charge` |
+| `demand-surcharge` `peak_demand_kw`, `demand_rate`, `demand_unit`, `demand_window_hours_per_month`, `monthly_demand_charge` | `peak_demand`, `rate`, `unit`, `window_hours_per_month`, `monthly_charge`. `unit` is now `kW` or `kVA`, where v1 had `$/kWh` |
 | `demand-windows` `charges[]` `start`, `end`, `days`, `public_holidays` | Read `windows`, the actual times |
 | `datetime`, `start` and `end` are given back as sent | Given back on the distributor's local clock, with its offset |
 | `/dnsps` `tariff_count` counts every version | Counts the tariffs in effect today. The list is ordered by code |

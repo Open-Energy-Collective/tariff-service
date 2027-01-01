@@ -976,7 +976,7 @@
       },
       "TariffType": {
         "type": "string",
-        "description": "How the tariff prices usage. It does not say whether exports are priced too: read\n`exports` for that.\n- `flat`: one rate at all times, or one rate for each consumption block\n- `tou`: time of use, with rates that change through the day\n- `demand`: a demand charge, with one usage rate at all times\n- `tou_demand`: a demand charge, with time of use rates\n- `controlled_load`: a separately wired load only, taken beside a main tariff\n- `export`: exports only, taken beside a main tariff\n",
+        "description": "How the tariff prices usage. It does not say whether exports are priced too: read\n`exports` for that.\n- `flat`: one rate at all times, or one rate for each consumption block\n- `tou`: time of use, with rates that change through the day\n- `demand`: a demand charge, with one usage rate at all times\n- `tou_demand`: a demand charge, with time of use rates\n- `controlled_load`: a separately wired load only\n- `export`: exports only, taken beside a main tariff\n",
         "enum": [
           "flat",
           "tou",
@@ -1217,7 +1217,7 @@
                   "number",
                   "null"
                 ],
-                "description": "Fixed charge, $ per day. Zero for a tariff taken beside a main tariff, which carries the charge. Null when not known."
+                "description": "Fixed charge, $ per day. Zero where the price list gives the tariff none, as for most taken beside a main tariff. Null when not known."
               },
               "rates": {
                 "type": "array",

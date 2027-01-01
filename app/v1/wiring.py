@@ -123,6 +123,10 @@ def document() -> dict:
     """The OpenAPI document of v1, every operation marked deprecated."""
     spec = get_openapi(
         title=TITLE, version=VERSION, description=DESCRIPTION, routes=router.routes,
+        contact={
+            "name": "Open Energy Collective", "url": "https://openenergy.org.au",
+            "email": "info@openenergy.org.au",
+        },
         license_info={"name": "MIT", "url": "https://opensource.org/licenses/MIT"},
     )  # fmt: skip
     for operations in spec["paths"].values():

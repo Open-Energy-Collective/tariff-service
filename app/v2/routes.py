@@ -1,7 +1,7 @@
 """The /api/v2 endpoints. docs/spec/openapi.yaml describes them."""
 
 import math
-from datetime import UTC, datetime, timedelta
+from datetime import MAXYEAR, UTC, datetime, timedelta
 from pathlib import Path
 from typing import Annotated
 from zoneinfo import ZoneInfo
@@ -60,15 +60,27 @@ def _today(store: Store, dnsp: str, code: str) -> Tariff:
 
 
 def _with_plus(value: str) -> str:
+    """A `+` sent unencoded arrives as a space. Put it back, in anything that starts with a year."""
+    if not value[:4].isdigit():
+        return value
     return value[:DATE_LENGTH] + value[DATE_LENGTH:].replace(" ", "+")
 
 
 def _moment(name: str, value: str) -> datetime:
-    """The ISO 8601 datetime sent. A `+` sent unencoded arrives as a space, and is read as one."""
+    """The ISO 8601 datetime sent."""
+    value = _with_plus(value)
     try:
-        return datetime.fromisoformat(_with_plus(value))
+        return datetime.fromisoformat(value)
     except ValueError:
         raise HTTPException(400, f"{name}: '{value}' is not an ISO 8601 datetime") from None
+
+
+def _in_zone(name: str, value: str, moment: datetime, zone: ZoneInfo) -> datetime:
+    """The same instant on the zone's clock. By way of UTC, so a time it skips is the one shown."""
+    try:
+        return moment.astimezone(UTC).astimezone(zone)
+    except OverflowError:
+        raise _out_of_range(name, value) from None
 
 
 def _out_of_range(name: str, value: str) -> HTTPException:
@@ -118,8 +130,7 @@ def get_current_rate(
     if moment.tzinfo is None:
         moment = moment.replace(tzinfo=zone)
     try:
-        # By way of UTC, so that a time the clock skips becomes the time it shows.
-        moment = moment.astimezone(UTC).astimezone(zone)
+        moment = _in_zone("datetime", sent, moment, zone)
         version = store.version(dnsp, tariff, moment.date())
         if version is None:
             if not store.history(dnsp, tariff):
@@ -181,8 +192,8 @@ def get_demand_windows(
         if moment.tzinfo is None:
             raise HTTPException(400, f"{name}: '{value}' has no UTC offset")
     zone = ZoneInfo(distributor.timezone)
+    first, last = _in_zone("start", start, first, zone), _in_zone("end", end, last, zone)
     try:
-        first, last = first.astimezone(zone), last.astimezone(zone)
         # Datetimes of one zone subtract as wall clocks, so compare them as instants.
         length = timedelta(seconds=last.timestamp() - first.timestamp())
         if length <= timedelta(0):
@@ -191,7 +202,9 @@ def get_demand_windows(
             raise HTTPException(400, "end: must be at most 31 days after start")
         timeline, charges = windows.in_range(distributor, history, first, last)
     except OverflowError:
-        raise _out_of_range("start", start) from None
+        # The range is at most 31 days, so only one end is near the edge of the calendar.
+        late = last.year == MAXYEAR
+        raise _out_of_range(*(("end", end) if late else ("start", start))) from None
     except windows.NoVersionError as none:
         raise HTTPException(
             404, f"Tariff '{tariff}' has no version in effect on {none}"

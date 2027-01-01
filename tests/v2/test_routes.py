@@ -286,7 +286,7 @@ ERRORS = {
     "no range": (f"{WINDOWS}&{DAY}&end=2027-01-13T00:00:00Z", 400, "end: "),
     "over 31 days": (f"{WINDOWS}&{DAY}&end=2027-02-13T00:00:01Z", 400, "31 days"),
     "a range at the end of the calendar": (
-        f"{WINDOWS}&start=9999-12-30T00:00:00Z&end=9999-12-31T23:00:00Z", 400, "start: "),
+        f"{WINDOWS}&start=9999-12-30T00:00:00Z&end=9999-12-31T23:00:00Z", 400, "end: "),
     "a range at the start of the calendar": (
         f"{WINDOWS}&start=0001-01-01T00:00:00%2B10:00&end=0001-01-02T00:00:00%2B10:00", 400,
         "start: "),

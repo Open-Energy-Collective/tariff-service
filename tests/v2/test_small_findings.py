@@ -1,8 +1,11 @@
 """Small defects the 0.15.0 reviews found: each test failed before its fix (#153, #154)."""
 
 import pytest
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
 
 from app.v1 import wiring
+from app.v1.database import Base
 from app.v2 import holidays
 from seed import build_db
 from seed.check import check_seed
@@ -53,3 +56,37 @@ def test_the_holiday_cache_has_a_limit():
 
 def test_v1s_document_is_built_once():
     assert wiring.document() is wiring.document()
+
+
+def test_an_error_names_the_end_that_is_out_of_range(client):
+    query = "dnsp=energex&tariff=3900&start=2027-01-13T00:00Z&end=9999-12-31T23:59:59-11:00"
+    response = client.get(f"{CALCULATE}/demand-windows?{query}")
+    assert response.status_code == 400
+    assert response.json()["detail"].startswith("end: ")
+
+
+@pytest.mark.parametrize(
+    ("sent", "given"),
+    [("2027-01-13T17:00:00+99:00", "2027-01-13T17:00:00+99:00"),
+     ("half past nine today", "half past nine today")],
+)  # fmt: skip
+def test_an_unreadable_datetime_is_given_back_as_sent(client, sent, given):
+    response = client.get(f"{CALCULATE}/current-rate?dnsp=endeavour&tariff=N72&datetime={sent}")
+    assert response.status_code == 400
+    assert f"'{given}'" in response.json()["detail"]
+
+
+def test_v1_seed_text_cannot_start_a_workflow_command(capsys):
+    files = build_db.v1.load_seed_files()
+    files[0]["tariffs"][0]["name"] = "x\n::error::INJECTED"
+    files[0]["dnsps"][0]["name"] = "y\n::error::INJECTED"
+    engine = create_engine("sqlite://")
+    Base.metadata.create_all(engine)
+    with Session(engine) as session:
+        build_db.v1.populate(session, files)
+    assert "INJECTED" in (out := capsys.readouterr().out)
+    assert "\n::" not in out
+
+
+def test_v1_keeps_its_contact():
+    assert wiring.document()["info"]["contact"]["name"] == "Open Energy Collective"

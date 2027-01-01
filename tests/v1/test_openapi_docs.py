@@ -60,10 +60,11 @@ def test_window_times_are_described_on_the_tariffs_clock():
     for name, fields in {
         "TariffRateResponse": ("start_time", "end_time"),
         "TariffDemandResponse": ("window_start", "window_end"),
+        "DnspDemandMethodology": ("window",),
     }.items():
         for field in fields:
             description = schemas[name]["properties"][field]["description"]
-            assert "HH:MM, tariff clock" in description, f"{name}.{field}"
+            assert "tariff clock" in description, f"{name}.{field}"
             assert "local time" not in description, f"{name}.{field}"
 
 

@@ -34,7 +34,7 @@ class DnspDemandMethodology(BaseModel):
         default=None, description="Plain-English explanation of the measurement method"
     )
     window: str | None = Field(
-        default=None, description="Demand window times (local time)"
+        default=None, description="Demand window times, on the tariff clock, which is named"
     )
     days: str | None = Field(
         default=None, description="Which days the demand window applies"
