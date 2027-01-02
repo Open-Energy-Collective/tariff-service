@@ -14,8 +14,6 @@ that date (see `tariff-service@2486cff:.agent/status.md`'s 2026-08-11 entry).
 - `daily_metering_charge`, the fixed charge for the meter, on every v2 tariff. It is null where it
   depends on the kind of meter: AusNet Services, CitiPower, Jemena, Power and Water, Powercor and
   United Energy.
-- `version` on every v2 tariff, in the list and the detail. It starts at 1, and each new version of a
-  tariff adds 1.
 - `block` on a rate priced by consumption block, with where the block starts and stops.
   `applied-tariff` gives every block: Endeavour Energy N90 and Evoenergy 020 and 030. v1's
   `current-rate` gives `none`.

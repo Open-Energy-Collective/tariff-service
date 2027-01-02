@@ -339,16 +339,12 @@ class TariffSummary(BaseModel):
     """
     True when only customers already on the tariff can stay on it.
     """
-    version: Annotated[int, Field(ge=1)]
-    """
-    The number of this version. The first this service holds is 1, and each that replaces it
-    adds 1. It is this service's count, not the distributor's. A correction to a version
-    keeps its number.
-
-    """
     effective_from: date_aliased
     """
-    The version's first day, on the distributor's local date.
+    The version's first day, on the distributor's local date. With `dnsp` and `code` it
+    identifies the version: a tariff has only one from any day, and adding older prices
+    to its history does not change it.
+
     """
     effective_to: date_aliased | None
     """
@@ -569,8 +565,9 @@ class DemandCostEstimate(BaseModel):
     What the charge adds to each kWh used inside its `windows` during the month, in $ per
     kWh. It adds nothing to a kWh used outside them. It is the charge's `rate` for a month ÷
     `window_hours_per_month`, and assumes demand stays level through every window. The bill
-    depends only on the peak, so a short, high peak costs more per kWh than this. Zero when
-    `charged_demand` is zero.
+    depends only on the peak, so a short, high peak costs more per kWh than this. When the
+    charge has an `above` or a `minimum`, it is for each kWh of `charged_demand`, not of all
+    the energy used. Zero when `charged_demand` is zero.
 
     """
     demand_charge: DemandCharge | None

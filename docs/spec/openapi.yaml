@@ -60,13 +60,15 @@ info:
     | `public_holidays` | What a public holiday does to a weekday or weekend window | The window applies every day, so holidays change nothing |
     | `months` | Months of the year, 1 to 12 | Every month |
 
-    - **Past midnight:** when `end` is earlier than `start`, the window runs overnight. `21:00`
-      to `07:00` covers 9 pm to midnight and midnight to 7 am. Each part is judged on its own
-      date. An `end` of `00:00` is midnight at the end of the day.
-    - **Timed windows win:** in `rates`, an all-day window applies only while no timed window of
-      the same circuit does. This is how a price list's "all other times" is held.
-    - **Which clock:** times, days, months and holidays are read on the tariff's `time_basis`
-      clock.
+    **Past midnight:** when `end` is earlier than `start`, the window runs overnight. `21:00`
+    to `07:00` covers 9 pm to midnight and midnight to 7 am. Each part is judged on its own
+    date. An `end` of `00:00` is midnight at the end of the day.
+
+    **Timed windows win:** in `rates`, an all-day window applies only while no timed window of
+    the same circuit does. This is how a price list's "all other times" is held.
+
+    **Which clock:** times, days, months and holidays are read on the tariff's `time_basis`
+    clock.
 
     ## Glossary
 
@@ -74,9 +76,9 @@ info:
     |---|---|
     | DNSP | Distribution network service provider: the company that owns the poles and wires |
     | Tariff | One set of network prices, named by the code on a bill or price list |
-    | Version | A tariff's prices for a range of dates, numbered from 1. New prices, usually each 1 July, are a new version |
+    | Version | A tariff's prices for a range of dates. New prices, usually each 1 July, are a new version. Its `dnsp`, `code` and `effective_from` identify it |
     | In effect | The version that covers a given day: from its `effective_from` up to, but not including, its `effective_to`, on the distributor's local date |
-    | Withdrawn | A tariff the distributor has ended for everyone. Its last version has an `effective_to`, and only its history is served after that day |
+    | Withdrawn | A tariff the distributor has ended for everyone. Its last version has an `effective_to`. From that day it is not listed or priced. Its history stays, and earlier dates can still be priced |
     | Rate | A price. In `rates` it is $ per kWh used |
     | Period | The distributor's label for a price, such as `peak`. It is a name, not a length of time |
     | Block | A step of consumption with its own rate, such as the first 60 kWh a day |
@@ -147,8 +149,8 @@ paths:
                 type: array
                 items: {$ref: "#/components/schemas/TariffSummary"}
               example:
-                - {code: "3900", name: Residential ToU Demand & Energy, tariff_type: tou_demand, tariff_class: residential, closed_to_new_customers: false, version: 1, effective_from: "2026-07-01", effective_to: null}
-                - {code: "96200", name: Residential Two-Way Tariff Trial, tariff_type: tou, tariff_class: residential, closed_to_new_customers: false, version: 1, effective_from: "2026-07-01", effective_to: null}
+                - {code: "3900", name: Residential ToU Demand & Energy, tariff_type: tou_demand, tariff_class: residential, closed_to_new_customers: false, effective_from: "2026-07-01", effective_to: null}
+                - {code: "96200", name: Residential Two-Way Tariff Trial, tariff_type: tou, tariff_class: residential, closed_to_new_customers: false, effective_from: "2026-07-01", effective_to: null}
         "404": {$ref: "#/components/responses/NotFound"}
         "429": {$ref: "#/components/responses/TooManyRequests"}
 
@@ -185,7 +187,6 @@ paths:
                 tariff_type: tou_demand
                 tariff_class: business
                 closed_to_new_customers: false
-                version: 1
                 effective_from: "2026-07-01"
                 effective_to: null
                 prices_expected_until: "2027-07-01"
@@ -244,7 +245,6 @@ paths:
                   tariff_type: flat
                   tariff_class: residential
                   closed_to_new_customers: false
-                  version: 2
                   effective_from: "2026-07-01"
                   effective_to: null
                   prices_expected_until: "2027-07-01"
@@ -263,7 +263,6 @@ paths:
                   tariff_type: flat
                   tariff_class: residential
                   closed_to_new_customers: false
-                  version: 1
                   effective_from: "2025-07-01"
                   effective_to: "2026-07-01"
                   prices_expected_until: "2026-07-01"
@@ -589,21 +588,20 @@ components:
       x-group: Tariff models
       type: object
       description: What a tariff is, without its prices.
-      required: [code, name, tariff_type, tariff_class, closed_to_new_customers, version, effective_from, effective_to]
+      required: [code, name, tariff_type, tariff_class, closed_to_new_customers, effective_from, effective_to]
       properties:
         code: {type: string, description: "The network tariff code, as printed in the price list."}
         name: {type: string, description: The tariff's name in the price list.}
         tariff_type: {$ref: "#/components/schemas/TariffType", description: "How the tariff prices usage. See [TariffType](#model-TariffType)."}
         tariff_class: {$ref: "#/components/schemas/TariffClass", description: "The customers it is for. See [TariffClass](#model-TariffClass)."}
         closed_to_new_customers: {type: boolean, description: "True when only customers already on the tariff can stay on it."}
-        version:
-          type: integer
-          minimum: 1
+        effective_from:
+          type: string
+          format: date
           description: |
-            The number of this version. The first this service holds is 1, and each that replaces it
-            adds 1. It is this service's count, not the distributor's. A correction to a version
-            keeps its number.
-        effective_from: {type: string, format: date, description: "The version's first day, on the distributor's local date."}
+            The version's first day, on the distributor's local date. With `dnsp` and `code` it
+            identifies the version: a tariff has only one from any day, and adding older prices
+            to its history does not change it.
         effective_to:
           type: [string, "null"]
           format: date
@@ -1008,8 +1006,9 @@ components:
             What the charge adds to each kWh used inside its `windows` during the month, in $ per
             kWh. It adds nothing to a kWh used outside them. It is the charge's `rate` for a month ÷
             `window_hours_per_month`, and assumes demand stays level through every window. The bill
-            depends only on the peak, so a short, high peak costs more per kWh than this. Zero when
-            `charged_demand` is zero.
+            depends only on the peak, so a short, high peak costs more per kWh than this. When the
+            charge has an `above` or a `minimum`, it is for each kWh of `charged_demand`, not of all
+            the energy used. Zero when `charged_demand` is zero.
         demand_charge:
           anyOf: [{$ref: "#/components/schemas/DemandCharge"}, {type: "null"}]
           description: The charge used. Null when none is billed that month. See [DemandCharge](#model-DemandCharge).

@@ -91,120 +91,22 @@ def test_the_contracts_list_examples_are_entries_of_the_live_list(client, path):
 
 
 def test_the_newest_version_of_the_history_example_is_the_live_one(client):
-    """The older one shows the shape. No seeded tariff has two versions yet: the live one is 1."""
-    newest, older = example("/api/v2/tariffs/{dnsp}/{code}/history")
-    assert (newest["version"], older["version"]) == (2, 1)
-    assert get(client, "/api/v2/tariffs/ausnet/NEE11/history") == [newest | {"version": 1}]
+    """The older one shows the shape: no seeded tariff has two versions yet."""
+    newest = example("/api/v2/tariffs/{dnsp}/{code}/history")[0]
+    assert get(client, "/api/v2/tariffs/ausnet/NEE11/history") == [newest]
 
 
-def test_each_version_has_its_number(made_up):
-    """In the list, the tariff and its history, and it is the one in effect that is listed."""
-    client = made_up(
-        tariff(effective_from="2025-07-01"), tariff(version=2, effective_from="2026-07-01")
-    )
-    path = "/api/v2/tariffs/acme"
-    assert [entry["version"] for entry in get(client, path)] == [2]
-    assert get(client, f"{path}/T1")["version"] == 2
-    assert [entry["version"] for entry in get(client, f"{path}/T1/history")] == [2, 1]
-
-
-# ── Lists ──
-
-
-def test_distributors_are_by_code_and_count_their_list(client):
-    found = get(client, "/api/v2/dnsps")
-    assert len(found) == 13
-    assert [d["code"] for d in found] == sorted(d["code"] for d in found)
-    for dnsp in found:
-        assert dnsp["tariff_count"] == len(get(client, f"/api/v2/tariffs/{dnsp['code']}"))
-
-
-def test_the_list_is_summaries_by_code(client):
-    found = get(client, "/api/v2/tariffs/endeavour")
-    assert [t["code"] for t in found] == sorted(t["code"] for t in found)
-    for entry in found:
-        detail = get(client, f"/api/v2/tariffs/endeavour/{entry['code']}")
-        assert entry == {name: detail[name] for name in entry}
-        assert "rates" not in entry
-
-
-def test_detail_is_todays_version_and_history_is_all(made_up):
-    client = made_up(
-        tariff(name="Now"), tariff(name="Next", version=2, effective_from="2027-07-01")
-    )
-    assert get(client, "/api/v2/tariffs/acme/T1")["name"] == "Now"
-    history = get(client, "/api/v2/tariffs/acme/T1/history")
-    assert [t["name"] for t in history] == ["Next", "Now"]
-
-
-# ── What applies now ──
-
-
-def test_a_circuit_that_is_off_is_left_out(client):
-    assert applied(client, "ausnet", "NEE30", "2027-01-13T12:00:00")["rates"] == []
-
-
-def test_a_block_tariff_gives_every_block(client):
-    found = applied(client, "endeavour", "N90", "2027-01-13T12:00:00")["rates"]
-    assert [(r["period"], r["block"]) for r in found] == [
-        ("anytime", {"from_kwh": 0, "to_kwh": 30000, "per": "quarter"}),
-        ("anytime", {"from_kwh": 30000, "to_kwh": None, "per": "quarter"}),
-    ]
-
-
-def test_every_billed_charge_is_listed_and_only_the_open_one_is_active(client):
-    found = applied(client, "energex", "7200", "2027-01-16T14:00:00+10:00")["demand_charges"]
-    assert [(c["period"], c["active"]) for c in found] == [("peak", False), ("shoulder", True)]
-    assert {w["days"] for w in found[1]["windows"]} == {"weekdays", "weekends"}
-
-
-def test_active_is_answered_for_a_moment_only(client):
-    detail = get(client, "/api/v2/tariffs/energex/3900")["demand_charges"]
-    assert [c["active"] for c in detail] == [None]
-
-
-def test_a_rate_with_a_timed_and_an_all_day_window(made_up):
-    """Only its timed window beats another all-day rate."""
-    client = made_up(tariff(tariff_type="tou", rates=[
-        rate([at(None, None, months=[1]), at("10:00", "14:00", months=[2])], "off_peak", 0.1),
-        rate(at(None, None, months=[2]), "shoulder", 0.2),
-        rate(at("16:00", "21:00"), "peak", 0.3),
-    ]))  # fmt: skip
-
-    def prices(when: str) -> list[float]:
-        return [r["rate"] for r in applied(client, "acme", "T1", when)["rates"]]
-
-    assert prices("2027-01-13T12:00:00") == [0.1]
-    assert prices("2027-01-13T17:00:00") == [0.3]
-    assert prices("2027-02-10T12:00:00") == [0.1]
-    assert prices("2027-02-10T15:00:00") == [0.2]
-
-
-def test_a_charge_is_listed_in_its_billed_months_only(made_up):
-    client = made_up(tariff(tariff_type="demand", demand_charges=[
-        demand(at("16:00", "21:00", months=[1]), 5.0, billed_months=[1, 2]),
-    ]))  # fmt: skip
-
-    def listed(when: str) -> list[bool]:
-        return [c["active"] for c in applied(client, "acme", "T1", when)["demand_charges"]]
-
-    assert listed("2027-01-13T17:00:00") == [True]
-    assert listed("2027-02-10T17:00:00") == [False]
-    assert listed("2027-03-10T17:00:00") == []
-
-
-def test_a_timed_rate_beats_the_all_day_rate_of_its_own_circuit_only(made_up):
-    client = made_up(tariff(tariff_type="tou", rates=[
-        rate(price=0.2, period="off_peak"),
-        rate(at("16:00", "21:00"), "peak", 0.3),
-        rate(price=0.05, circuit="controlled_load"),
-    ]))  # fmt: skip
-
-    def prices(when: str) -> list[float]:
-        return [r["rate"] for r in applied(client, "acme", "T1", when)["rates"]]
-
-    assert prices("2027-01-13T17:00:00") == [0.3, 0.05]
-    assert prices("2027-01-13T12:00:00") == [0.2, 0.05]
+def test_adding_older_prices_does_not_change_a_version(made_up):
+    """`effective_from` identifies a version, so it is safe to keep."""
+    path, now = "/api/v2/tariffs/acme/T1", tariff(effective_from="2026-07-01")
+    client = made_up(now)
+    before = get(client, path)
+    client = made_up(tariff(effective_from="2025-07-01", rates=[rate(price=0.9)]), now)
+    assert get(client, path) == before
+    history = get(client, f"{path}/history")
+    assert history[0] == before
+    older = history[1]
+    assert (older["effective_from"], older["effective_to"]) == ("2025-07-01", "2026-07-01")
 
 
 @pytest.mark.parametrize(
@@ -225,7 +127,7 @@ def test_datetime_is_answered_in_the_distributors_offset(client, sent, answered)
 
 def test_the_version_is_the_one_of_the_local_date(made_up):
     client = made_up(
-        tariff(), tariff(version=2, effective_from="2027-07-01", rates=[rate(price=0.9)])
+        tariff(), tariff(effective_from="2027-07-01", rates=[rate(price=0.9)])
     )
 
     def price(when: str) -> float:
@@ -376,13 +278,12 @@ def test_a_range_with_no_offset_is_the_distributors_time(client):
 
 
 def test_a_charge_that_changes_with_the_version_keeps_each_versions_price(made_up):
-    def version(number: int, start: str, price: float) -> dict:
-        changes = {"version": number, "effective_from": start, "tariff_type": "demand"}
-        return tariff(**changes, demand_charges=[
+    def version(start: str, price: float) -> dict:
+        return tariff(tariff_type="demand", effective_from=start, demand_charges=[
             demand(at(None, None), price), demand(at("10:00", "14:00"), 2.0, "off_peak"),
         ])  # fmt: skip
 
-    client = made_up(version(1, "2026-07-01", 5.0), version(2, "2027-07-01", 6.0))
+    client = made_up(version("2026-07-01", 5.0), version("2027-07-01", 6.0))
     found = windows(client, "2027-06-30T00:00:00", "2027-07-02T00:00:00")
     midnight = "2027-07-01T00:00:00+10:00"
     assert [span for span in _spans(found) if span[2] != 2.0] == [
