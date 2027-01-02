@@ -541,3 +541,38 @@ def test_docs_show_it(client):
     page = client.get("/docs")
     assert page.status_code == 200
     assert "'/openapi.json'" in page.text
+
+
+# ── A withdrawn tariff (#122) ──
+
+
+@pytest.fixture
+def withdrawn(made_up, monkeypatch):
+    """T1 ends on 1 March 2027, which is today in Sydney. T2 goes on."""
+    monkeypatch.setattr(clock, "utcnow", lambda: datetime(2027, 2, 28, 14, tzinfo=UTC))
+    priced = {"tariff_type": "demand", "demand_charges": [demand(at("16:00", "21:00"), 5.0)]}
+    return made_up(tariff(effective_to="2027-03-01", **priced), tariff(code="T2"))
+
+
+def test_a_withdrawn_tariff_leaves_the_lists_and_keeps_its_history(withdrawn):
+    assert [entry["code"] for entry in get(withdrawn, "/api/v2/tariffs/acme")] == ["T2"]
+    assert get(withdrawn, "/api/v2/dnsps")[0]["tariff_count"] == 1
+    assert withdrawn.get("/api/v2/tariffs/acme/T1").status_code == 404
+    [version] = get(withdrawn, "/api/v2/tariffs/acme/T1/history")
+    assert version["effective_to"] == "2027-03-01"
+
+
+def test_a_withdrawn_tariff_is_priced_up_to_its_last_day(withdrawn):
+    asked = {"dnsp": "acme", "code": "T1"}
+    last, gone = "2027-02-28T17:00:00", "2027-03-01T00:00:00"
+    assert applied(withdrawn, "acme", "T1", last)["rates"]
+    assert cost(withdrawn, "acme", "T1", 2, "2027-02-28")["monthly_cost"] == 10
+    assert len(windows(withdrawn, "2027-02-27T00:00:00", gone)) == 2
+    for path, sent in [
+        ("applied-tariff", {"datetime": gone}),
+        ("demand-cost", {"peak_demand": 2}),
+        ("demand-windows", {"start": last, "end": "2027-03-01T01:00:00"}),
+    ]:
+        response = withdrawn.get(f"{CALCULATE}/{path}", params=asked | sent)
+        assert response.status_code == 404, path
+        assert response.json()["detail"] == "Tariff 'T1' has no version in effect on 2027-03-01"

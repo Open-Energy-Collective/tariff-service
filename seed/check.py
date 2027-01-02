@@ -354,8 +354,9 @@ def _check_versions(rows: list[tuple[str, SeedTariff]], errors: list[SeedError])
         for (file, tariff), following in zip(found, [*(t for _, t in found[1:]), None]):
             start, end = tariff.effective_from, tariff.effective_to
             if following is None:
-                if end is not None:
-                    message = f"the last version, from {start}, has an end date"
+                # An end on the last version is the day the tariff is withdrawn.
+                if end is not None and end <= start:
+                    message = f"ends on {end}, and must be after {start}, when it starts"
                     errors.append(SeedError(file, dnsp, code, "effective_to", message))
             elif following.effective_from == start:
                 message = f"two versions start on {start}: a version is given twice"

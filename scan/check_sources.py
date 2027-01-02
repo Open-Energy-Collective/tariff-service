@@ -105,7 +105,8 @@ def target_for(expiry: date) -> Target:
 def dnsp_target(seed_files: list[dict], code: str) -> Target | None:
     """The DNSP's next year: the earliest expected end among its tariffs' newest versions.
 
-    It moves on once every tariff has a later version, which is how a loaded year shows.
+    It moves on once every tariff has a later version, which is how a loaded year shows. A
+    tariff whose newest version has an end is withdrawn, so it waits for no new prices.
     """
     newest: dict[str, dict] = {}
     for data in seed_files:
@@ -116,7 +117,9 @@ def dnsp_target(seed_files: list[dict], code: str) -> Target | None:
             if current is None or t["effective_from"] > current["effective_from"]:
                 newest[t["code"]] = t
     ends = sorted(
-        t["prices_expected_until"] for t in newest.values() if t.get("prices_expected_until")
+        t["prices_expected_until"]
+        for t in newest.values()
+        if t.get("prices_expected_until") and not t.get("effective_to")
     )
     return target_for(date.fromisoformat(ends[0])) if ends else None
 

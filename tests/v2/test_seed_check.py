@@ -56,6 +56,7 @@ def without(row: dict, key: str) -> dict:
 
 ACCEPTED = {
     "the base": tariff(),
+    "a withdrawn tariff": tariff(effective_to="2027-07-01"),
     "notes and verified_by": tariff(notes="x", verified_by="official_price_list"),
     "no supply charge known": tariff(daily_supply_charge=None),
     "timed rates that meet": rates(rate(PEAK, "peak"), rate(NIGHT, "off_peak"),
@@ -269,7 +270,10 @@ REFUSED = {
     "flat that is time of use": (
         tariff(rates=[rate(PEAK, "peak"), rate(ALL_DAY, "off_peak")]), "tariff_type", "'tou'"),
     "an undeclared distributor": (tariff(), "dnsp", "not declared"),
-    "a last version that ends": (tariff(effective_to="2027-07-01"), "effective_to", "last version"),
+    "a last version that ends before it starts": (
+        tariff(effective_to="2026-06-30"), "effective_to", "2026-07-01"),
+    "a last version that ends the day it starts": (
+        tariff(effective_to="2026-07-01"), "effective_to", "2026-07-01"),
 }  # fmt: skip
 
 
@@ -333,6 +337,10 @@ def test_versions_count_from_1_in_date_order(numbers):
 
 def test_the_order_of_versions_in_the_file_does_not_matter():
     assert errors(tariff(**NEXT), tariff()) == []
+
+
+def test_the_last_of_two_versions_can_end():
+    assert errors(tariff(), tariff(**NEXT, effective_to="2027-10-01")) == []
 
 
 def test_two_versions_from_one_day_are_refused():

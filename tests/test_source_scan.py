@@ -74,6 +74,22 @@ def test_other_years_do_not_match(text):
     assert not TARGET.pattern.search(text)
 
 
+def test_a_withdrawn_tariff_does_not_hold_the_year_back():
+    """Its last version has an end, so it gets no new prices (#122)."""
+    gone = tariff("T2", "2026-07-01", "2027-07-01") | {"effective_to": "2027-07-01"}
+    loaded = seed(
+        tariff("T1", "2026-07-01", "2027-07-01"), tariff("T1", "2027-07-01", "2028-07-01"), gone
+    )
+    assert scan.dnsp_target(loaded, "energex").label == "2028-29"
+    assert scan.dnsp_target(seed(gone), "energex") is None
+
+
+def test_an_end_on_an_older_version_is_not_a_withdrawal():
+    older = tariff("T1", "2026-07-01", "2027-07-01") | {"effective_to": "2027-07-01"}
+    loaded = seed(older, tariff("T1", "2027-07-01", "2028-07-01"))
+    assert scan.dnsp_target(loaded, "energex").label == "2028-29"
+
+
 def test_no_target_without_an_expected_end():
     assert scan.dnsp_target(seed(tariff("T1", "2026-07-01", None)), "energex") is None
 
