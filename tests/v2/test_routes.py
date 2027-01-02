@@ -9,9 +9,7 @@ import yaml
 
 from app.main import app
 from app.v2 import clock
-from app.v2.store import Store
-from seed.build_db import build_v2
-from tests.v2.seeds import DNSP, at, demand, rate, seed_file, tariff
+from tests.v2.seeds import at, demand, rate, tariff
 
 ROOT = Path(__file__).resolve().parents[2]
 CONTRACT = yaml.safe_load((ROOT / "docs" / "spec" / "openapi.yaml").read_text(encoding="utf-8"))
@@ -128,16 +126,6 @@ def test_the_list_is_summaries_by_code(client):
         detail = get(client, f"/api/v2/tariffs/endeavour/{entry['code']}")
         assert entry == {name: detail[name] for name in entry}
         assert "rates" not in entry
-
-
-@pytest.fixture
-def made_up(client_for, tmp_path):
-    def make(*tariffs: dict):
-        path = tmp_path / "v2.db"
-        build_v2(path, seed_file(*tariffs, dnsps=[DNSP]))
-        return client_for(Store(path))
-
-    return make
 
 
 def test_detail_is_todays_version_and_history_is_all(made_up):

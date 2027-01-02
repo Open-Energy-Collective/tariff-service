@@ -11,6 +11,7 @@ from app.v2.routes import get_store
 from app.v2.store import Store
 from seed.build_db import build_v2
 from seed.check import load_seed_files
+from tests.v2.seeds import seed_file
 
 TODAY = datetime(2027, 1, 2, tzinfo=UTC)
 
@@ -39,3 +40,13 @@ def client_for(monkeypatch):
 @pytest.fixture
 def client(client_for, real_store) -> TestClient:
     return client_for(real_store)
+
+
+@pytest.fixture
+def made_up(client_for, tmp_path):
+    def make(*tariffs: dict, dnsps: list[dict] | None = None):
+        path = tmp_path / "v2.db"
+        build_v2(path, seed_file(*tariffs, dnsps=dnsps))
+        return client_for(Store(path))
+
+    return make
