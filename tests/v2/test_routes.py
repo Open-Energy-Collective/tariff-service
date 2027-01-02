@@ -531,6 +531,20 @@ def test_docs_show_it(client):
     assert "'/openapi.json'" in page.text
 
 
+def test_docs_add_the_model_links_and_sections_to_the_viewer(client):
+    """docs.js reads `ui`, which the viewer's own script sets, so it has to come after it."""
+    page = client.get("/docs").text
+    script = (ROOT / "app" / "v2" / "docs.js").read_text(encoding="utf-8")
+    assert "</script" not in script
+    assert 0 < page.index("const ui = SwaggerUIBundle(") < page.index(script)
+    assert "ui.specSelectors" in script
+
+
+@pytest.mark.parametrize("path", ["/docs", "/openapi.json"])
+def test_a_reader_never_sees_an_old_contract(client, path):
+    assert client.get(path).headers["cache-control"] == "no-cache"
+
+
 # ── A withdrawn tariff (#122) ──
 
 

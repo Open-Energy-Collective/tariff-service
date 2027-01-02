@@ -26,6 +26,9 @@ from app.v2.generated.models import (
 from app.v2.store import Distributor, Store
 
 DOCUMENT = Path(__file__).parent / "generated" / "openapi.json"
+DOCS_SCRIPT = (Path(__file__).parent / "docs.js").read_text(encoding="utf-8")
+# A browser asks again each time, so it never shows an old contract.
+NO_CACHE = {"Cache-Control": "no-cache"}
 MAX_RANGE = timedelta(days=31)
 DATE_LENGTH = len("2027-01-13T")
 DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
@@ -238,12 +241,15 @@ def get_demand_windows(
 @router.get("/openapi.json")
 def get_document() -> FileResponse:
     """The contract itself, not a document derived from the code."""
-    return FileResponse(DOCUMENT, media_type="application/json")
+    return FileResponse(DOCUMENT, media_type="application/json", headers=NO_CACHE)
 
 
 @router.get("/docs")
 def get_docs() -> HTMLResponse:
-    return get_swagger_ui_html(openapi_url="/openapi.json", title="Tariff Data Service")
+    """The viewer, with model links and the contract's sections added by docs.js."""
+    page = get_swagger_ui_html(openapi_url="/openapi.json", title="Tariff Data Service")
+    html = page.body.decode().replace("</body>", f"<script>\n{DOCS_SCRIPT}</script>\n</body>")
+    return HTMLResponse(html, headers=NO_CACHE)
 
 
 router.include_router(api)
