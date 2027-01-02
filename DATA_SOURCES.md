@@ -723,10 +723,10 @@ unless they start with `knowledge/`.
 | Essential Energy | The maximum half-hour kVA, 30-minute clocked | `essential-energy/2026-10-21-price-list-explanatory-notes-2026-27.md`, section 6 | `30min_avg` |
 | Energex | The average of a 30-minute period, not an instantaneous reading | `energex/2026-10-21-network-tariff-guide-2026-27.md` | `30min_avg` |
 | Ergon Energy | The average of a 30-minute period, not the highest instantaneous demand | `ergon-energy/2027-01-01-network-tariff-guide-2026-27.md`, section 4.1, footnote 7 | `30min_avg` |
-| Evoenergy | The highest demand calculated over a clocked 30-minute interval | `evoenergy/2026-10-21-schedule-of-charges-2026-27.md`; `evoenergy/2027-01-02-statement-of-tariff-classes-2023-24.md` | `30min_avg` |
-| Jemena | The kWh of a 30-minute interval times 2, or of a 15-minute interval times 4 on a meter that records those | `jemena/2027-01-02-contract-demand-reset-policy-2021.md` | `30min_avg` |
+| Evoenergy | The highest demand calculated over a clocked 30-minute interval | `evoenergy/2026-10-21-schedule-of-charges-2026-27.md`; `evoenergy/2026-10-23-revised-tss-2024-29.md`; `evoenergy/2027-01-02-statement-of-tariff-classes-2023-24.md` | `30min_avg` |
+| Jemena | The kWh of a 30-minute interval times 2, or of a 15-minute interval times 4 on a meter that records those | `jemena/2027-01-02-revised-tss-2021-26.md`, glossary; `jemena/2027-01-02-contract-demand-reset-policy-2021.md` | `30min_avg` |
 | SA Power Networks, MBTOUD | The highest 30-minute interval. How demand within it is calculated is not stated | `knowledge/web/2027-01-02-sapn-small-medium-business-tariff-information.md` | `30min_avg` |
-| SA Power Networks, LBAD | Peak: the highest daily average demand in the window. Anytime: the highest 30-minute interval | `knowledge/web/2027-01-02-sapn-business-tariff-information.md` | `daily_window_avg`, and `30min_avg` for the anytime charge |
+| SA Power Networks, LBAD | Peak: the highest daily average demand in the window. Anytime: the highest 30-minute interval | `knowledge/web/2027-01-02-sapn-business-tariff-information.md`; `sa-power-networks/2027-01-02-submission-network-tariffs-der-2022.md` for the peak | `daily_window_avg`, and `30min_avg` for the anytime charge |
 | AusNet Services, NASN12 | $/kW/month. No interval is stated | `ausnet/2026-10-21-network-tariff-schedule-2026-27.md` | `monthly_peak` |
 | Power and Water, T5 and T6 | The month's peak demand. No interval is stated | `power-and-water/2026-10-21-network-tariffs-2026-27.md` | `monthly_peak` |
 
