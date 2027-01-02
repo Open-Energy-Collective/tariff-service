@@ -8,7 +8,7 @@ concurrency:
   cancel-in-progress: false
 env:
   AWS_REGION: ap-southeast-2
-  HEALTH_URL: https://api.openenergy.org.au/api/v1/health
+  HEALTH_URL: https://api.openenergy.org.au/api/v2/health
 jobs:
   test:
     runs-on: ubuntu-latest

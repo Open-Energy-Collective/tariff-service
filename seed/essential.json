@@ -20,43 +20,56 @@
       "code": "BLNRSS2",
       "name": "LV Residential ToU - Sun Soaker",
       "tariff_class": "residential",
+      "closed_to_new_customers": false,
       "tariff_type": "tou",
       "time_basis": "local",
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 1.4704,
+      "daily_supply_charge": 1.29687,
+      "daily_metering_charge": 0.17353,
       "source_url": "https://www.essentialenergy.com.au/-/media/Project/EssentialEnergy/Website/Files/Our-Network/PriceListAndExplanatoryNotes2026-27.ashx",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
+      "notes": "Metering: 0.17353 $/day, knowledge/documents/aer/2026-12-23-consolidated-stakeholder-report-2026-27 (sheet Metering, 63.338477 $/year / 365). The price list's daily charge includes it, and daily_supply_charge leaves it out.",
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.17957,
-          "start_time": "07:00",
-          "end_time": "10:00",
-          "days": "all",
-          "season": "all",
-          "season_months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "07:00",
+              "end": "10:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            },
+            {
+              "start": "15:00",
+              "end": "22:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         },
         {
-          "period_name": "peak",
-          "rate": 0.17957,
-          "start_time": "15:00",
-          "end_time": "22:00",
-          "days": "all",
-          "season": "all",
-          "season_months": null
-        },
-        {
-          "period_name": "off_peak",
+          "circuit": "general",
+          "period": "off_peak",
           "rate": 0.06327,
-          "start_time": "00:00",
-          "end_time": "00:00",
-          "days": "all",
-          "season": "all",
-          "season_months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -66,69 +79,91 @@
       "code": "BLND1AR",
       "name": "LV Residential ToU Demand",
       "tariff_class": "residential",
+      "closed_to_new_customers": false,
       "tariff_type": "tou_demand",
       "time_basis": "local",
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 1.4704,
+      "daily_supply_charge": 1.29687,
+      "daily_metering_charge": 0.17353,
       "source_url": "https://www.essentialenergy.com.au/-/media/Project/EssentialEnergy/Website/Files/Our-Network/PriceListAndExplanatoryNotes2026-27.ashx",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
-      "notes": "Demand checked 2026-11-10 against knowledge/documents/essential-energy/2026-10-21-price-list-explanatory-notes-2026-27 (p 1: peak 5.1925 $/kVA/month; s 4: peak 17:00-20:00 weekdays, times unchanged on a weekday public holiday; s 6: monthly maximum 30-minute clocked kVA).",
+      "notes": "Demand checked 2026-11-10 against knowledge/documents/essential-energy/2026-10-21-price-list-explanatory-notes-2026-27 (p 1: peak 5.1925 $/kVA/month; s 4: peak 17:00-20:00 weekdays, times unchanged on a weekday public holiday; s 6: monthly maximum 30-minute clocked kVA). Metering: 0.17353 $/day, knowledge/documents/aer/2026-12-23-consolidated-stakeholder-report-2026-27 (sheet Metering, 63.338477 $/year / 365). The price list's daily charge includes it, and daily_supply_charge leaves it out.",
       "demand_charges": [
         {
           "period": "peak",
           "rate": 5.1925,
           "unit": "kVA",
-          "start": "17:00",
-          "end": "20:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "months": null,
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          "measurement_method": "30min_avg",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
+          "billed_months": null,
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            }
+          ]
         }
       ],
       "rates": [
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.1084,
-          "start_time": "17:00",
-          "end_time": "20:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "season": "all",
-          "season_months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            }
+          ]
         },
         {
-          "period_name": "shoulder",
+          "circuit": "general",
+          "period": "shoulder",
           "rate": 0.07371,
-          "start_time": "07:00",
-          "end_time": "17:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "season": "all",
-          "season_months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "07:00",
+              "end": "17:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            },
+            {
+              "start": "20:00",
+              "end": "22:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            }
+          ]
         },
         {
-          "period_name": "shoulder",
-          "rate": 0.07371,
-          "start_time": "20:00",
-          "end_time": "22:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "season": "all",
-          "season_months": null
-        },
-        {
-          "period_name": "off_peak",
+          "circuit": "general",
+          "period": "off_peak",
           "rate": 0.04381,
-          "start_time": "00:00",
-          "end_time": "00:00",
-          "days": "all",
-          "season": "all",
-          "season_months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -138,25 +173,34 @@
       "code": "BLNC1AU",
       "name": "Controlled Load 1 (5-9 hrs)",
       "tariff_class": "residential",
+      "closed_to_new_customers": false,
       "tariff_type": "controlled_load",
       "time_basis": "local",
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.1338,
+      "daily_metering_charge": 0,
       "source_url": "https://www.essentialenergy.com.au/-/media/Project/EssentialEnergy/Website/Files/Our-Network/PriceListAndExplanatoryNotes2026-27.ashx",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
+      "notes": "Metering: 0, the daily charge has no ^ footnote in knowledge/documents/essential-energy/2026-10-21-price-list-explanatory-notes-2026-27.",
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "anytime",
+          "circuit": "controlled_load",
+          "period": "anytime",
           "rate": 0.03505,
-          "start_time": "00:00",
-          "end_time": "00:00",
-          "days": "all",
-          "season": "all",
-          "season_months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -166,25 +210,34 @@
       "code": "BLNC2AU",
       "name": "Controlled Load 2 (10-19 hrs)",
       "tariff_class": "residential",
+      "closed_to_new_customers": false,
       "tariff_type": "controlled_load",
       "time_basis": "local",
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.1338,
+      "daily_metering_charge": 0,
       "source_url": "https://www.essentialenergy.com.au/-/media/Project/EssentialEnergy/Website/Files/Our-Network/PriceListAndExplanatoryNotes2026-27.ashx",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
+      "notes": "Metering: 0, the daily charge has no ^ footnote in knowledge/documents/essential-energy/2026-10-21-price-list-explanatory-notes-2026-27.",
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "anytime",
+          "circuit": "controlled_load",
+          "period": "anytime",
           "rate": 0.07001,
-          "start_time": "00:00",
-          "end_time": "00:00",
-          "days": "all",
-          "season": "all",
-          "season_months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -194,43 +247,56 @@
       "code": "BLNBSS1",
       "name": "LV Small Business ToU - Sun Soaker",
       "tariff_class": "business",
+      "closed_to_new_customers": false,
       "tariff_type": "tou",
       "time_basis": "local",
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 2.3784,
+      "daily_supply_charge": 2.20487,
+      "daily_metering_charge": 0.17353,
       "source_url": "https://www.essentialenergy.com.au/-/media/Project/EssentialEnergy/Website/Files/Our-Network/PriceListAndExplanatoryNotes2026-27.ashx",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
+      "notes": "Metering: 0.17353 $/day, knowledge/documents/aer/2026-12-23-consolidated-stakeholder-report-2026-27 (sheet Metering, 63.338477 $/year / 365). The price list's daily charge includes it, and daily_supply_charge leaves it out.",
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.18974,
-          "start_time": "07:00",
-          "end_time": "10:00",
-          "days": "all",
-          "season": "all",
-          "season_months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "07:00",
+              "end": "10:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            },
+            {
+              "start": "15:00",
+              "end": "22:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         },
         {
-          "period_name": "peak",
-          "rate": 0.18974,
-          "start_time": "15:00",
-          "end_time": "22:00",
-          "days": "all",
-          "season": "all",
-          "season_months": null
-        },
-        {
-          "period_name": "off_peak",
+          "circuit": "general",
+          "period": "off_peak",
           "rate": 0.08599,
-          "start_time": "00:00",
-          "end_time": "00:00",
-          "days": "all",
-          "season": "all",
-          "season_months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -240,69 +306,91 @@
       "code": "BLND1AB",
       "name": "LV Small Business ToU Demand",
       "tariff_class": "business",
+      "closed_to_new_customers": false,
       "tariff_type": "tou_demand",
       "time_basis": "local",
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 2.3784,
+      "daily_supply_charge": 2.20487,
+      "daily_metering_charge": 0.17353,
       "source_url": "https://www.essentialenergy.com.au/-/media/Project/EssentialEnergy/Website/Files/Our-Network/PriceListAndExplanatoryNotes2026-27.ashx",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
-      "notes": "Demand checked 2026-11-10 against knowledge/documents/essential-energy/2026-10-21-price-list-explanatory-notes-2026-27 (p 1: peak 9.7035 $/kVA/month; s 4: peak 17:00-20:00 weekdays, times unchanged on a weekday public holiday; s 6: monthly maximum 30-minute clocked kVA).",
+      "notes": "Demand checked 2026-11-10 against knowledge/documents/essential-energy/2026-10-21-price-list-explanatory-notes-2026-27 (p 1: peak 9.7035 $/kVA/month; s 4: peak 17:00-20:00 weekdays, times unchanged on a weekday public holiday; s 6: monthly maximum 30-minute clocked kVA). Metering: 0.17353 $/day, knowledge/documents/aer/2026-12-23-consolidated-stakeholder-report-2026-27 (sheet Metering, 63.338477 $/year / 365). The price list's daily charge includes it, and daily_supply_charge leaves it out.",
       "demand_charges": [
         {
           "period": "peak",
           "rate": 9.7035,
           "unit": "kVA",
-          "start": "17:00",
-          "end": "20:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "months": null,
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          "measurement_method": "30min_avg",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
+          "billed_months": null,
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            }
+          ]
         }
       ],
       "rates": [
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.14632,
-          "start_time": "17:00",
-          "end_time": "20:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "season": "all",
-          "season_months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            }
+          ]
         },
         {
-          "period_name": "shoulder",
+          "circuit": "general",
+          "period": "shoulder",
           "rate": 0.1035,
-          "start_time": "07:00",
-          "end_time": "17:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "season": "all",
-          "season_months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "07:00",
+              "end": "17:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            },
+            {
+              "start": "20:00",
+              "end": "22:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            }
+          ]
         },
         {
-          "period_name": "shoulder",
-          "rate": 0.1035,
-          "start_time": "20:00",
-          "end_time": "22:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "season": "all",
-          "season_months": null
-        },
-        {
-          "period_name": "off_peak",
+          "circuit": "general",
+          "period": "off_peak",
           "rate": 0.06101,
-          "start_time": "00:00",
-          "end_time": "00:00",
-          "days": "all",
-          "season": "all",
-          "season_months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -312,117 +400,143 @@
       "code": "BLND3AO",
       "name": "LV Large Business Demand",
       "tariff_class": "business",
+      "closed_to_new_customers": false,
       "tariff_type": "tou_demand",
       "time_basis": "local",
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 22.3346,
+      "daily_supply_charge": 22.16107,
+      "daily_metering_charge": 0.17353,
       "source_url": "https://www.essentialenergy.com.au/-/media/Project/EssentialEnergy/Website/Files/Our-Network/PriceListAndExplanatoryNotes2026-27.ashx",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
-      "notes": "Demand checked 2026-11-10 against knowledge/documents/essential-energy/2026-10-21-price-list-explanatory-notes-2026-27 (p 1: peak 12.0390 $/kVA/month; s 4: peak 17:00-20:00 weekdays, times unchanged on a weekday public holiday; s 6: monthly maximum 30-minute clocked kVA). Checked 2026-12-23 against the same entry (p 1 rates; s 4 windows; s 6: the maximum half-hour kVA in the month within each period): shoulder 10.8924 $/kVA/month (07:00-17:00 and 20:00-22:00 weekdays) and off-peak 2.8541 $/kVA/month (22:00-07:00 weekdays and all weekend), each one charge held as two rows. Their public_holidays is calendar: the times follow the day of the week, and are unchanged when a public holiday falls on a weekday.",
+      "notes": "Demand checked 2026-11-10 against knowledge/documents/essential-energy/2026-10-21-price-list-explanatory-notes-2026-27 (p 1: peak 12.0390 $/kVA/month; s 4: peak 17:00-20:00 weekdays, times unchanged on a weekday public holiday; s 6: monthly maximum 30-minute clocked kVA). Checked 2026-12-23 against the same entry (p 1 rates; s 4 windows; s 6: the maximum half-hour kVA in the month within each period): shoulder 10.8924 $/kVA/month (07:00-17:00 and 20:00-22:00 weekdays) and off-peak 2.8541 $/kVA/month (22:00-07:00 weekdays and all weekend), each one charge held as two rows. Their public_holidays is calendar: the times follow the day of the week, and are unchanged when a public holiday falls on a weekday. Metering: 0.17353 $/day, knowledge/documents/aer/2026-12-23-consolidated-stakeholder-report-2026-27 (sheet Metering, 63.338477 $/year / 365). The price list's daily charge includes it, and daily_supply_charge leaves it out.",
       "demand_charges": [
         {
           "period": "peak",
           "rate": 12.039,
           "unit": "kVA",
-          "start": "17:00",
-          "end": "20:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "months": null,
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          "measurement_method": "30min_avg",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
+          "billed_months": null,
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            }
+          ]
         },
         {
           "period": "shoulder",
           "rate": 10.8924,
           "unit": "kVA",
-          "start": "07:00",
-          "end": "17:00",
-          "days": "weekdays",
-          "public_holidays": "calendar",
-          "months": null,
-          "measurement_method": "30min_max",
-          "peak_period": "month"
-        },
-        {
-          "period": "shoulder",
-          "rate": 10.8924,
-          "unit": "kVA",
-          "start": "20:00",
-          "end": "22:00",
-          "days": "weekdays",
-          "public_holidays": "calendar",
-          "months": null,
-          "measurement_method": "30min_max",
-          "peak_period": "month"
-        },
-        {
-          "period": "off_peak",
-          "rate": 2.8541,
-          "unit": "kVA",
-          "start": "22:00",
-          "end": "07:00",
-          "days": "weekdays",
-          "public_holidays": "calendar",
-          "months": null,
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          "measurement_method": "30min_avg",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
+          "billed_months": null,
+          "windows": [
+            {
+              "start": "07:00",
+              "end": "17:00",
+              "days": "weekdays",
+              "public_holidays": "calendar",
+              "months": null
+            },
+            {
+              "start": "20:00",
+              "end": "22:00",
+              "days": "weekdays",
+              "public_holidays": "calendar",
+              "months": null
+            }
+          ]
         },
         {
           "period": "off_peak",
           "rate": 2.8541,
           "unit": "kVA",
-          "start": "00:00",
-          "end": "00:00",
-          "days": "weekends",
-          "public_holidays": "calendar",
-          "months": null,
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          "measurement_method": "30min_avg",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
+          "billed_months": null,
+          "windows": [
+            {
+              "start": "22:00",
+              "end": "07:00",
+              "days": "weekdays",
+              "public_holidays": "calendar",
+              "months": null
+            },
+            {
+              "start": null,
+              "end": null,
+              "days": "weekends",
+              "public_holidays": "calendar",
+              "months": null
+            }
+          ]
         }
       ],
       "rates": [
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.0702,
-          "start_time": "17:00",
-          "end_time": "20:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "season": "all",
-          "season_months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            }
+          ]
         },
         {
-          "period_name": "shoulder",
+          "circuit": "general",
+          "period": "shoulder",
           "rate": 0.05614,
-          "start_time": "07:00",
-          "end_time": "17:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "season": "all",
-          "season_months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "07:00",
+              "end": "17:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            },
+            {
+              "start": "20:00",
+              "end": "22:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            }
+          ]
         },
         {
-          "period_name": "shoulder",
-          "rate": 0.05614,
-          "start_time": "20:00",
-          "end_time": "22:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "season": "all",
-          "season_months": null
-        },
-        {
-          "period_name": "off_peak",
+          "circuit": "general",
+          "period": "off_peak",
           "rate": 0.03645,
-          "start_time": "00:00",
-          "end_time": "00:00",
-          "days": "all",
-          "season": "all",
-          "season_months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -432,117 +546,143 @@
       "code": "BHND3AO",
       "name": "HV Business Demand",
       "tariff_class": "business",
+      "closed_to_new_customers": false,
       "tariff_type": "tou_demand",
       "time_basis": "local",
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 27.4319,
+      "daily_metering_charge": 0,
       "source_url": "https://www.essentialenergy.com.au/-/media/Project/EssentialEnergy/Website/Files/Our-Network/PriceListAndExplanatoryNotes2026-27.ashx",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
-      "notes": "Demand checked 2026-11-10 against knowledge/documents/essential-energy/2026-10-21-price-list-explanatory-notes-2026-27 (p 1: peak 11.5026 $/kVA/month; s 4: peak 17:00-20:00 weekdays, times unchanged on a weekday public holiday; s 6: monthly maximum 30-minute clocked kVA). Checked 2026-12-23 against the same entry (p 1 rates; s 4 windows; s 6: the maximum half-hour kVA in the month within each period): shoulder 10.4071 $/kVA/month (07:00-17:00 and 20:00-22:00 weekdays) and off-peak 3.1143 $/kVA/month (22:00-07:00 weekdays and all weekend), each one charge held as two rows. Their public_holidays is calendar: the times follow the day of the week, and are unchanged when a public holiday falls on a weekday.",
+      "notes": "Demand checked 2026-11-10 against knowledge/documents/essential-energy/2026-10-21-price-list-explanatory-notes-2026-27 (p 1: peak 11.5026 $/kVA/month; s 4: peak 17:00-20:00 weekdays, times unchanged on a weekday public holiday; s 6: monthly maximum 30-minute clocked kVA). Checked 2026-12-23 against the same entry (p 1 rates; s 4 windows; s 6: the maximum half-hour kVA in the month within each period): shoulder 10.4071 $/kVA/month (07:00-17:00 and 20:00-22:00 weekdays) and off-peak 3.1143 $/kVA/month (22:00-07:00 weekdays and all weekend), each one charge held as two rows. Their public_holidays is calendar: the times follow the day of the week, and are unchanged when a public holiday falls on a weekday. Metering: 0, the daily charge has no ^ footnote in knowledge/documents/essential-energy/2026-10-21-price-list-explanatory-notes-2026-27.",
       "demand_charges": [
         {
           "period": "peak",
           "rate": 11.5026,
           "unit": "kVA",
-          "start": "17:00",
-          "end": "20:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "months": null,
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          "measurement_method": "30min_avg",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
+          "billed_months": null,
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            }
+          ]
         },
         {
           "period": "shoulder",
           "rate": 10.4071,
           "unit": "kVA",
-          "start": "07:00",
-          "end": "17:00",
-          "days": "weekdays",
-          "public_holidays": "calendar",
-          "months": null,
-          "measurement_method": "30min_max",
-          "peak_period": "month"
-        },
-        {
-          "period": "shoulder",
-          "rate": 10.4071,
-          "unit": "kVA",
-          "start": "20:00",
-          "end": "22:00",
-          "days": "weekdays",
-          "public_holidays": "calendar",
-          "months": null,
-          "measurement_method": "30min_max",
-          "peak_period": "month"
-        },
-        {
-          "period": "off_peak",
-          "rate": 3.1143,
-          "unit": "kVA",
-          "start": "22:00",
-          "end": "07:00",
-          "days": "weekdays",
-          "public_holidays": "calendar",
-          "months": null,
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          "measurement_method": "30min_avg",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
+          "billed_months": null,
+          "windows": [
+            {
+              "start": "07:00",
+              "end": "17:00",
+              "days": "weekdays",
+              "public_holidays": "calendar",
+              "months": null
+            },
+            {
+              "start": "20:00",
+              "end": "22:00",
+              "days": "weekdays",
+              "public_holidays": "calendar",
+              "months": null
+            }
+          ]
         },
         {
           "period": "off_peak",
           "rate": 3.1143,
           "unit": "kVA",
-          "start": "00:00",
-          "end": "00:00",
-          "days": "weekends",
-          "public_holidays": "calendar",
-          "months": null,
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          "measurement_method": "30min_avg",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
+          "billed_months": null,
+          "windows": [
+            {
+              "start": "22:00",
+              "end": "07:00",
+              "days": "weekdays",
+              "public_holidays": "calendar",
+              "months": null
+            },
+            {
+              "start": null,
+              "end": null,
+              "days": "weekends",
+              "public_holidays": "calendar",
+              "months": null
+            }
+          ]
         }
       ],
       "rates": [
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.05228,
-          "start_time": "17:00",
-          "end_time": "20:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "season": "all",
-          "season_months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            }
+          ]
         },
         {
-          "period_name": "shoulder",
+          "circuit": "general",
+          "period": "shoulder",
           "rate": 0.04224,
-          "start_time": "07:00",
-          "end_time": "17:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "season": "all",
-          "season_months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "07:00",
+              "end": "17:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            },
+            {
+              "start": "20:00",
+              "end": "22:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            }
+          ]
         },
         {
-          "period_name": "shoulder",
-          "rate": 0.04224,
-          "start_time": "20:00",
-          "end_time": "22:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "season": "all",
-          "season_months": null
-        },
-        {
-          "period_name": "off_peak",
+          "circuit": "general",
+          "period": "off_peak",
           "rate": 0.03472,
-          "start_time": "00:00",
-          "end_time": "00:00",
-          "days": "all",
-          "season": "all",
-          "season_months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -552,117 +692,143 @@
       "code": "BSSD3AO",
       "name": "Subtransmission Demand",
       "tariff_class": "business",
+      "closed_to_new_customers": false,
       "tariff_type": "tou_demand",
       "time_basis": "local",
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 27.2302,
+      "daily_metering_charge": 0,
       "source_url": "https://www.essentialenergy.com.au/-/media/Project/EssentialEnergy/Website/Files/Our-Network/PriceListAndExplanatoryNotes2026-27.ashx",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
-      "notes": "Demand checked 2026-11-10 against knowledge/documents/essential-energy/2026-10-21-price-list-explanatory-notes-2026-27 (p 1: peak 4.4388 $/kVA/month; s 4: peak 17:00-20:00 weekdays, times unchanged on a weekday public holiday; s 6: monthly maximum 30-minute clocked kVA). Checked 2026-12-23 against the same entry (p 1 rates; s 4 windows; s 6: the maximum half-hour kVA in the month within each period): shoulder 3.1645 $/kVA/month (07:00-17:00 and 20:00-22:00 weekdays) and off-peak 1.2614 $/kVA/month (22:00-07:00 weekdays and all weekend), each one charge held as two rows. Their public_holidays is calendar: the times follow the day of the week, and are unchanged when a public holiday falls on a weekday.",
+      "notes": "Demand checked 2026-11-10 against knowledge/documents/essential-energy/2026-10-21-price-list-explanatory-notes-2026-27 (p 1: peak 4.4388 $/kVA/month; s 4: peak 17:00-20:00 weekdays, times unchanged on a weekday public holiday; s 6: monthly maximum 30-minute clocked kVA). Checked 2026-12-23 against the same entry (p 1 rates; s 4 windows; s 6: the maximum half-hour kVA in the month within each period): shoulder 3.1645 $/kVA/month (07:00-17:00 and 20:00-22:00 weekdays) and off-peak 1.2614 $/kVA/month (22:00-07:00 weekdays and all weekend), each one charge held as two rows. Their public_holidays is calendar: the times follow the day of the week, and are unchanged when a public holiday falls on a weekday. Metering: 0, the daily charge has no ^ footnote in knowledge/documents/essential-energy/2026-10-21-price-list-explanatory-notes-2026-27.",
       "demand_charges": [
         {
           "period": "peak",
           "rate": 4.4388,
           "unit": "kVA",
-          "start": "17:00",
-          "end": "20:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "months": null,
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          "measurement_method": "30min_avg",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
+          "billed_months": null,
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            }
+          ]
         },
         {
           "period": "shoulder",
           "rate": 3.1645,
           "unit": "kVA",
-          "start": "07:00",
-          "end": "17:00",
-          "days": "weekdays",
-          "public_holidays": "calendar",
-          "months": null,
-          "measurement_method": "30min_max",
-          "peak_period": "month"
-        },
-        {
-          "period": "shoulder",
-          "rate": 3.1645,
-          "unit": "kVA",
-          "start": "20:00",
-          "end": "22:00",
-          "days": "weekdays",
-          "public_holidays": "calendar",
-          "months": null,
-          "measurement_method": "30min_max",
-          "peak_period": "month"
-        },
-        {
-          "period": "off_peak",
-          "rate": 1.2614,
-          "unit": "kVA",
-          "start": "22:00",
-          "end": "07:00",
-          "days": "weekdays",
-          "public_holidays": "calendar",
-          "months": null,
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          "measurement_method": "30min_avg",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
+          "billed_months": null,
+          "windows": [
+            {
+              "start": "07:00",
+              "end": "17:00",
+              "days": "weekdays",
+              "public_holidays": "calendar",
+              "months": null
+            },
+            {
+              "start": "20:00",
+              "end": "22:00",
+              "days": "weekdays",
+              "public_holidays": "calendar",
+              "months": null
+            }
+          ]
         },
         {
           "period": "off_peak",
           "rate": 1.2614,
           "unit": "kVA",
-          "start": "00:00",
-          "end": "00:00",
-          "days": "weekends",
-          "public_holidays": "calendar",
-          "months": null,
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          "measurement_method": "30min_avg",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
+          "billed_months": null,
+          "windows": [
+            {
+              "start": "22:00",
+              "end": "07:00",
+              "days": "weekdays",
+              "public_holidays": "calendar",
+              "months": null
+            },
+            {
+              "start": null,
+              "end": null,
+              "days": "weekends",
+              "public_holidays": "calendar",
+              "months": null
+            }
+          ]
         }
       ],
       "rates": [
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.06741,
-          "start_time": "17:00",
-          "end_time": "20:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "season": "all",
-          "season_months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            }
+          ]
         },
         {
-          "period_name": "shoulder",
+          "circuit": "general",
+          "period": "shoulder",
           "rate": 0.03979,
-          "start_time": "07:00",
-          "end_time": "17:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "season": "all",
-          "season_months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "07:00",
+              "end": "17:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            },
+            {
+              "start": "20:00",
+              "end": "22:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            }
+          ]
         },
         {
-          "period_name": "shoulder",
-          "rate": 0.03979,
-          "start_time": "20:00",
-          "end_time": "22:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "season": "all",
-          "season_months": null
-        },
-        {
-          "period_name": "off_peak",
+          "circuit": "general",
+          "period": "off_peak",
           "rate": 0.03296,
-          "start_time": "00:00",
-          "end_time": "00:00",
-          "days": "all",
-          "season": "all",
-          "season_months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -672,27 +838,34 @@
       "code": "BLNN2AU",
       "name": "LV Residential Anytime",
       "tariff_class": "residential",
+      "closed_to_new_customers": true,
       "tariff_type": "flat",
       "time_basis": "local",
-      "closed_to_new_customers": true,
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 1.4704,
+      "daily_supply_charge": 1.29687,
+      "daily_metering_charge": 0.17353,
       "source_url": "https://www.essentialenergy.com.au/-/media/Project/EssentialEnergy/Website/Files/Our-Network/PriceListAndExplanatoryNotes2026-27.ashx",
       "last_verified": "2027-01-01T00:00:00+11:00",
       "verified_by": "official_price_list",
-      "notes": "Checked 2027-01-01 against knowledge/documents/essential-energy/2026-10-21-price-list-explanatory-notes-2026-27 (p 2, obsolete tariffs). The daily charge includes metering (p 2, the ^ footnote); the AER consolidated report excludes it.",
+      "notes": "Checked 2027-01-01 against knowledge/documents/essential-energy/2026-10-21-price-list-explanatory-notes-2026-27 (p 2, obsolete tariffs). Metering: 0.17353 $/day, knowledge/documents/aer/2026-12-23-consolidated-stakeholder-report-2026-27 (sheet Metering, 63.338477 $/year / 365). The price list's daily charge includes it, and daily_supply_charge leaves it out.",
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "anytime",
+          "circuit": "general",
+          "period": "anytime",
           "rate": 0.14549,
-          "start_time": "00:00",
-          "end_time": "00:00",
-          "days": "all",
-          "season": "all",
-          "season_months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -702,57 +875,71 @@
       "code": "BLNT3AL",
       "name": "LV Residential ToU - Interval meter",
       "tariff_class": "residential",
+      "closed_to_new_customers": true,
       "tariff_type": "tou",
       "time_basis": "local",
-      "closed_to_new_customers": true,
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 1.4704,
+      "daily_supply_charge": 1.29687,
+      "daily_metering_charge": 0.17353,
       "source_url": "https://www.essentialenergy.com.au/-/media/Project/EssentialEnergy/Website/Files/Our-Network/PriceListAndExplanatoryNotes2026-27.ashx",
       "last_verified": "2027-01-01T00:00:00+11:00",
       "verified_by": "official_price_list",
-      "notes": "Checked 2027-01-01 against knowledge/documents/essential-energy/2026-10-21-price-list-explanatory-notes-2026-27 (p 2, obsolete tariffs; s 4, PSO-Int: times unchanged on a weekday public holiday). The daily charge includes metering (p 2, the ^ footnote); the AER consolidated report excludes it.",
+      "notes": "Checked 2027-01-01 against knowledge/documents/essential-energy/2026-10-21-price-list-explanatory-notes-2026-27 (p 2, obsolete tariffs; s 4, PSO-Int: times unchanged on a weekday public holiday). Metering: 0.17353 $/day, knowledge/documents/aer/2026-12-23-consolidated-stakeholder-report-2026-27 (sheet Metering, 63.338477 $/year / 365). The price list's daily charge includes it, and daily_supply_charge leaves it out.",
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.20905,
-          "start_time": "17:00",
-          "end_time": "20:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "season": "all",
-          "season_months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            }
+          ]
         },
         {
-          "period_name": "shoulder",
+          "circuit": "general",
+          "period": "shoulder",
           "rate": 0.15167,
-          "start_time": "07:00",
-          "end_time": "17:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "season": "all",
-          "season_months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "07:00",
+              "end": "17:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            },
+            {
+              "start": "20:00",
+              "end": "22:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            }
+          ]
         },
         {
-          "period_name": "shoulder",
-          "rate": 0.15167,
-          "start_time": "20:00",
-          "end_time": "22:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "season": "all",
-          "season_months": null
-        },
-        {
-          "period_name": "off_peak",
+          "circuit": "general",
+          "period": "off_peak",
           "rate": 0.06349,
-          "start_time": "00:00",
-          "end_time": "00:00",
-          "days": "all",
-          "season": "all",
-          "season_months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -762,32 +949,52 @@
       "code": "BLNREX2",
       "name": "LV Residential Solar Export",
       "tariff_class": "residential",
-      "tariff_type": "tou_export",
+      "closed_to_new_customers": false,
+      "tariff_type": "export",
       "time_basis": "local",
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.0,
+      "daily_metering_charge": 0,
       "source_url": "https://www.essentialenergy.com.au/-/media/Project/EssentialEnergy/Website/Files/Our-Network/PriceListAndExplanatoryNotes2026-27.ashx",
       "last_verified": "2027-01-01T00:00:00+11:00",
       "verified_by": "official_price_list",
-      "notes": "Secondary export tariff, compulsory beside BLNRSS2 where the site has an export meter. Checked 2027-01-01 against knowledge/documents/essential-energy/2026-10-21-price-list-explanatory-notes-2026-27: p 1, rebate 11.7212 c/kWh and charge 0.8277 c/kWh above 7.5 kWh times the days in the billing period; s 4, EXP, charge 10:00-15:00 and rebate 17:00-20:00 every day.",
+      "notes": "Secondary export tariff, compulsory beside BLNRSS2 where the site has an export meter. Checked 2027-01-01 against knowledge/documents/essential-energy/2026-10-21-price-list-explanatory-notes-2026-27: p 1, rebate 11.7212 c/kWh and charge 0.8277 c/kWh above 7.5 kWh times the days in the billing period; s 4, EXP, charge 10:00-15:00 and rebate 17:00-20:00 every day. Metering: 0, the daily charge has no ^ footnote in knowledge/documents/essential-energy/2026-10-21-price-list-explanatory-notes-2026-27.",
       "demand_charges": [],
       "rates": [],
       "exports": [
         {
-          "credit_rate": 0.11721,
-          "credit_window_start": "17:00",
-          "credit_window_end": "20:00",
-          "credit_season_months": null,
-          "charge_rate": 0.00828,
-          "charge_window_start": "10:00",
-          "charge_window_end": "15:00",
-          "charge_season_months": null,
-          "free_threshold_kwh": 7.5,
-          "free_threshold_period": "day",
-          "free_threshold_rollover": "billing_period",
-          "days": "all"
+          "export_type": "credit",
+          "rate": 0.11721,
+          "allowance": null,
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "20:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
+        },
+        {
+          "export_type": "charge",
+          "rate": 0.00828,
+          "allowance": {
+            "kwh": 7.5,
+            "per": "day",
+            "rollover": "billing_period"
+          },
+          "windows": [
+            {
+              "start": "10:00",
+              "end": "15:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ]
     }

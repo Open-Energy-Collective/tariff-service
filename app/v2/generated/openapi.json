@@ -1,0 +1,1723 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Tariff Data Service",
+    "version": "0.15.0",
+    "summary": "DNSP tariff data for developers.",
+    "license": {
+      "name": "MIT",
+      "identifier": "MIT"
+    },
+    "contact": {
+      "name": "Open Energy Collective",
+      "url": "https://openenergy.org.au",
+      "email": "info@openenergy.org.au"
+    },
+    "description": "Network tariffs for Australian homes and businesses: what a distributor charges to use\nits network, by time of day, by peak demand and for solar exports. Read from each\ndistributor's approved price list. Free, with no account or key. These are **network** prices,\nexcluding GST. A retailer's bill adds wholesale energy, its own charges and GST.\n\n## How the data fits together\n\n```\nDistributor (DNSP)                    sapn\n└─ Tariff                             MBTOUD\n   └─ Version, by date                from 2026-07-01\n      ├─ daily_supply_charge          $ per day for the network, whatever is used\n      ├─ daily_metering_charge        $ per day for the meter, when known\n      ├─ rates[]                      $ per kWh used\n      ├─ demand_charges[]             $ per kW or kVA of peak demand\n      └─ exports[]                    $ per kWh sent to the grid, earned or charged\n```\n\nA [Tariff](#model-Tariff) is the blueprint: every price the tariff can charge, and the rules\nfor when each applies. It rarely changes, usually each 1 July, so there is no need to fetch it\noften.\n\nAn [AppliedTariff](#model-AppliedTariff) is that blueprint applied to one moment. The service\nworks through the time, day, season and public holidays, and returns only the prices that apply.\n\nFor example, SA Power Networks MBTOUD:\n\n| | `Tariff` | `AppliedTariff` at noon, Wednesday 13 January 2027 |\n|---|---|---|\n| From | `/tariffs/{dnsp}/{code}` | `/calculate/applied-tariff` |\n| Usage | Peak, shoulder and off-peak rates | The shoulder rate, $0.1442 per kWh |\n| Demand | Every demand charge | Those billed in January, each marked `active` or not |\n| Exports | The export charge, and its hours | The export charge, because noon is within its hours |\n| Daily charges | Included | Left out, because they do not depend on the time |\n\nUse `Tariff` to show or compare tariffs, or to work out prices yourself. Use `AppliedTariff` to\nask what applies now, or at any other time.\n\nEvery entry in `rates`, `demand_charges` and `exports` has a list of `windows`, which say when\nit applies. Together with its `rate`, they can be used to derive the relevant cost model. Each\nwindow has the same five fields, and all five must match for it to apply.\n\n| Field | Meaning | `null` means |\n|---|---|---|\n| `start`, `end` | Time of day, `HH:MM`. `start` is included, `end` is not | All day. Both are null together |\n| `days` | Every day, weekdays or weekends | Never null |\n| `public_holidays` | What a public holiday does to a weekday or weekend window | The window applies every day, so holidays change nothing |\n| `months` | Months of the year, 1 to 12 | Every month |\n\n**Past midnight:** when `end` is earlier than `start`, the window runs overnight. `21:00`\nto `07:00` covers 9 pm to midnight and midnight to 7 am. Each part is judged on its own\ndate. An `end` of `00:00` is midnight at the end of the day.\n\n**Timed windows win:** in `rates`, an all-day window applies only while no timed window of\nthe same circuit does. This is how a price list's \"all other times\" is held.\n\n**Which clock:** times, days, months and holidays are read on the tariff's `time_basis`\nclock.\n\n## Glossary\n\n| Term | Meaning |\n|---|---|\n| DNSP | Distribution network service provider: the company that owns the poles and wires |\n| Tariff | One set of network prices, named by the code on a bill or price list |\n| Version | A tariff's prices for a range of dates. New prices, usually each 1 July, are a new version. Its `dnsp`, `code` and `effective_from` identify it |\n| In effect | The version that covers a given day: from its `effective_from` to its `effective_to`, both included, on the distributor's local date |\n| Withdrawn | A tariff the distributor has ended for everyone. Its last version has an `effective_to`, and after that day it is not listed or priced. Its history stays, and earlier dates can still be priced |\n| Rate | A price. In `rates` it is $ per kWh used |\n| Period | The distributor's label for a price, such as `peak`. It is a name, not a length of time |\n| Block | A step of consumption with its own rate, such as the first 60 kWh a day |\n| Window | When a price applies: a time of day, on some days, in some months |\n| Circuit | The wiring a rate applies to: the general supply, or a separately wired controlled load |\n| Demand | How fast electricity is used, in kW or kVA, as opposed to how much, in kWh |\n| Demand charge | A price on the highest demand reached inside a set window |\n| Export credit | Money earned for each kWh sent to the grid |\n| Export charge | Money charged for each kWh sent to the grid, above any allowance |\n| Allowance | Exports that are free of the export charge |\n\n## Versioning\n\nThis API is under active development. See the\n[versioning policy](https://github.com/Open-Energy-Collective/tariff-service/blob/main/VERSIONING.md)\nfor what can change in a release, and how breaking changes are handled.\n\n## Rate limits\n\n20 requests a minute for each path, per IP address. Query parameters don't count as part of\nthe path, so all `/calculate/applied-tariff` calls share one limit. Past the limit the answer is\n`429`, with a `Retry-After` header giving the seconds to wait.\n\n## Known limitations\n\n- AusNet NASN12 states its demand window in \"ADST\" and is served as local time.\n- In Essential Energy's Far West region, some time of use meters run on Eastern Standard Time\n  or Summer Time, depending on when they were installed. The price list does not say which, so\n  their windows are served as local time, and can be an hour out during daylight saving.\n- Prices set by an event or a day's notice, and demand agreed in a contract, are not modelled.\n"
+  },
+  "servers": [
+    {
+      "url": "https://api.openenergy.org.au"
+    }
+  ],
+  "paths": {
+    "/api/v2/dnsps": {
+      "get": {
+        "operationId": "listDnsps",
+        "summary": "List distributors",
+        "description": "Every distributor published by this service, ordered by code.",
+        "responses": {
+          "200": {
+            "description": "A list of [Dnsp](#model-Dnsp).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Dnsp"
+                  }
+                },
+                "example": [
+                  {
+                    "code": "ausnet",
+                    "name": "AusNet Services",
+                    "state": "VIC",
+                    "timezone": "Australia/Melbourne",
+                    "tariff_count": 16
+                  },
+                  {
+                    "code": "endeavour",
+                    "name": "Endeavour Energy",
+                    "state": "NSW",
+                    "timezone": "Australia/Sydney",
+                    "tariff_count": 15
+                  }
+                ]
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/api/v2/tariffs/{dnsp}": {
+      "get": {
+        "operationId": "listTariffs",
+        "summary": "List a distributor's tariffs",
+        "description": "Returns the distributor's tariffs in effect today using its local date, ordered by code.\nSummaries only: call `/tariffs/{dnsp}/{code}` for detailed information of a specific tariff.\n",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/DnspPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A list of [TariffSummary](#model-TariffSummary), one for each tariff in effect today.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TariffSummary"
+                  }
+                },
+                "example": [
+                  {
+                    "code": "3900",
+                    "name": "Residential ToU Demand & Energy",
+                    "tariff_type": "tou_demand",
+                    "tariff_class": "residential",
+                    "closed_to_new_customers": false,
+                    "effective_from": "2026-07-01",
+                    "effective_to": null
+                  },
+                  {
+                    "code": "96200",
+                    "name": "Residential Two-Way Tariff Trial",
+                    "tariff_type": "tou",
+                    "tariff_class": "residential",
+                    "closed_to_new_customers": false,
+                    "effective_from": "2026-07-01",
+                    "effective_to": null
+                  }
+                ]
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/api/v2/tariffs/{dnsp}/{code}": {
+      "get": {
+        "operationId": "getTariff",
+        "summary": "Get a tariff's detailed information",
+        "description": "Returns all data this service holds for the tariff version in effect right now. For past and\nfuture versions, use [`/tariffs/{dnsp}/{code}/history`](#/default/getTariffHistory).\n",
+        "parameters": [
+          {
+            "name": "dnsp",
+            "in": "path",
+            "required": true,
+            "description": "Distributor code, from `/dnsps`.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "sapn"
+          },
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "description": "Tariff code, from `/tariffs/{dnsp}`.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "MBTOUD"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The [Tariff](#model-Tariff) version in effect today.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tariff"
+                },
+                "example": {
+                  "dnsp": "sapn",
+                  "code": "MBTOUD",
+                  "name": "Medium Business Time of Use Demand",
+                  "tariff_type": "tou_demand",
+                  "tariff_class": "business",
+                  "closed_to_new_customers": false,
+                  "effective_from": "2026-07-01",
+                  "effective_to": null,
+                  "prices_expected_until": "2027-07-01",
+                  "time_basis": "local",
+                  "daily_supply_charge": 1.5082,
+                  "daily_metering_charge": 0.0262,
+                  "rates": [
+                    {
+                      "circuit": "general",
+                      "period": "peak",
+                      "rate": 0.2073,
+                      "block": null,
+                      "windows": [
+                        {
+                          "start": "17:00",
+                          "end": "21:00",
+                          "days": "all",
+                          "public_holidays": null,
+                          "months": [
+                            11,
+                            12,
+                            1,
+                            2,
+                            3
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "circuit": "general",
+                      "period": "shoulder",
+                      "rate": 0.1442,
+                      "block": null,
+                      "windows": [
+                        {
+                          "start": "07:00",
+                          "end": "17:00",
+                          "days": "weekdays",
+                          "public_holidays": "included",
+                          "months": [
+                            11,
+                            12,
+                            1,
+                            2,
+                            3
+                          ]
+                        },
+                        {
+                          "start": "07:00",
+                          "end": "21:00",
+                          "days": "weekdays",
+                          "public_holidays": "included",
+                          "months": [
+                            4,
+                            5,
+                            6,
+                            7,
+                            8,
+                            9,
+                            10
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "circuit": "general",
+                      "period": "off_peak",
+                      "rate": 0.078,
+                      "block": null,
+                      "windows": [
+                        {
+                          "start": null,
+                          "end": null,
+                          "days": "all",
+                          "public_holidays": null,
+                          "months": null
+                        }
+                      ]
+                    }
+                  ],
+                  "demand_charges": [
+                    {
+                      "period": "anytime",
+                      "rate": 2.583,
+                      "unit": "kVA",
+                      "measurement_method": "30min_avg",
+                      "billed_peak": "rolling_12_months",
+                      "above": null,
+                      "minimum": null,
+                      "billed_months": null,
+                      "windows": [
+                        {
+                          "start": null,
+                          "end": null,
+                          "days": "all",
+                          "public_holidays": null,
+                          "months": null
+                        }
+                      ],
+                      "active": null
+                    }
+                  ],
+                  "exports": [
+                    {
+                      "export_type": "charge",
+                      "rate": 0.01,
+                      "allowance": {
+                        "kwh": 9.0,
+                        "per": "day",
+                        "rollover": "billing_period_like_days"
+                      },
+                      "windows": [
+                        {
+                          "start": "10:00",
+                          "end": "16:00",
+                          "days": "all",
+                          "public_holidays": null,
+                          "months": null
+                        }
+                      ]
+                    }
+                  ],
+                  "source_url": "https://www.sapowernetworks.com.au/public/download.jsp?id=338674",
+                  "last_verified": "2026-11-10T00:00:00+10:30"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/api/v2/tariffs/{dnsp}/{code}/history": {
+      "get": {
+        "operationId": "getTariffHistory",
+        "summary": "Get every version of a tariff",
+        "description": "Every version held, past, present and future, newest `effective_from` first. Use it to\nprice a date other than today. A withdrawn tariff is still found here.\n",
+        "parameters": [
+          {
+            "name": "dnsp",
+            "in": "path",
+            "required": true,
+            "description": "Distributor code, from `/dnsps`.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "ausnet"
+          },
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "description": "Tariff code, from `/tariffs/{dnsp}`.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "NEE11"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A list of [Tariff](#model-Tariff), one for each version, newest first.\n\nIn the example, new prices started on 1 July 2026, so the 2025-26 version ends there. Its\nprices are illustrative, not AusNet's.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Tariff"
+                  }
+                },
+                "example": [
+                  {
+                    "dnsp": "ausnet",
+                    "code": "NEE11",
+                    "name": "Residential Single Rate",
+                    "tariff_type": "flat",
+                    "tariff_class": "residential",
+                    "closed_to_new_customers": false,
+                    "effective_from": "2026-07-01",
+                    "effective_to": null,
+                    "prices_expected_until": "2027-07-01",
+                    "time_basis": "local",
+                    "daily_supply_charge": 0.3981,
+                    "daily_metering_charge": null,
+                    "rates": [
+                      {
+                        "circuit": "general",
+                        "period": "anytime",
+                        "rate": 0.1343,
+                        "block": null,
+                        "windows": [
+                          {
+                            "start": null,
+                            "end": null,
+                            "days": "all",
+                            "public_holidays": null,
+                            "months": null
+                          }
+                        ]
+                      }
+                    ],
+                    "demand_charges": [],
+                    "exports": [],
+                    "source_url": "https://cdn.prod.website-files.com/6b2858e34106368f1b507709/6b2a033c0062de4eebfc5b67_AusNet%20-%20Network%20Tariff%20Schedule%202026-27%20-%2020260515.xlsx",
+                    "last_verified": "2026-07-21T00:00:00+10:00"
+                  },
+                  {
+                    "dnsp": "ausnet",
+                    "code": "NEE11",
+                    "name": "Residential Single Rate",
+                    "tariff_type": "flat",
+                    "tariff_class": "residential",
+                    "closed_to_new_customers": false,
+                    "effective_from": "2025-07-01",
+                    "effective_to": "2026-06-30",
+                    "prices_expected_until": "2026-07-01",
+                    "time_basis": "local",
+                    "daily_supply_charge": 0.436,
+                    "daily_metering_charge": null,
+                    "rates": [
+                      {
+                        "circuit": "general",
+                        "period": "anytime",
+                        "rate": 0.14709,
+                        "block": null,
+                        "windows": [
+                          {
+                            "start": null,
+                            "end": null,
+                            "days": "all",
+                            "public_holidays": null,
+                            "months": null
+                          }
+                        ]
+                      }
+                    ],
+                    "demand_charges": [],
+                    "exports": [],
+                    "source_url": null,
+                    "last_verified": null
+                  }
+                ]
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/api/v2/calculate/applied-tariff": {
+      "get": {
+        "operationId": "getAppliedTariff",
+        "summary": "Get the prices of a tariff that apply at a given point in time",
+        "description": "Applies a tariff to one moment. Returns the rates, demand charges and export prices that\napply at `datetime`, in the same format as in `/tariffs/{dnsp}/{code}`. Daily charges are not\nincluded. Uses the version in effect on that local date, or gives `404` if there is none.\n\n**How it is worked out**\n\n1. Find the tariff version in effect on the local date of `datetime`.\n2. Read `datetime` on the tariff's `time_basis` clock. That gives the time, the day of the\n   week, the month, and whether it is a public holiday in the distributor's state.\n3. `rates`: for each circuit, keep the rates with a window that matches. If a timed window\n   matches, leave out the all-day ones. A circuit is missing while it is not supplied, and\n   the list is empty for an export-only tariff.\n4. `demand_charges`: keep every charge billed in that month. `active` says whether\n   `datetime` is inside one of its windows.\n5. `exports`: keep the prices with a window that matches, at most one credit and one charge.\n\n**Example:** 5:30 pm on 13 January in Canberra is daylight saving time. Evoenergy 017 is on\nthe `standard` clock, which reads 4:30 pm. Its peak runs 5 pm to 9 pm, so the `off_peak`\nrate applies, $0.07386 per kWh. At 5:30 pm on 14 July both clocks agree, and the `peak` rate\napplies, $0.19084.\n\n**What is left to you**, because the service does not know how much was used or exported:\n\n- **Blocks:** every block is returned. With a first block of 60 kWh a day, a day of 80 kWh\n  pays the first rate on 60 kWh and the second on 20 kWh. Distributors compare blocks with\n  the bill's average use, not with each day alone.\n- **Allowances:** a charge applies only to exports above its `allowance`, so keep count of\n  them.\n",
+        "parameters": [
+          {
+            "name": "dnsp",
+            "in": "query",
+            "required": true,
+            "description": "Distributor code, from `/dnsps`.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "sapn"
+          },
+          {
+            "name": "code",
+            "in": "query",
+            "required": true,
+            "description": "Tariff code, from `/tariffs/{dnsp}`.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "MBTOUD"
+          },
+          {
+            "name": "datetime",
+            "in": "query",
+            "required": true,
+            "description": "The moment to price, in ISO 8601 format. With no UTC offset, it is read as the\ndistributor's local time. The response gives it in local time, with its offset.\n",
+            "schema": {
+              "type": "string"
+            },
+            "example": "2027-01-13T12:00:00+10:30"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The [AppliedTariff](#model-AppliedTariff), with the rates, demand charges and export prices that apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppliedTariff"
+                },
+                "example": {
+                  "dnsp": "sapn",
+                  "code": "MBTOUD",
+                  "datetime": "2027-01-13T12:00:00+10:30",
+                  "rates": [
+                    {
+                      "circuit": "general",
+                      "period": "shoulder",
+                      "rate": 0.1442,
+                      "block": null,
+                      "windows": [
+                        {
+                          "start": "07:00",
+                          "end": "17:00",
+                          "days": "weekdays",
+                          "public_holidays": "included",
+                          "months": [
+                            11,
+                            12,
+                            1,
+                            2,
+                            3
+                          ]
+                        },
+                        {
+                          "start": "07:00",
+                          "end": "21:00",
+                          "days": "weekdays",
+                          "public_holidays": "included",
+                          "months": [
+                            4,
+                            5,
+                            6,
+                            7,
+                            8,
+                            9,
+                            10
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "demand_charges": [
+                    {
+                      "period": "anytime",
+                      "rate": 2.583,
+                      "unit": "kVA",
+                      "measurement_method": "30min_avg",
+                      "billed_peak": "rolling_12_months",
+                      "above": null,
+                      "minimum": null,
+                      "billed_months": null,
+                      "windows": [
+                        {
+                          "start": null,
+                          "end": null,
+                          "days": "all",
+                          "public_holidays": null,
+                          "months": null
+                        }
+                      ],
+                      "active": true
+                    }
+                  ],
+                  "exports": [
+                    {
+                      "export_type": "charge",
+                      "rate": 0.01,
+                      "allowance": {
+                        "kwh": 9.0,
+                        "per": "day",
+                        "rollover": "billing_period_like_days"
+                      },
+                      "windows": [
+                        {
+                          "start": "10:00",
+                          "end": "16:00",
+                          "days": "all",
+                          "public_holidays": null,
+                          "months": null
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/api/v2/calculate/demand-cost": {
+      "get": {
+        "operationId": "getDemandCost",
+        "summary": "Estimate what a peak demand costs",
+        "description": "Estimates what a peak demand costs for one month. Also gives `cost_per_kwh`: what the charge\nadds to each kWh used inside its windows, to compare with a usage rate.\n\n**How it is worked out**\n\n1. Find the tariff version in effect on `date`.\n2. Take the highest-rate demand charge billed in that month. Any other demand charge billed\n   that month is extra.\n3. Raise `peak_demand` to the charge's `minimum` if it is lower, then take off `above`. This\n   is `charged_demand`, and is never below zero.\n4. Multiply it by `rate` to get `monthly_cost`. When `billed_peak` is `day`, also multiply by\n   30, as if every day of the month reached `peak_demand`.\n5. Count the hours the charge's windows run in a 30-day month in season, leaving public\n   holidays aside. This is `window_hours_per_month`.\n6. Divide the charge's `rate` for a month by those hours to get `cost_per_kwh`.\n\n**Example:** a 4.5 kW peak on Energex 3900 costs 4.5 × $7.00 = **$31.50** for the month. The\nwindow runs 5 hours a day, 150 hours a month, so that is $7.00 ÷ 150 = **$0.04667 per kWh**.\n\n**Special cases**\n\n- **No demand charge that month:** every cost is zero and `demand_charge` is null.\n- **No demand charge at all:** the answer is `400`.\n- **`rolling_12_months`:** the same peak can be billed again each month for up to a year.\n",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/DnspQuery"
+          },
+          {
+            "$ref": "#/components/parameters/CodeQuery"
+          },
+          {
+            "name": "peak_demand",
+            "in": "query",
+            "required": true,
+            "description": "The peak demand to price, in the charge's own unit, kW or kVA.",
+            "schema": {
+              "type": "number",
+              "minimum": 0
+            },
+            "example": 4.5
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "description": "A day in the month to price, `YYYY-MM-DD`, on the distributor's local date. Today when\nleft out.\n",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "example": "2027-01-13"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The [DemandCostEstimate](#model-DemandCostEstimate) for that peak.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemandCostEstimate"
+                },
+                "example": {
+                  "dnsp": "energex",
+                  "code": "3900",
+                  "date": "2027-01-13",
+                  "peak_demand": 4.5,
+                  "charged_demand": 4.5,
+                  "monthly_cost": 31.5,
+                  "window_hours_per_month": 150.0,
+                  "cost_per_kwh": 0.04667,
+                  "demand_charge": {
+                    "period": "peak",
+                    "rate": 7.0,
+                    "unit": "kW",
+                    "measurement_method": "30min_avg",
+                    "billed_peak": "month",
+                    "above": null,
+                    "minimum": null,
+                    "billed_months": null,
+                    "windows": [
+                      {
+                        "start": "16:00",
+                        "end": "21:00",
+                        "days": "all",
+                        "public_holidays": null,
+                        "months": null
+                      }
+                    ],
+                    "active": null
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/api/v2/calculate/demand-windows": {
+      "get": {
+        "operationId": "getDemandWindows",
+        "summary": "List demand windows in a date range",
+        "description": "The actual times demand is measured between `start` and `end`, in time order, with weekends,\nseasons and public holidays already applied. Each holds the demand charge it belongs to. The\nlist is empty when there are none. Use it to plan around demand windows, or to record a peak.\n\n**How it is worked out**\n\n1. Split the range into local dates. Each uses the tariff version in effect on that date,\n   and a date with no version gives `404`.\n2. For each date, keep the windows whose `days`, `months` and `public_holidays` match, read\n   on the tariff's `time_basis` clock.\n3. Turn each into an actual start and end, in the distributor's local time. Cut them to the\n   range, and join those of one charge that touch, such as the two sides of midnight.\n4. Put them in time order. Where two charges start together, the highest `rate` is first.\n\n**Example:** Endeavour N72 measures demand 4 pm to 8 pm on weekdays, except public holidays.\nFrom Friday 22 to Wednesday 27 January 2027 that is three windows, on the 22nd, 25th and\n27th. The weekend is left out, and so is Tuesday 26 January, Australia Day.\n\nWhere two charges overlap, each has its own windows, because each measures its own peak and\nboth are billed. The range is at most 31 days.\n",
+        "parameters": [
+          {
+            "name": "dnsp",
+            "in": "query",
+            "required": true,
+            "description": "Distributor code, from `/dnsps`.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "endeavour"
+          },
+          {
+            "name": "code",
+            "in": "query",
+            "required": true,
+            "description": "Tariff code, from `/tariffs/{dnsp}`.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "N72"
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": true,
+            "description": "Start of the range, in ISO 8601 format. With no UTC offset, it is read as the\ndistributor's local time.\n",
+            "schema": {
+              "type": "string"
+            },
+            "example": "2027-01-22T00:00:00+11:00"
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": true,
+            "description": "End of the range, not included, read the same way. After `start`, by at most 31 days.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "2027-01-28T00:00:00+11:00"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A list of [DemandWindow](#model-DemandWindow), in time order.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DemandWindow"
+                  }
+                },
+                "example": [
+                  {
+                    "start": "2027-01-22T16:00:00+11:00",
+                    "end": "2027-01-22T20:00:00+11:00",
+                    "demand_charge": {
+                      "period": "peak",
+                      "rate": 5.454,
+                      "unit": "kW",
+                      "measurement_method": "30min_avg",
+                      "billed_peak": "month",
+                      "above": null,
+                      "minimum": null,
+                      "billed_months": null,
+                      "windows": [
+                        {
+                          "start": "16:00",
+                          "end": "20:00",
+                          "days": "weekdays",
+                          "public_holidays": "excluded",
+                          "months": [
+                            1,
+                            2,
+                            3,
+                            11,
+                            12
+                          ]
+                        }
+                      ],
+                      "active": null
+                    }
+                  },
+                  {
+                    "start": "2027-01-25T16:00:00+11:00",
+                    "end": "2027-01-25T20:00:00+11:00",
+                    "demand_charge": {
+                      "period": "peak",
+                      "rate": 5.454,
+                      "unit": "kW",
+                      "measurement_method": "30min_avg",
+                      "billed_peak": "month",
+                      "above": null,
+                      "minimum": null,
+                      "billed_months": null,
+                      "windows": [
+                        {
+                          "start": "16:00",
+                          "end": "20:00",
+                          "days": "weekdays",
+                          "public_holidays": "excluded",
+                          "months": [
+                            1,
+                            2,
+                            3,
+                            11,
+                            12
+                          ]
+                        }
+                      ],
+                      "active": null
+                    }
+                  },
+                  {
+                    "start": "2027-01-27T16:00:00+11:00",
+                    "end": "2027-01-27T20:00:00+11:00",
+                    "demand_charge": {
+                      "period": "peak",
+                      "rate": 5.454,
+                      "unit": "kW",
+                      "measurement_method": "30min_avg",
+                      "billed_peak": "month",
+                      "above": null,
+                      "minimum": null,
+                      "billed_months": null,
+                      "windows": [
+                        {
+                          "start": "16:00",
+                          "end": "20:00",
+                          "days": "weekdays",
+                          "public_holidays": "excluded",
+                          "months": [
+                            1,
+                            2,
+                            3,
+                            11,
+                            12
+                          ]
+                        }
+                      ],
+                      "active": null
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/api/v2/health": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Check the service",
+        "description": "Answers when the service is up, with the release it runs.",
+        "responses": {
+          "200": {
+            "description": "The service is up. See [Health](#model-Health).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                },
+                "example": {
+                  "status": "ok",
+                  "service": "oec-tariff-service",
+                  "version": "0.15.0"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "DnspPath": {
+        "name": "dnsp",
+        "in": "path",
+        "required": true,
+        "description": "Distributor code, from `/dnsps`.",
+        "schema": {
+          "type": "string"
+        },
+        "example": "energex"
+      },
+      "DnspQuery": {
+        "name": "dnsp",
+        "in": "query",
+        "required": true,
+        "description": "Distributor code, from `/dnsps`.",
+        "schema": {
+          "type": "string"
+        },
+        "example": "energex"
+      },
+      "CodeQuery": {
+        "name": "code",
+        "in": "query",
+        "required": true,
+        "description": "Tariff code, from `/tariffs/{dnsp}`.",
+        "schema": {
+          "type": "string"
+        },
+        "example": "3900"
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "A parameter is missing or cannot be used. `detail` names it.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "detail": "datetime: 'yesterday' is not an ISO 8601 datetime"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "No such distributor or tariff, or no version in effect on the date.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "detail": "Tariff 'X1' not found for DNSP 'energex'"
+            }
+          }
+        }
+      },
+      "TooManyRequests": {
+        "description": "Over 20 requests in a minute to this path from this IP address.",
+        "headers": {
+          "Retry-After": {
+            "description": "Seconds to wait before the next request.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "detail": "Rate limit exceeded: 20 per 1 minute"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Dnsp": {
+        "x-group": "Tariff models",
+        "type": "object",
+        "description": "A distributor.",
+        "required": [
+          "code",
+          "name",
+          "state",
+          "timezone",
+          "tariff_count"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "The code used in every other call, such as `energex`."
+          },
+          "name": {
+            "type": "string",
+            "description": "The distributor's name."
+          },
+          "state": {
+            "$ref": "#/components/schemas/State",
+            "description": "The state or territory it serves. See [State](#model-State)."
+          },
+          "timezone": {
+            "type": "string",
+            "description": "IANA timezone of its local time, such as `Australia/Brisbane`."
+          },
+          "tariff_count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "How many tariffs are in effect today: the length of `/tariffs/{dnsp}`."
+          }
+        }
+      },
+      "State": {
+        "x-group": "Tariff models",
+        "type": "string",
+        "description": "State or territory. It sets the public holidays used.\n- `ACT`: Australian Capital Territory\n- `NSW`: New South Wales\n- `NT`: Northern Territory\n- `QLD`: Queensland\n- `SA`: South Australia\n- `TAS`: Tasmania\n- `VIC`: Victoria\n- `WA`: Western Australia\n",
+        "enum": [
+          "ACT",
+          "NSW",
+          "NT",
+          "QLD",
+          "SA",
+          "TAS",
+          "VIC",
+          "WA"
+        ]
+      },
+      "TariffSummary": {
+        "x-group": "Tariff models",
+        "type": "object",
+        "description": "What a tariff is, without its prices.",
+        "required": [
+          "code",
+          "name",
+          "tariff_type",
+          "tariff_class",
+          "closed_to_new_customers",
+          "effective_from",
+          "effective_to"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "The network tariff code, as printed in the price list."
+          },
+          "name": {
+            "type": "string",
+            "description": "The tariff's name in the price list."
+          },
+          "tariff_type": {
+            "$ref": "#/components/schemas/TariffType",
+            "description": "How the tariff prices usage. See [TariffType](#model-TariffType)."
+          },
+          "tariff_class": {
+            "$ref": "#/components/schemas/TariffClass",
+            "description": "The customers it is for. See [TariffClass](#model-TariffClass)."
+          },
+          "closed_to_new_customers": {
+            "type": "boolean",
+            "description": "True when only customers already on the tariff can stay on it."
+          },
+          "effective_from": {
+            "type": "string",
+            "format": "date",
+            "description": "The version's first day, on the distributor's local date. With `dnsp` and `code` it\nidentifies the version: a tariff has only one from any day, and adding older prices\nto its history does not change it.\n"
+          },
+          "effective_to": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "The version's last day, on the distributor's local date. It applies to the end of that\nday, and a new version starts the next day unless the tariff is withdrawn. Null while no\nend is known.\n"
+          }
+        }
+      },
+      "Tariff": {
+        "x-group": "Tariff models",
+        "description": "The blueprint of a tariff. One version of it, with every price and when each applies.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/TariffSummary"
+          },
+          {
+            "type": "object",
+            "required": [
+              "dnsp",
+              "prices_expected_until",
+              "time_basis",
+              "daily_supply_charge",
+              "daily_metering_charge",
+              "rates",
+              "demand_charges",
+              "exports",
+              "source_url",
+              "last_verified"
+            ],
+            "properties": {
+              "dnsp": {
+                "type": "string",
+                "description": "The distributor's code."
+              },
+              "prices_expected_until": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date",
+                "description": "The day these prices are expected to be replaced, usually 1 July. They stay in effect\nuntil new ones are published.\n"
+              },
+              "time_basis": {
+                "$ref": "#/components/schemas/TimeBasis",
+                "description": "The clock every time below is read on. See [TimeBasis](#model-TimeBasis)."
+              },
+              "daily_supply_charge": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Fixed charge for the network, $ per day, never including metering. Zero where the\nprice list gives the tariff none, as for most taken beside a main tariff. Null when\nnot known.\n"
+              },
+              "daily_metering_charge": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "description": "Fixed charge for the meter, $ per day, on top of `daily_supply_charge`. Zero where\nthe tariff has none. Null when it depends on the meter, or is not known.\n"
+              },
+              "rates": {
+                "type": "array",
+                "description": "Usage prices. Empty for an export-only tariff. Each is a [Rate](#model-Rate).",
+                "items": {
+                  "$ref": "#/components/schemas/Rate"
+                }
+              },
+              "demand_charges": {
+                "type": "array",
+                "description": "Peak demand prices, highest `rate` first. Empty when the tariff has none. Each is\na [DemandCharge](#model-DemandCharge), billed on its own peak.\n",
+                "items": {
+                  "$ref": "#/components/schemas/DemandCharge"
+                }
+              },
+              "exports": {
+                "type": "array",
+                "description": "Prices for energy sent to the grid. Empty when the tariff does not price exports.\nNo two credits apply at the same moment, and no two charges do.\nEach is an [ExportPrice](#model-ExportPrice).\n",
+                "items": {
+                  "$ref": "#/components/schemas/ExportPrice"
+                }
+              },
+              "source_url": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Where the distributor publishes the price list these prices came from."
+              },
+              "last_verified": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "description": "When the prices were last checked against the price list."
+              }
+            }
+          }
+        ]
+      },
+      "TariffType": {
+        "x-group": "Tariff models",
+        "type": "string",
+        "description": "How the tariff prices usage. It does not say whether exports are priced too: read\n`exports` for that.\n- `flat`: one rate at all times, or one for each block of consumption\n- `tou`: time of use, with rates that change through the day\n- `demand`: a demand charge, with one usage rate at all times, or none\n- `tou_demand`: a demand charge, with time of use rates\n- `controlled_load`: a separately wired load only\n- `export`: exports only, taken beside a main tariff\n",
+        "enum": [
+          "flat",
+          "tou",
+          "demand",
+          "tou_demand",
+          "controlled_load",
+          "export"
+        ]
+      },
+      "TariffClass": {
+        "x-group": "Tariff models",
+        "type": "string",
+        "description": "The customers the distributor sets the tariff for.\n- `residential`: homes\n- `business`: small and medium businesses\n- `large`: large businesses\n",
+        "enum": [
+          "residential",
+          "business",
+          "large"
+        ]
+      },
+      "TimeBasis": {
+        "x-group": "Tariff models",
+        "type": "string",
+        "description": "The clock model used to work out when a tariff's prices apply: the time, day, month and\npublic holiday are all read on it.\n- `local`: local time at the distributor. It moves with daylight saving in the states that\n  have it, such as between AEST and AEDT in Victoria\n- `standard`: the distributor's standard time all year, such as AEST. During daylight\n  saving, 16:00 standard is 17:00 on a wall clock\n- `summer_time`: standard time, an hour ahead from 2 am on the last Sunday in October to\n  3 am on the last Sunday in March. Some older meters keep these dates in place of daylight\n  saving's\n",
+        "enum": [
+          "local",
+          "standard",
+          "summer_time"
+        ]
+      },
+      "Rate": {
+        "x-group": "Usage and pricing models",
+        "type": "object",
+        "description": "A usage price on one circuit, and when it applies.",
+        "required": [
+          "circuit",
+          "period",
+          "rate",
+          "block",
+          "windows"
+        ],
+        "properties": {
+          "circuit": {
+            "$ref": "#/components/schemas/Circuit",
+            "description": "The wiring it applies to. See [Circuit](#model-Circuit)."
+          },
+          "period": {
+            "$ref": "#/components/schemas/Period",
+            "description": "The distributor's label for it. See [Period](#model-Period)."
+          },
+          "rate": {
+            "type": "number",
+            "minimum": 0,
+            "description": "$ per kWh used, excluding GST."
+          },
+          "block": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Block"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The step of consumption it prices. Null when it prices all of it. See [Block](#model-Block)."
+          },
+          "windows": {
+            "type": "array",
+            "minItems": 1,
+            "description": "When it applies. An all-day window applies only while no timed window of the same circuit does. Each is a [PriceWindow](#model-PriceWindow).",
+            "items": {
+              "$ref": "#/components/schemas/PriceWindow"
+            }
+          }
+        }
+      },
+      "Circuit": {
+        "x-group": "Usage and pricing models",
+        "type": "string",
+        "description": "The wiring a rate applies to. Circuits are metered and priced apart, so a tariff can\nhave a rate for each at the same moment.\n- `general`: the main supply, which everything uses unless it is wired apart\n- `controlled_load`: a separately wired load, such as hot water, which the distributor\n  may supply for only part of the day\n",
+        "enum": [
+          "general",
+          "controlled_load"
+        ]
+      },
+      "Period": {
+        "x-group": "Usage and pricing models",
+        "type": "string",
+        "description": "The distributor's label for a price. It is a name to show, not a ranking: a few tariffs\nprice their `peak` below their `shoulder`. Compare `rate` to find the cheapest.\n- `peak`: the distributor's peak period, usually the evening\n- `shoulder`: a period between peak and off-peak\n- `off_peak`: a period of low network use, usually overnight\n- `solar_soak`: a cheap period in the middle of the day, when solar output is high.\n  Distributors also call it a saver or solar sponge period\n- `anytime`: no time of use label. The circuit has one rate, or one rate outside its\n  `solar_soak` period\n",
+        "enum": [
+          "peak",
+          "shoulder",
+          "off_peak",
+          "solar_soak",
+          "anytime"
+        ]
+      },
+      "Block": {
+        "x-group": "Usage and pricing models",
+        "type": "object",
+        "description": "A step of consumption on a circuit. The blocks of a circuit start at zero, and each starts\nwhere the one before it stops.\n",
+        "required": [
+          "from_kwh",
+          "to_kwh",
+          "per"
+        ],
+        "properties": {
+          "from_kwh": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Where it starts, in kWh for each `per`. Zero for the first block."
+          },
+          "to_kwh": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "exclusiveMinimum": 0,
+            "description": "Where it stops, in kWh for each `per`. Null for the last block, which has no end."
+          },
+          "per": {
+            "$ref": "#/components/schemas/CountingPeriod",
+            "description": "How often the count of kWh starts again. See [CountingPeriod](#model-CountingPeriod)."
+          }
+        }
+      },
+      "CountingPeriod": {
+        "x-group": "Usage and pricing models",
+        "type": "string",
+        "description": "How often a count of kWh starts again from zero. 60 kWh with `day` means 60 kWh each day.\n- `day`: each day\n- `quarter`: each billing quarter\n- `year`: each year\n",
+        "enum": [
+          "day",
+          "quarter",
+          "year"
+        ]
+      },
+      "PriceWindow": {
+        "x-group": "Usage and pricing models",
+        "type": "object",
+        "description": "When a price applies, as a rule that repeats. All five fields must match.",
+        "required": [
+          "start",
+          "end",
+          "days",
+          "public_holidays",
+          "months"
+        ],
+        "properties": {
+          "start": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+            "description": "First minute, `HH:MM` on the tariff's clock. Null, with `end`, for all day."
+          },
+          "end": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+            "description": "The time it stops, `HH:MM`, not included. Earlier than `start` when it runs past\nmidnight. Null, with `start`, for all day.\n"
+          },
+          "days": {
+            "$ref": "#/components/schemas/Days",
+            "description": "The days it applies. See [Days](#model-Days)."
+          },
+          "public_holidays": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicHolidays"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What a public holiday does to it. Null when `days` is `all`. See [PublicHolidays](#model-PublicHolidays)."
+          },
+          "months": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            },
+            "minItems": 1,
+            "uniqueItems": true,
+            "description": "The months it applies, 1 for January. Null for every month."
+          }
+        }
+      },
+      "Days": {
+        "x-group": "Usage and pricing models",
+        "type": "string",
+        "description": "The days a price applies.\n- `all`: every day\n- `weekdays`: Monday to Friday\n- `weekends`: Saturday and Sunday\n",
+        "enum": [
+          "all",
+          "weekdays",
+          "weekends"
+        ]
+      },
+      "PublicHolidays": {
+        "x-group": "Usage and pricing models",
+        "type": "string",
+        "description": "What a state-wide public holiday does to a weekday or weekend price.\n- `included`: a weekday price still applies on a holiday, and a weekend price applies too\n- `excluded`: the price does not apply on a holiday\n- `calendar`: a holiday is treated as an ordinary day, so a weekend price does not apply\n  on a holiday that falls on a weekday\n",
+        "enum": [
+          "included",
+          "excluded",
+          "calendar"
+        ]
+      },
+      "DemandCharge": {
+        "x-group": "Demand models",
+        "type": "object",
+        "description": "The peak demand pricing model used by tariffs with a demand charge component, including all\ntimes when the peak is measured. To price a peak, see\n[`/calculate/demand-cost`](#/default/getDemandCost).\n",
+        "required": [
+          "period",
+          "rate",
+          "unit",
+          "measurement_method",
+          "billed_peak",
+          "above",
+          "minimum",
+          "billed_months",
+          "windows",
+          "active"
+        ],
+        "properties": {
+          "period": {
+            "$ref": "#/components/schemas/Period",
+            "description": "The distributor's label for it. See [Period](#model-Period)."
+          },
+          "rate": {
+            "type": "number",
+            "minimum": 0,
+            "description": "$ per `unit` of peak demand, excluding GST. Charged once a month, or every day when `billed_peak` is `day`."
+          },
+          "unit": {
+            "$ref": "#/components/schemas/DemandUnit",
+            "description": "The unit demand is measured in. See [DemandUnit](#model-DemandUnit)."
+          },
+          "measurement_method": {
+            "$ref": "#/components/schemas/MeasurementMethod",
+            "description": "How the peak is found. See [MeasurementMethod](#model-MeasurementMethod)."
+          },
+          "billed_peak": {
+            "$ref": "#/components/schemas/BilledPeak",
+            "description": "Which peak is billed: the day's, the month's, or the highest in 12 months. See [BilledPeak](#model-BilledPeak)."
+          },
+          "above": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "exclusiveMinimum": 0,
+            "description": "Only the demand above this is charged, in `unit`. When it is 8.5 kW, a 10 kW peak is\ncharged on 1.5 kW. Null when all of the peak is charged.\n"
+          },
+          "minimum": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "exclusiveMinimum": 0,
+            "description": "The least demand billed, in `unit`, however low the peak. When it is 60 kW, a 45 kW peak\nis billed as 60 kW. Null when there is none.\n"
+          },
+          "billed_months": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            },
+            "minItems": 1,
+            "uniqueItems": true,
+            "description": "The months this charge is on the bill, 1 for January. Set only when they differ from the\nmonths its peak is measured in, which are in `windows`. For example, a peak measured\nfrom November to March can be billed every month of the year. Null when it is billed in\nthe months it is measured.\n"
+          },
+          "windows": {
+            "type": "array",
+            "minItems": 1,
+            "description": "When demand is measured. Use outside these times does not count towards the peak. They\nshare one peak, billed once. Each is a [PriceWindow](#model-PriceWindow).\n",
+            "items": {
+              "$ref": "#/components/schemas/PriceWindow"
+            }
+          },
+          "active": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Whether `datetime` is inside one of its `windows`, so demand at that moment counts\ntowards the peak. Set only by `/calculate/applied-tariff`, and null everywhere else.\n"
+          }
+        }
+      },
+      "DemandWindow": {
+        "x-group": "Demand models",
+        "type": "object",
+        "description": "One actual stretch of time in which a demand charge measures demand. A\n[PriceWindow](#model-PriceWindow) is the repeating rule, with no dates. This is one time it\nhappens.\n",
+        "required": [
+          "start",
+          "end",
+          "demand_charge"
+        ],
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "description": "First moment, in the distributor's local offset."
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The moment it stops, not included, in the distributor's local offset."
+          },
+          "demand_charge": {
+            "$ref": "#/components/schemas/DemandCharge",
+            "description": "The charge that measures demand in it. See [DemandCharge](#model-DemandCharge)."
+          }
+        }
+      },
+      "DemandUnit": {
+        "x-group": "Demand models",
+        "type": "string",
+        "description": "The unit demand is measured and billed in.\n- `kW`: real power\n- `kVA`: apparent power, which is equal to or higher than the kW\n",
+        "enum": [
+          "kW",
+          "kVA"
+        ]
+      },
+      "MeasurementMethod": {
+        "x-group": "Demand models",
+        "type": "string",
+        "description": "How the peak demand is found from the demand inside the window.\n- `30min_avg`: average each 30-minute interval, then take the highest\n- `monthly_peak`: take the month's highest demand. The price list names no interval\n- `daily_window_avg`: average the whole window each day, then take the highest day\n- `30min_avg_top4_days`: average each 30-minute interval, take each day's highest, then\n  average the four highest days\n",
+        "enum": [
+          "30min_avg",
+          "monthly_peak",
+          "daily_window_avg",
+          "30min_avg_top4_days"
+        ]
+      },
+      "BilledPeak": {
+        "x-group": "Demand models",
+        "type": "string",
+        "description": "Which peak is billed, and how often `rate` is charged on it.\n- `day`: the highest demand of each day. `rate` is charged every day, and a month costs the\n  sum of its days\n- `month`: the highest demand of the month. `rate` is charged once a month\n- `rolling_12_months`: the highest demand of the last 12 months. `rate` is charged once a\n  month, so one high peak is billed each month until it is 12 months old\n",
+        "enum": [
+          "day",
+          "month",
+          "rolling_12_months"
+        ]
+      },
+      "ExportPrice": {
+        "x-group": "Export models",
+        "type": "object",
+        "description": "A price for energy sent to the grid, and when it applies. Each entry is one price: a\ntariff that credits exports in the evening and charges them at noon has two.\n",
+        "required": [
+          "export_type",
+          "rate",
+          "allowance",
+          "windows"
+        ],
+        "properties": {
+          "export_type": {
+            "$ref": "#/components/schemas/ExportType",
+            "description": "Whether it is earned or paid. See [ExportType](#model-ExportType)."
+          },
+          "rate": {
+            "type": "number",
+            "minimum": 0,
+            "description": "$ per kWh exported, excluding GST. Never negative: `export_type` says which way the money goes."
+          },
+          "allowance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExportAllowance"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Exports free of a `charge`. Null on a `credit`, and on a charge that applies from the first kWh. See [ExportAllowance](#model-ExportAllowance)."
+          },
+          "windows": {
+            "type": "array",
+            "minItems": 1,
+            "description": "When it applies. Each is a [PriceWindow](#model-PriceWindow).",
+            "items": {
+              "$ref": "#/components/schemas/PriceWindow"
+            }
+          }
+        }
+      },
+      "ExportType": {
+        "x-group": "Export models",
+        "type": "string",
+        "description": "Whether an export price is earned or paid.\n- `credit`: the customer earns `rate` for each kWh exported\n- `charge`: the customer pays `rate` for each kWh exported above the `allowance`\n",
+        "enum": [
+          "credit",
+          "charge"
+        ]
+      },
+      "ExportAllowance": {
+        "x-group": "Export models",
+        "type": "object",
+        "description": "Exports that are free of the export charge.",
+        "required": [
+          "kwh",
+          "per",
+          "rollover"
+        ],
+        "properties": {
+          "kwh": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "The free amount for each `per`, in kWh."
+          },
+          "per": {
+            "$ref": "#/components/schemas/CountingPeriod",
+            "description": "How often the free amount starts again. See [CountingPeriod](#model-CountingPeriod)."
+          },
+          "rollover": {
+            "$ref": "#/components/schemas/AllowanceRollover",
+            "description": "What happens to the part not used. See [AllowanceRollover](#model-AllowanceRollover)."
+          }
+        }
+      },
+      "AllowanceRollover": {
+        "x-group": "Export models",
+        "type": "string",
+        "description": "What happens to free exports that are not used.\n- `none`: they are lost at the end of each `per`\n- `billing_period`: they are pooled over the billing period. 9 kWh a day is 270 kWh over\n  a 30-day bill, used on any of its days\n- `billing_period_like_days`: they are pooled over the billing period, but only between\n  days of the same kind, such as weekdays with weekdays\n",
+        "enum": [
+          "none",
+          "billing_period",
+          "billing_period_like_days"
+        ]
+      },
+      "AppliedTariff": {
+        "x-group": "Calculations",
+        "type": "object",
+        "description": "A [Tariff](#model-Tariff) applied to one moment, holding only the prices that apply then.",
+        "required": [
+          "dnsp",
+          "code",
+          "datetime",
+          "rates",
+          "demand_charges",
+          "exports"
+        ],
+        "properties": {
+          "dnsp": {
+            "type": "string",
+            "description": "The distributor's code."
+          },
+          "code": {
+            "type": "string",
+            "description": "The tariff's code."
+          },
+          "datetime": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The moment priced, in the distributor's local offset."
+          },
+          "rates": {
+            "type": "array",
+            "description": "The usage price at that moment: one for each circuit supplied, or every block of a block tariff. Each is a [Rate](#model-Rate).",
+            "items": {
+              "$ref": "#/components/schemas/Rate"
+            }
+          },
+          "demand_charges": {
+            "type": "array",
+            "description": "Every demand charge billed in that month, highest `rate` first, `active` or not. Each is a [DemandCharge](#model-DemandCharge).",
+            "items": {
+              "$ref": "#/components/schemas/DemandCharge"
+            }
+          },
+          "exports": {
+            "type": "array",
+            "maxItems": 2,
+            "description": "The export prices at that moment, at most one credit and one charge. Each is an [ExportPrice](#model-ExportPrice).",
+            "items": {
+              "$ref": "#/components/schemas/ExportPrice"
+            }
+          }
+        }
+      },
+      "DemandCostEstimate": {
+        "x-group": "Calculations",
+        "type": "object",
+        "description": "What a peak demand is estimated to cost for one month. Every cost is zero when no demand\ncharge is billed that month.\n",
+        "required": [
+          "dnsp",
+          "code",
+          "date",
+          "peak_demand",
+          "charged_demand",
+          "monthly_cost",
+          "window_hours_per_month",
+          "cost_per_kwh",
+          "demand_charge"
+        ],
+        "properties": {
+          "dnsp": {
+            "type": "string",
+            "description": "The distributor's code."
+          },
+          "code": {
+            "type": "string",
+            "description": "The tariff's code."
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "The day whose month is priced, on the distributor's local date."
+          },
+          "peak_demand": {
+            "type": "number",
+            "minimum": 0,
+            "description": "The peak demand asked about, in the charge's `unit`."
+          },
+          "charged_demand": {
+            "type": "number",
+            "minimum": 0,
+            "description": "The demand that is billed, after the charge's `minimum` and `above`."
+          },
+          "monthly_cost": {
+            "type": "number",
+            "minimum": 0,
+            "description": "`charged_demand` × the charge's `rate`, in $, to the cent. Times 30 for a charge measured over a `day`."
+          },
+          "window_hours_per_month": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Hours the charge's windows run in a 30-day month in season. Weekdays count as 5/7 of the days and weekends as 2/7. Public holidays are left aside."
+          },
+          "cost_per_kwh": {
+            "type": "number",
+            "minimum": 0,
+            "description": "What the charge adds to each kWh used inside its `windows` during the month, in $ per\nkWh. It adds nothing to a kWh used outside them. It is the charge's `rate` for a month ÷\n`window_hours_per_month`, and assumes demand stays level through every window. The bill\ndepends only on the peak, so a short, high peak costs more per kWh than this. When the\ncharge has an `above` or a `minimum`, it is for each kWh of `charged_demand`, not of all\nthe energy used. Zero when `charged_demand` is zero.\n"
+          },
+          "demand_charge": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DemandCharge"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The charge used. Null when none is billed that month. See [DemandCharge](#model-DemandCharge)."
+          }
+        }
+      },
+      "Health": {
+        "x-group": "Service",
+        "type": "object",
+        "description": "The state of the service.",
+        "required": [
+          "status",
+          "service",
+          "version"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok",
+            "description": "Always `ok` when the service answers."
+          },
+          "service": {
+            "type": "string",
+            "description": "The service's name."
+          },
+          "version": {
+            "type": "string",
+            "description": "The release running, such as `0.15.0`."
+          }
+        }
+      },
+      "Error": {
+        "x-group": "Service",
+        "type": "object",
+        "description": "Why a request failed. Every error has this shape.",
+        "required": [
+          "detail"
+        ],
+        "properties": {
+          "detail": {
+            "type": "string",
+            "description": "What was wrong, in words."
+          }
+        }
+      }
+    }
+  }
+}

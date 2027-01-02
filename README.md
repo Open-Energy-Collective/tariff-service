@@ -8,18 +8,57 @@ Public REST API serving curated Australian DNSP network tariff data, including t
 
 ## API
 
-- **Base URL**: https://api.openenergy.org.au/api/v1/
-- **Swagger UI**: https://api.openenergy.org.au/docs
-- **OpenAPI spec**: https://api.openenergy.org.au/openapi.json
+- **Base URL**: https://api.openenergy.org.au/api/v2/
+- **Documentation**: https://api.openenergy.org.au/docs, with the model, a glossary and examples
+- **Contract**: [`docs/spec/openapi.yaml`](docs/spec/openapi.yaml), served at
+  https://api.openenergy.org.au/openapi.json. The models are generated from it
+
+### `/api/v1` will be switched off on 30 January 2027
+
+`/api/v2` replaces `/api/v1`. v1 serves the 143 tariffs of `0.14.0`, and every v1 response carries
+`Deprecation`, `Sunset` and `Link` headers. A tariff added from `0.15.0` is on v2 only. v1 is
+documented at https://api.openenergy.org.au/v1/docs.
+
+To move a client to v2:
+
+| v1 | v2 |
+|---|---|
+| `start_time`, `window_start`, `credit_window_start` and the like | `windows` on every price, a list. Each has `start`, `end`, `days`, `public_holidays` and `months` |
+| All day is `00:00` to `00:00` | `start` and `end` are null |
+| `export`, with a credit and a charge in one entry | `exports`, one price per entry, `export_type` `credit` or `charge` |
+| `free_threshold_kwh`, `_period`, `_rollover` | `allowance`: `kwh`, `per`, `rollover` |
+| `period` `controlled_load` | `circuit` `controlled_load` on the rate |
+| `period` `saver`, `solar_sponge` | `solar_soak` |
+| `tariff_type` `tou_export` | `tou` or `export` |
+| `peak_period` | `billed_peak` |
+| `period` `block_1`, `block_2` | `period` `anytime`, with the size of the block in `block` |
+| `daily_supply_charge`, with metering for some tariffs | `daily_supply_charge` never includes metering. Add `daily_metering_charge` for the whole daily charge. It is null where it depends on the meter |
+| `measurement_method` `30min_max` | `30min_avg`, which is what it meant, or `monthly_peak` where the price list names no interval. To record a peak in kW, average each 30 minutes: its kWh × 2 |
+| `effective_to` is the first day a version no longer applies | `effective_to` is its last day |
+| `/calculate/current-rate` | `/calculate/applied-tariff` |
+| `tariff`, in the query and responses of `/calculate` endpoints | `code` |
+| `demand`, a rate's `season`, and `unit` in `current-rate` | Removed. Read `demand_charges` and the `months` of each window. Rates are in $/kWh |
+| `current-rate` `period`, `rate`, `in_demand_window` | `rates`, and `demand_charges` with `active` |
+| `current-rate` `demand_charges` | Every charge billed that month, with `active` true while demand counts towards its peak |
+| `current-rate` `period` `none` | `rates` is empty, or holds every block of a block tariff |
+| `/calculate/demand-surcharge` | `/calculate/demand-cost`, with an optional `date` |
+| `demand-surcharge` `peak_demand_kw`, `demand_window_hours_per_month`, `monthly_demand_charge`, `surcharge_per_kwh` | `peak_demand`, `window_hours_per_month`, `monthly_cost`, `cost_per_kwh` |
+| `demand-surcharge` `demand_rate`, `demand_unit` | `demand_charge`, the charge used, with its `rate` and `unit`. `unit` is now `kW` or `kVA`, where v1 had `$/kWh` |
+| `demand-windows` `windows` and `charges` | One list of windows in time order, each with its `start`, `end` and `demand_charge` |
+| `datetime` is given back as sent | Given back on the distributor's local clock, with its offset |
+| `demand-windows` gives back `start` and `end` | Not given back. The times of each window are on the distributor's local clock |
+| `/dnsps` `tariff_count` counts every version | Counts the tariffs in effect today. The list is ordered by code |
+| `/docs/demand-methodology` | Removed. Each charge states its method, and the documentation explains each one |
+| Errors: `detail` as text or a list, or `error` | `detail` as text. A bad parameter is `400` |
 
 ## Current DNSPs
 
 | DNSP | State | Tariffs | Source |
 |------|-------|---------|--------|
 | Ausgrid | NSW | 16 | 2026-27 Network Price List |
-| AusNet Services | VIC | 14 | 2026-27 Network Tariff Schedule |
+| AusNet Services | VIC | 16 | 2026-27 Network Tariff Schedule |
 | CitiPower | VIC | 6 | 2026-27 Pricing + Tariff Summary |
-| Endeavour Energy | NSW | 14 | 2026-27 NUOS Price List |
+| Endeavour Energy | NSW | 15 | 2026-27 NUOS Price List |
 | Energex | QLD | 16 | 2026-27 Network Price List |
 | Ergon Energy | QLD | 15 | Ergon Energy 2026-27 Network Price List |
 | Essential Energy | NSW | 12 | 2026-27 Price List & Explanatory Notes |
@@ -41,7 +80,7 @@ a published price. The counts above are the tariffs seeded, not all that a DNSP 
 | Small business | Seeded for Ausgrid, Endeavour Energy, Energex and Power and Water. In part, or not yet, for the others ([#148](https://github.com/Open-Energy-Collective/tariff-service/issues/148)) |
 | Large business, high voltage, storage, unmetered supply and street lighting | Out of scope. Some large business and high voltage tariffs are seeded and stay |
 | Trial tariffs, and tariffs with dynamic or event prices | Out of scope. Energex 96200 is seeded and stays |
-| Evoenergy codes that exclude metering (such as 018, the pair of 017) | Waiting on how metering is held ([#113](https://github.com/Open-Energy-Collective/tariff-service/issues/113)). The rates and windows are those of the seeded code |
+| Evoenergy codes that exclude metering (such as 018, the pair of 017) | Not seeded. Each is the seeded code with no metering charge: leave out `daily_metering_charge` |
 | Codes with no published price | Not seeded until a price is published |
 
 TasNetworks is not seeded yet ([#107](https://github.com/Open-Energy-Collective/tariff-service/issues/107)).
@@ -53,29 +92,25 @@ returns 404. [DATA_SOURCES.md](DATA_SOURCES.md) gives the detail under each DNSP
 
 | DNSP | Code | Limitation |
 |------|------|------------|
-| Endeavour Energy | N61 | Two seasonal export rewards, on other days than the export charge ([#147](https://github.com/Open-Energy-Collective/tariff-service/issues/147)) |
-| AusNet Services | NEE19, NAST17 | Two circuits priced at the same hours under one code ([#147](https://github.com/Open-Energy-Collective/tariff-service/issues/147)). Use NEE11 or NASS11, with NEE33 |
-| Essential Energy | BLNT3AU | Closed tariff on basic meters, whose windows follow Summer Time dates, not daylight saving. Not modelled |
+| Essential Energy | BLNT3AU | Not seeded yet. Closed tariff on basic meters, whose windows follow Summer Time dates. `time_basis` `summer_time` can hold it |
 | Essential Energy | BLNE23AU | No price in the price list |
 | Essential Energy | BLNE24AU | Closed Queensland Government solar rebate, not a network price |
 
 ## Endpoints
 
-Every field, parameter and response is described in the [Swagger UI](https://api.openenergy.org.au/docs)
-and the [OpenAPI spec](https://api.openenergy.org.au/openapi.json), with the rules on dates, clocks
-and tariff versions at the top of the Swagger page.
+Every field, parameter and response is described in the [documentation](https://api.openenergy.org.au/docs),
+with the rules on dates, clocks and tariff versions at the top of the page.
 
 | Method | Path | Description |
 |--------|------|-------------|
-| GET | `/api/v1/health` | Service health check |
-| GET | `/api/v1/dnsps` | List all DNSPs with tariff counts |
-| GET | `/api/v1/tariffs/{dnsp}` | List the tariffs in effect for a DNSP |
-| GET | `/api/v1/tariffs/{dnsp}/{tariff}` | Full detail of a tariff's version in effect: rates, demand charges and export terms |
-| GET | `/api/v1/tariffs/{dnsp}/{tariff}/history` | Every version of a tariff, newest first |
-| GET | `/api/v1/calculate/current-rate` | Rate, demand charges and export pricing that apply at a requested datetime |
-| GET | `/api/v1/calculate/demand-surcharge` | Monthly demand charge and per-kWh surcharge for a peak demand in the tariff's unit (kW or kVA) |
-| GET | `/api/v1/calculate/demand-windows` | Demand windows of a tariff over a time range (at most 31 days) |
-| GET | `/api/v1/docs/demand-methodology` | Per-DNSP demand charge methodology |
+| GET | `/api/v2/health` | Service health check |
+| GET | `/api/v2/dnsps` | Every distributor, with how many tariffs are in effect |
+| GET | `/api/v2/tariffs/{dnsp}` | The tariffs in effect for a distributor |
+| GET | `/api/v2/tariffs/{dnsp}/{code}` | Every price of a tariff's version in effect, and when each applies |
+| GET | `/api/v2/tariffs/{dnsp}/{code}/history` | Every version of a tariff, newest first |
+| GET | `/api/v2/calculate/applied-tariff` | A tariff applied to one moment: the prices that apply then |
+| GET | `/api/v2/calculate/demand-cost` | An estimate of what a peak demand costs for a month |
+| GET | `/api/v2/calculate/demand-windows` | When demand is measured, over at most 31 days |
 
 ## Data Sources
 
@@ -104,7 +139,7 @@ See `DATA_SOURCES.md` for authoritative tariff data sources and methodology note
    and `--year-back` are refused without `--rehearsal` or `--dry-run` (#142).
 2. Capture the price list and add each tariff's new version to `seed/<dnsp>.json` with its
    `effective_from` and `prices_expected_until`. The version before it needs no
-   `effective_to`: the build sets it to the new start.
+   `effective_to`: the build sets it to the day before the new start.
 3. Run `python seed/build_db.py --check` locally, or open a PR: CI lists every seed error
    with its file, tariff and field.
 4. Merge. The deploy serves the new version from local midnight on its start date in the
@@ -123,11 +158,14 @@ See `DATA_SOURCES.md` for authoritative tariff data sources and methodology note
 # Install dependencies
 pip install -e ".[dev]"
 
-# Build database from seed data (--check lists every seed error and builds nothing)
+# Build the databases from seed data (--check lists every seed error and builds nothing)
 python seed/build_db.py
 
 # Run tests
 pytest --cov=app
+
+# Regenerate app/v2/generated/ after a change to docs/spec/openapi.yaml (--check only compares)
+python -m scripts.contract
 
 # Run locally
 uvicorn app.main:app --reload

@@ -20,25 +20,33 @@
       "code": "A100",
       "name": "Residential Single Rate",
       "tariff_class": "residential",
+      "closed_to_new_customers": false,
       "tariff_type": "flat",
       "time_basis": "local",
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.33089,
+      "daily_metering_charge": null,
       "source_url": "https://www.jemena.com.au/contentassets/a440c960e37a4eca8497cf44990ebe0b/jen-2026-27-network-tariff-schedule.pdf",
       "last_verified": "2026-07-21T00:00:00+10:00",
       "verified_by": "official_price_list",
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "anytime",
+          "circuit": "general",
+          "period": "anytime",
           "rate": 0.09486,
-          "start_time": "00:00",
-          "end_time": "00:00",
-          "days": "all",
-          "season": "all",
-          "season_months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -48,43 +56,63 @@
       "code": "A130",
       "name": "Residential Daytime Saver",
       "tariff_class": "residential",
+      "closed_to_new_customers": false,
       "tariff_type": "tou",
       "time_basis": "local",
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.33083,
+      "daily_metering_charge": null,
       "source_url": "https://www.jemena.com.au/contentassets/a440c960e37a4eca8497cf44990ebe0b/jen-2026-27-network-tariff-schedule.pdf",
       "last_verified": "2026-07-21T00:00:00+10:00",
       "verified_by": "official_price_list",
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.18208,
-          "start_time": "16:00",
-          "end_time": "21:00",
-          "days": "all",
-          "season": "all",
-          "season_months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "16:00",
+              "end": "21:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         },
         {
-          "period_name": "solar_soak",
+          "circuit": "general",
+          "period": "solar_soak",
           "rate": 0.01,
-          "start_time": "11:00",
-          "end_time": "16:00",
-          "days": "all",
-          "season": "all",
-          "season_months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "11:00",
+              "end": "16:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         },
         {
-          "period_name": "off_peak",
+          "circuit": "general",
+          "period": "off_peak",
           "rate": 0.04551,
-          "start_time": "00:00",
-          "end_time": "00:00",
-          "days": "all",
-          "season": "all",
-          "season_months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -94,59 +122,93 @@
       "code": "A10E",
       "name": "Residential Export",
       "tariff_class": "residential",
-      "tariff_type": "tou_export",
+      "closed_to_new_customers": false,
+      "tariff_type": "tou",
       "time_basis": "local",
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.33155,
+      "daily_metering_charge": null,
       "source_url": "https://www.jemena.com.au/contentassets/a440c960e37a4eca8497cf44990ebe0b/jen-2026-27-network-tariff-schedule.pdf",
       "last_verified": "2026-10-21T00:00:00+11:00",
       "verified_by": "official_price_list",
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.18208,
-          "start_time": "16:00",
-          "end_time": "21:00",
-          "days": "all",
-          "season": "all",
-          "season_months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "16:00",
+              "end": "21:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         },
         {
-          "period_name": "solar_soak",
+          "circuit": "general",
+          "period": "solar_soak",
           "rate": 0.01,
-          "start_time": "11:00",
-          "end_time": "16:00",
-          "days": "all",
-          "season": "all",
-          "season_months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "11:00",
+              "end": "16:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         },
         {
-          "period_name": "off_peak",
+          "circuit": "general",
+          "period": "off_peak",
           "rate": 0.04551,
-          "start_time": "00:00",
-          "end_time": "00:00",
-          "days": "all",
-          "season": "all",
-          "season_months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": [
         {
-          "credit_rate": 0.15,
-          "credit_window_start": "16:00",
-          "credit_window_end": "21:00",
-          "credit_season_months": null,
-          "charge_rate": 0.03,
-          "charge_window_start": "11:00",
-          "charge_window_end": "16:00",
-          "charge_season_months": null,
-          "free_threshold_kwh": null,
-          "free_threshold_period": null,
-          "free_threshold_rollover": null,
-          "days": "all"
+          "export_type": "credit",
+          "rate": 0.15,
+          "allowance": null,
+          "windows": [
+            {
+              "start": "16:00",
+              "end": "21:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
+        },
+        {
+          "export_type": "charge",
+          "rate": 0.03,
+          "allowance": null,
+          "windows": [
+            {
+              "start": "11:00",
+              "end": "16:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ]
     },
@@ -155,12 +217,14 @@
       "code": "A180",
       "name": "Off-peak Dedicated Circuit",
       "tariff_class": "residential",
+      "closed_to_new_customers": false,
       "tariff_type": "controlled_load",
       "time_basis": "standard",
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.0,
+      "daily_metering_charge": null,
       "source_url": "https://www.jemena.com.au/contentassets/a440c960e37a4eca8497cf44990ebe0b/jen-2026-27-network-tariff-schedule.pdf",
       "last_verified": "2026-10-21T00:00:00+11:00",
       "verified_by": "official_price_list",
@@ -168,13 +232,19 @@
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "off_peak",
+          "circuit": "controlled_load",
+          "period": "off_peak",
           "rate": 0.04252,
-          "start_time": "23:00",
-          "end_time": "07:00",
-          "days": "all",
-          "season": "all",
-          "season_months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "23:00",
+              "end": "07:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -184,35 +254,48 @@
       "code": "A210",
       "name": "Small Business ToU Weekdays",
       "tariff_class": "business",
+      "closed_to_new_customers": false,
       "tariff_type": "tou",
       "time_basis": "local",
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.68547,
+      "daily_metering_charge": null,
       "source_url": "https://www.jemena.com.au/contentassets/a440c960e37a4eca8497cf44990ebe0b/jen-2026-27-network-tariff-schedule.pdf",
       "last_verified": "2026-07-21T00:00:00+10:00",
       "verified_by": "official_price_list",
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.1702,
-          "start_time": "09:00",
-          "end_time": "21:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "season": "all",
-          "season_months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "09:00",
+              "end": "21:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            }
+          ]
         },
         {
-          "period_name": "off_peak",
+          "circuit": "general",
+          "period": "off_peak",
           "rate": 0.03713,
-          "start_time": "00:00",
-          "end_time": "00:00",
-          "days": "all",
-          "season": "all",
-          "season_months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -222,12 +305,14 @@
       "code": "A230",
       "name": "Small Business ToU Demand",
       "tariff_class": "business",
+      "closed_to_new_customers": false,
       "tariff_type": "tou_demand",
       "time_basis": "local",
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 1.35469,
+      "daily_metering_charge": null,
       "source_url": "https://www.jemena.com.au/contentassets/a440c960e37a4eca8497cf44990ebe0b/jen-2026-27-network-tariff-schedule.pdf",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
@@ -237,33 +322,52 @@
           "period": "anytime",
           "rate": 6.49075,
           "unit": "kW",
-          "start": "00:00",
-          "end": "00:00",
-          "days": "all",
-          "months": null,
-          "measurement_method": "30min_max",
-          "peak_period": "rolling_12_months"
+          "measurement_method": "30min_avg",
+          "billed_peak": "rolling_12_months",
+          "above": null,
+          "minimum": null,
+          "billed_months": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "rates": [
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.09809,
-          "start_time": "07:00",
-          "end_time": "23:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "season": "all",
-          "season_months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "07:00",
+              "end": "23:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            }
+          ]
         },
         {
-          "period_name": "off_peak",
+          "circuit": "general",
+          "period": "off_peak",
           "rate": 0.03442,
-          "start_time": "00:00",
-          "end_time": "00:00",
-          "days": "all",
-          "season": "all",
-          "season_months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []

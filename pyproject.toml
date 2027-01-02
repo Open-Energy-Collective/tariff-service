@@ -26,6 +26,9 @@ dev = [
     "ruff==0.11.13",
     "pyright==1.1.400",
     "pyyaml==6.0.2",
+    "datamodel-code-generator==0.87.0",
+    "schemathesis==4.36.5",
+    "jsonschema_rs==0.67.0",
 ]
 
 [build-system]
@@ -40,6 +43,7 @@ pattern = "(?P<version>.+)"
 packages = ["app"]
 
 [tool.ruff]
+extend-exclude = ["app/v2/generated"]
 target-version = "py312"
 line-length = 100
 
