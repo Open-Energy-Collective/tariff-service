@@ -10,7 +10,7 @@ import math
 from collections import defaultdict
 from collections.abc import Iterator
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, timedelta
 from itertools import combinations, product
 from pathlib import Path
 from typing import Any
@@ -35,6 +35,7 @@ from app.v2.generated.models import (
 from app.v2.store import Distributor
 
 SEED_DIR = Path(__file__).resolve().parent
+ONE_DAY = timedelta(days=1)
 FILE_KEYS = {"metadata", "dnsps", "tariffs"}
 ALL_MONTHS = frozenset(range(1, 13))
 
@@ -347,19 +348,19 @@ def _check_versions(rows: list[tuple[str, SeedTariff]], errors: list[SeedError])
         for (file, tariff), following in zip(found, [*(t for _, t in found[1:]), None]):
             start, end = tariff.effective_from, tariff.effective_to
             if following is None:
-                # An end on the last version is the day the tariff is withdrawn.
-                if end is not None and end <= start:
-                    message = f"ends on {end}, and must be after {start}, when it starts"
+                # An end on the last version is a withdrawn tariff's last day.
+                if end is not None and end < start:
+                    message = f"ends on {end}, before {start}, when it starts"
                     errors.append(SeedError(file, dnsp, code, "effective_to", message))
             elif following.effective_from == start:
                 message = f"two versions start on {start}: a version is given twice"
                 errors.append(SeedError(file, dnsp, code, "effective_from", message))
             elif end is None:
-                tariff.effective_to = following.effective_from
-            elif end != following.effective_from:
+                tariff.effective_to = following.effective_from - ONE_DAY
+            elif end != following.effective_from - ONE_DAY:
                 message = (
-                    f"the version from {start} ends on {end}, and the next starts on "
-                    f"{following.effective_from}"
+                    f"the version from {start} ends on {end}, and must end the day before the "
+                    f"next starts, on {following.effective_from}"
                 )
                 errors.append(SeedError(file, dnsp, code, "effective_to", message))
 

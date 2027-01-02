@@ -34,6 +34,7 @@ To move a client to v2:
 | `period` `block_1`, `block_2` | `period` `anytime`, with the size of the block in `block` |
 | `daily_supply_charge`, with metering for some tariffs | `daily_supply_charge` never includes metering. Add `daily_metering_charge` for the whole daily charge. It is null where it depends on the meter |
 | `measurement_method` `30min_max` | `30min_avg`, which is what it meant, or `monthly_peak` where the price list names no interval. To record a peak in kW, average each 30 minutes: its kWh × 2 |
+| `effective_to` is the first day a version no longer applies | `effective_to` is its last day |
 | `/calculate/current-rate` | `/calculate/applied-tariff` |
 | `tariff`, in the query and responses of `/calculate` endpoints | `code` |
 | `demand`, a rate's `season`, and `unit` in `current-rate` | Removed. Read `demand_charges` and the `months` of each window. Rates are in $/kWh |
@@ -137,7 +138,7 @@ See `DATA_SOURCES.md` for authoritative tariff data sources and methodology note
    and `--year-back` are refused without `--rehearsal` or `--dry-run` (#142).
 2. Capture the price list and add each tariff's new version to `seed/<dnsp>.json` with its
    `effective_from` and `prices_expected_until`. The version before it needs no
-   `effective_to`: the build sets it to the new start.
+   `effective_to`: the build sets it to the day before the new start.
 3. Run `python seed/build_db.py --check` locally, or open a PR: CI lists every seed error
    with its file, tariff and field.
 4. Merge. The deploy serves the new version from local midnight on its start date in the

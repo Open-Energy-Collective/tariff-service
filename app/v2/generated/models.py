@@ -348,8 +348,9 @@ class TariffSummary(BaseModel):
     """
     effective_to: date_aliased | None
     """
-    The first day this version no longer applies, because a new version starts or the tariff
-    is withdrawn. Null while no end is known.
+    The version's last day, on the distributor's local date. It applies to the end of that
+    day, and a new version starts the next day unless the tariff is withdrawn. Null while no
+    end is known.
 
     """
 

@@ -50,7 +50,7 @@ def test_the_tariffs_in_effect_on_a_day_are_ordered_by_code(store):
 def test_history_is_every_version_newest_first(store):
     history = store.history("acme", "A")
     assert [(t.name, t.effective_to) for t in history] == [
-        ("Second", None), ("First", date(2027, 7, 1)),
+        ("Second", None), ("First", date(2027, 6, 30)),
     ]  # fmt: skip
     assert store.history("acme", "nothing") == []
 

@@ -19,7 +19,7 @@ class NoVersionError(Exception):
 
 def _in_effect(history: list[Tariff], day: date) -> Tariff:
     for tariff in history:
-        ended = tariff.effective_to is not None and tariff.effective_to <= day
+        ended = tariff.effective_to is not None and tariff.effective_to < day
         if tariff.effective_from <= day and not ended:
             return tariff
     raise NoVersionError(day)

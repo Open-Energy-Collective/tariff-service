@@ -56,7 +56,8 @@ def without(row: dict, key: str) -> dict:
 
 ACCEPTED = {
     "the base": tariff(),
-    "a withdrawn tariff": tariff(effective_to="2027-07-01"),
+    "a withdrawn tariff": tariff(effective_to="2027-06-30"),
+    "a tariff in effect for one day": tariff(effective_to="2026-07-01"),
     "notes and verified_by": tariff(notes="x", verified_by="official_price_list"),
     "no supply charge known": tariff(daily_supply_charge=None),
     "timed rates that meet": rates(rate(PEAK, "peak"), rate(NIGHT, "off_peak"),
@@ -270,8 +271,6 @@ REFUSED = {
     "an undeclared distributor": (tariff(), "dnsp", "not declared"),
     "a last version that ends before it starts": (
         tariff(effective_to="2026-06-30"), "effective_to", "2026-07-01"),
-    "a last version that ends the day it starts": (
-        tariff(effective_to="2026-07-01"), "effective_to", "2026-07-01"),
 }  # fmt: skip
 
 
@@ -312,12 +311,12 @@ def test_a_second_circuit_does_not_change_the_type():
 NEXT = {"effective_from": "2027-07-01"}
 
 
-def test_an_omitted_end_is_the_next_versions_start():
+def test_a_version_ends_the_day_before_the_next_starts():
     assert errors(tariff(), tariff(**NEXT)) == []
-    assert errors(tariff(effective_to="2027-07-01"), tariff(**NEXT)) == []
+    assert errors(tariff(effective_to="2027-06-30"), tariff(**NEXT)) == []
 
 
-@pytest.mark.parametrize("end", ["2027-06-30", "2026-07-01", "2026-01-01"])
+@pytest.mark.parametrize("end", ["2027-07-01", "2027-06-29", "2026-07-01", "2026-01-01"])
 def test_a_version_that_does_not_meet_the_next_is_refused(end):
     refused(errors(tariff(effective_to=end), tariff(**NEXT)), "effective_to", "2026-07-01")
 

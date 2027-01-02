@@ -106,7 +106,7 @@ def test_adding_older_prices_does_not_change_a_version(made_up):
     history = get(client, f"{path}/history")
     assert history[0] == before
     older = history[1]
-    assert (older["effective_from"], older["effective_to"]) == ("2025-07-01", "2026-07-01")
+    assert (older["effective_from"], older["effective_to"]) == ("2025-07-01", "2026-06-30")
 
 
 @pytest.mark.parametrize(
@@ -451,10 +451,10 @@ def test_a_reader_never_sees_an_old_contract(client, path):
 
 @pytest.fixture
 def withdrawn(made_up, monkeypatch):
-    """T1 ends on 1 March 2027, which is today in Sydney. T2 goes on."""
+    """T1's last day is 28 February 2027, yesterday in Sydney. T2 goes on."""
     monkeypatch.setattr(clock, "utcnow", lambda: datetime(2027, 2, 28, 14, tzinfo=UTC))
     priced = {"tariff_type": "demand", "demand_charges": [demand(at("16:00", "21:00"), 5.0)]}
-    return made_up(tariff(effective_to="2027-03-01", **priced), tariff(code="T2"))
+    return made_up(tariff(effective_to="2027-02-28", **priced), tariff(code="T2"))
 
 
 def test_a_withdrawn_tariff_leaves_the_lists_and_keeps_its_history(withdrawn):
@@ -462,10 +462,10 @@ def test_a_withdrawn_tariff_leaves_the_lists_and_keeps_its_history(withdrawn):
     assert get(withdrawn, "/api/v2/dnsps")[0]["tariff_count"] == 1
     assert withdrawn.get("/api/v2/tariffs/acme/T1").status_code == 404
     [version] = get(withdrawn, "/api/v2/tariffs/acme/T1/history")
-    assert version["effective_to"] == "2027-03-01"
+    assert version["effective_to"] == "2027-02-28"
 
 
-def test_a_withdrawn_tariff_is_priced_up_to_its_last_day(withdrawn):
+def test_a_withdrawn_tariff_is_priced_through_its_last_day(withdrawn):
     asked = {"dnsp": "acme", "code": "T1"}
     last, gone = "2027-02-28T17:00:00", "2027-03-01T00:00:00"
     assert applied(withdrawn, "acme", "T1", last)["rates"]

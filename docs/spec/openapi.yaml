@@ -77,8 +77,8 @@ info:
     | DNSP | Distribution network service provider: the company that owns the poles and wires |
     | Tariff | One set of network prices, named by the code on a bill or price list |
     | Version | A tariff's prices for a range of dates. New prices, usually each 1 July, are a new version. Its `dnsp`, `code` and `effective_from` identify it |
-    | In effect | The version that covers a given day: from its `effective_from` up to, but not including, its `effective_to`, on the distributor's local date |
-    | Withdrawn | A tariff the distributor has ended for everyone. Its last version has an `effective_to`. From that day it is not listed or priced. Its history stays, and earlier dates can still be priced |
+    | In effect | The version that covers a given day: from its `effective_from` to its `effective_to`, both included, on the distributor's local date |
+    | Withdrawn | A tariff the distributor has ended for everyone. Its last version has an `effective_to`, and after that day it is not listed or priced. Its history stays, and earlier dates can still be priced |
     | Rate | A price. In `rates` it is $ per kWh used |
     | Period | The distributor's label for a price, such as `peak`. It is a name, not a length of time |
     | Block | A step of consumption with its own rate, such as the first 60 kWh a day |
@@ -264,7 +264,7 @@ paths:
                   tariff_class: residential
                   closed_to_new_customers: false
                   effective_from: "2025-07-01"
-                  effective_to: "2026-07-01"
+                  effective_to: "2026-06-30"
                   prices_expected_until: "2026-07-01"
                   time_basis: local
                   daily_supply_charge: 0.436
@@ -606,8 +606,9 @@ components:
           type: [string, "null"]
           format: date
           description: |
-            The first day this version no longer applies, because a new version starts or the tariff
-            is withdrawn. Null while no end is known.
+            The version's last day, on the distributor's local date. It applies to the end of that
+            day, and a new version starts the next day unless the tariff is withdrawn. Null while no
+            end is known.
 
     Tariff:
       x-group: Tariff models

@@ -22,7 +22,7 @@ CREATE TABLE tariffs (
     PRIMARY KEY (dnsp, code, effective_from)
 );
 """
-_IN_EFFECT = "effective_from <= :day AND (effective_to IS NULL OR effective_to > :day)"
+_IN_EFFECT = "effective_from <= :day AND (effective_to IS NULL OR effective_to >= :day)"
 
 
 @dataclass(frozen=True)

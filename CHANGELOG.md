@@ -23,7 +23,7 @@ that date (see `tariff-service@2486cff:.agent/status.md`'s 2026-08-11 entry).
 - The model holds tariffs it could not before: a minimum demand, demand above a threshold, a peak
   billed each day, the average of the four highest days, and meters on Summer Time dates. None is
   seeded yet.
-- A tariff can be withdrawn. It leaves the lists on its `effective_to`, and keeps its history.
+- A tariff can be withdrawn. It leaves the lists after its `effective_to`, and keeps its history.
 - An API contract, `docs/spec/openapi.yaml`, with every term explained, 14 enums in place of free
   text, and examples. The models are generated from it, and https://api.openenergy.org.au/docs
   shows it.
@@ -32,6 +32,8 @@ that date (see `tariff-service@2486cff:.agent/status.md`'s 2026-08-11 entry).
   dedicated circuit under one code.
 
 ### Changed
+- On v2, `effective_to` is the last day a version applies. On v1 it is the day after. It is null on
+  every tariff today.
 - On v2, `daily_supply_charge` never includes metering. v1's does for 38 tariffs of Endeavour
   Energy, Energex, Ergon Energy and Essential Energy. Add `daily_metering_charge` for the whole
   daily charge.
