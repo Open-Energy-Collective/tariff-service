@@ -27,6 +27,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.3151,
+      "daily_metering_charge": null,
       "source_url": "https://media.powercor.com.au/documents/Network-pricing/CitiPower-FINAL-2026-27-Tariff-Summary-07-May-2026-PUBLIC.xlsx",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
@@ -37,11 +38,16 @@
           "circuit": "general",
           "period": "anytime",
           "rate": 0.0909,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -58,6 +64,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.3151,
+      "daily_metering_charge": null,
       "source_url": "https://media.powercor.com.au/documents/Network-pricing/CitiPower-FINAL-2026-27-Tariff-Summary-07-May-2026-PUBLIC.xlsx",
       "last_verified": "2026-11-18T00:00:00+11:00",
       "verified_by": "official_price_list",
@@ -68,97 +75,125 @@
           "circuit": "general",
           "period": "peak",
           "rate": 0.2781,
-          "start": "16:00",
-          "end": "21:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": [
-            1,
-            2,
-            6,
-            7,
-            8,
-            12
+          "block": null,
+          "windows": [
+            {
+              "start": "16:00",
+              "end": "21:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": [
+                1,
+                2,
+                6,
+                7,
+                8,
+                12
+              ]
+            }
           ]
         },
         {
           "circuit": "general",
           "period": "peak",
           "rate": 0.1933,
-          "start": "16:00",
-          "end": "21:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": [
-            3,
-            4,
-            5,
-            9,
-            10,
-            11
+          "block": null,
+          "windows": [
+            {
+              "start": "16:00",
+              "end": "21:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": [
+                3,
+                4,
+                5,
+                9,
+                10,
+                11
+              ]
+            }
           ]
         },
         {
           "circuit": "general",
           "period": "solar_soak",
           "rate": 0.01,
-          "start": "11:00",
-          "end": "16:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "11:00",
+              "end": "16:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "off_peak",
           "rate": 0.0327,
-          "start": "21:00",
-          "end": "11:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "21:00",
+              "end": "11:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": [
         {
-          "kind": "credit",
+          "export_type": "credit",
           "rate": 0.07,
           "allowance": null,
-          "start": "16:00",
-          "end": "21:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": [
-            1,
-            2,
-            6,
-            7,
-            8,
-            12
+          "windows": [
+            {
+              "start": "16:00",
+              "end": "21:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": [
+                1,
+                2,
+                6,
+                7,
+                8,
+                12
+              ]
+            }
           ]
         },
         {
-          "kind": "charge",
+          "export_type": "charge",
           "rate": 0.01,
           "allowance": {
             "kwh": 1.0,
             "per": "day",
             "rollover": "billing_period"
           },
-          "start": "11:00",
-          "end": "16:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": [
-            1,
-            2,
-            3,
-            4,
-            5,
-            9,
-            10,
-            11,
-            12
+          "windows": [
+            {
+              "start": "11:00",
+              "end": "16:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                9,
+                10,
+                11,
+                12
+              ]
+            }
           ]
         }
       ]
@@ -175,6 +210,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.3151,
+      "daily_metering_charge": null,
       "source_url": "https://media.powercor.com.au/documents/Network-pricing/CitiPower-FINAL-2026-27-Tariff-Summary-07-May-2026-PUBLIC.xlsx",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
@@ -185,31 +221,46 @@
           "circuit": "general",
           "period": "peak",
           "rate": 0.1976,
-          "start": "16:00",
-          "end": "21:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "16:00",
+              "end": "21:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "solar_soak",
           "rate": 0.01,
-          "start": "11:00",
-          "end": "16:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "11:00",
+              "end": "16:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "off_peak",
           "rate": 0.0495,
-          "start": "21:00",
-          "end": "11:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "21:00",
+              "end": "11:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -226,6 +277,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.0,
+      "daily_metering_charge": null,
       "source_url": "https://media.powercor.com.au/documents/Network-pricing/CitiPower-FINAL-2026-27-Tariff-Summary-07-May-2026-PUBLIC.xlsx",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
@@ -236,11 +288,16 @@
           "circuit": "controlled_load",
           "period": "anytime",
           "rate": 0.01,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -257,6 +314,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.5832,
+      "daily_metering_charge": null,
       "source_url": "https://media.powercor.com.au/documents/Network-pricing/CitiPower-FINAL-2026-27-Tariff-Summary-07-May-2026-PUBLIC.xlsx",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
@@ -267,11 +325,16 @@
           "circuit": "general",
           "period": "anytime",
           "rate": 0.101,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -288,6 +351,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.5832,
+      "daily_metering_charge": null,
       "source_url": "https://media.powercor.com.au/documents/Network-pricing/CitiPower-FINAL-2026-27-Tariff-Summary-07-May-2026-PUBLIC.xlsx",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
@@ -298,21 +362,31 @@
           "circuit": "general",
           "period": "peak",
           "rate": 0.1539,
-          "start": "09:00",
-          "end": "21:00",
-          "days": "weekdays",
-          "public_holidays": "excluded",
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "09:00",
+              "end": "21:00",
+              "days": "weekdays",
+              "public_holidays": "excluded",
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "off_peak",
           "rate": 0.0384,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []

@@ -47,6 +47,11 @@ def _v2_window(row: dict) -> tuple:
     return *(row[name] for name in names), _months(row["months"])
 
 
+def _each_window(prices: list[dict]):
+    """(price, window) for every window: what v1 held as a row of its own."""
+    return [(price, _v2_window(window)) for price in prices for window in price["windows"]]
+
+
 def _sorted(rows) -> list:
     return sorted(rows, key=repr)
 
@@ -70,10 +75,11 @@ def test_every_price_and_window_is_v1s(key):
     assert {f: new.get(f) for f in SAME_FIELDS} == {f: old.get(f) for f in SAME_FIELDS}
     assert new["closed_to_new_customers"] is old.get("closed_to_new_customers", False)
 
-    names = {"saver": "solar_soak", "solar_sponge": "solar_soak", "controlled_load": "anytime"}
+    names = {"saver": "solar_soak", "solar_sponge": "solar_soak", "controlled_load": "anytime",
+             "block_1": "anytime", "block_2": "anytime"}
     circuit = "controlled_load" if old["tariff_type"] == "controlled_load" else "general"
     assert _sorted(
-        (r["circuit"], r["period"], r["rate"], *_v2_window(r)) for r in new["rates"]
+        (r["circuit"], r["period"], r["rate"], *window) for r, window in _each_window(new["rates"])
     ) == _sorted(
         (circuit, names.get(r["period_name"], r["period_name"]), r["rate"],
          *_window(r["start_time"], r["end_time"], r.get("days"), r.get("public_holidays"),
@@ -81,13 +87,16 @@ def test_every_price_and_window_is_v1s(key):
         for r in old["rates"]
     )  # fmt: skip
 
-    terms = ("period", "rate", "unit", "measurement_method")
+    terms = ("period", "rate", "unit")
+    # v1's 30min_max is the 30-minute average too. Power and Water states no interval.
+    methods = {"30min_max": "monthly_peak" if old["dnsp"] == "powerwater" else "30min_avg"}
     assert _sorted(
-        (*(c[t] for t in terms), c["peak_measured_over"], _months(c["billed_months"]),
-         *_v2_window(c))
-        for c in new["demand_charges"]
+        (*(c[t] for t in terms), c["measurement_method"], c["billed_peak"],
+         _months(c["billed_months"]), *window)
+        for c, window in _each_window(new["demand_charges"])
     ) == _sorted(
-        (*(c[t] for t in terms), c["peak_period"], _months(c.get("billed_months")),
+        (*(c[t] for t in terms), methods.get(c["measurement_method"], c["measurement_method"]),
+         c["peak_period"], _months(c.get("billed_months")),
          *_window(c["start"], c["end"], c.get("days"), c.get("public_holidays"), c.get("months")))
         for c in old["demand_charges"]
     )  # fmt: skip
@@ -107,13 +116,32 @@ def test_every_price_and_window_is_v1s(key):
                          row.get(f"{kind}_season_months")),
             ))  # fmt: skip
     assert _sorted(
-        (e["kind"], e["rate"],
+        (e["export_type"], e["rate"],
          e["allowance"] and tuple(e["allowance"][k] for k in ("kwh", "per", "rollover")),
-         *_v2_window(e))
-        for e in new["exports"]
+         *window)
+        for e, window in _each_window(new["exports"])
     ) == _sorted(expected)  # fmt: skip
 
     if old["tariff_type"] == "tou_export":
         assert new["tariff_type"] == ("tou" if old["rates"] else "export")
     else:
         assert new["tariff_type"] == old["tariff_type"]
+
+
+def test_a_price_that_applies_at_two_times_is_one_entry():
+    sections = ("rates", "demand_charges", "exports")
+    entries = [price for tariff in V2.values() for name in sections for price in tariff[name]]
+    assert (sum(len(price["windows"]) for price in entries), len(entries)) == (399, 372)
+
+
+@pytest.mark.parametrize(
+    ("name", "step", "per"),
+    [("endeavour/N90", 30000, "quarter"), ("evoenergy/020", 60, "day"),
+     ("evoenergy/030", 165, "day")],
+)  # fmt: skip
+def test_a_block_has_its_size(name, step, per):
+    """Sizes from each distributor's 2026-27 price list."""
+    rates = V2[*name.split("/"), "2026-07-01"]["rates"]
+    assert [r["block"] for r in rates] == [
+        {"from_kwh": 0, "to_kwh": step, "per": per}, {"from_kwh": step, "to_kwh": None, "per": per},
+    ]  # fmt: skip

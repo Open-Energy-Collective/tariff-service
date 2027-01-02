@@ -2,12 +2,11 @@
 
 from datetime import datetime
 
-from app.v2.clock import Clock, applies, times
+from app.v2.clock import Clock, any_applies, times
 from app.v2.generated.models import (
     Circuit,
     Days,
     DemandCharge,
-    DemandChargeNow,
     ExportPrice,
     PriceWindow,
     Rate,
@@ -21,42 +20,44 @@ DAYS_IN_MONTH = {Days.all: 30.0, Days.weekdays: 30 * 5 / 7, Days.weekends: 30 * 
 def rates_at(tariff: Tariff, clock: Clock, instant: datetime) -> list[Rate]:
     """The rate of each circuit supplied, or every block of a block tariff.
 
-    An all-day rate gives way to a timed one of its own circuit.
+    An all-day window gives way to a timed one of its own circuit.
     """
-    applying = [rate for rate in tariff.rates if applies(rate, clock, instant)]
     found = []
     for circuit in Circuit:
-        rates = [rate for rate in applying if rate.circuit == circuit]
-        found += [rate for rate in rates if rate.start is not None] or rates
+        rates = [rate for rate in tariff.rates if rate.circuit == circuit]
+        timed, all_day = (
+            [
+                rate for rate in rates
+                if any_applies(
+                    (w for w in rate.windows if (w.start is not None) is has_times), clock, instant
+                )
+            ]
+            for has_times in (True, False)
+        )  # fmt: skip
+        found += timed or all_day
     return found
 
 
-def demand_charges_at(tariff: Tariff, clock: Clock, instant: datetime) -> list[DemandChargeNow]:
+def billed_in(charge: DemandCharge, month: int) -> bool:
+    """Whether the charge is on the bill of `month`: its own months, or those it measures in."""
+    if charge.billed_months is not None:
+        return month in charge.billed_months
+    return any(window.months is None or month in window.months for window in charge.windows)
+
+
+def demand_charges_at(tariff: Tariff, clock: Clock, instant: datetime) -> list[DemandCharge]:
     """Every demand charge billed in the month of `instant`, highest rate first."""
     month = clock.wall(instant).month
     return [
-        DemandChargeNow(**dict(charge), active=applies(charge, clock, instant))
+        charge.model_copy(update={"active": any_applies(charge.windows, clock, instant)})
         for charge in tariff.demand_charges
-        if month in (charge.billed_months or charge.months or (month,))
+        if billed_in(charge, month)
     ]
 
 
 def exports_at(tariff: Tariff, clock: Clock, instant: datetime) -> list[ExportPrice]:
     """The export prices that apply, at most one credit and one charge."""
-    return [price for price in tariff.exports if applies(price, clock, instant)]
-
-
-def charge_groups(tariff: Tariff) -> list[list[DemandCharge]]:
-    """The demand charges, each as its entries: those with its period and months.
-
-    Highest rate first, as the tariff holds them. The seed check holds the entries of a charge
-    to the same terms.
-    """
-    groups: dict[tuple, list[DemandCharge]] = {}
-    for charge in tariff.demand_charges:
-        key = (charge.period, tuple(sorted(charge.months or ())))
-        groups.setdefault(key, []).append(charge)
-    return list(groups.values())
+    return [price for price in tariff.exports if any_applies(price.windows, clock, instant)]
 
 
 def _hours_a_day(window: PriceWindow) -> float:
@@ -66,6 +67,9 @@ def _hours_a_day(window: PriceWindow) -> float:
     )
 
 
-def window_hours(charge: list[DemandCharge]) -> float:
-    """The hours a charge's windows run in a 30-day month."""
-    return sum(_hours_a_day(entry) * DAYS_IN_MONTH[entry.days] for entry in charge)
+def window_hours(charge: DemandCharge) -> float:
+    """The hours a charge's windows run in a 30-day month in season.
+
+    The seed check holds the windows of a charge to the same months, and apart from each other.
+    """
+    return sum(_hours_a_day(window) * DAYS_IN_MONTH[window.days] for window in charge.windows)

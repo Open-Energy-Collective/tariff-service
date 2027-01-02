@@ -66,20 +66,21 @@ def _answers(client, dnsp: str):
     calculate = "/api/v2/calculate"
     for summary in client.get(f"/api/v2/tariffs/{dnsp}").json():
         code = summary["code"]
-        query = f"dnsp={dnsp}&tariff={code}"
+        query = f"dnsp={dnsp}&code={code}"
         detail = "/api/v2/tariffs/{dnsp}/{code}"
         urls = [(detail, f"/api/v2/tariffs/{dnsp}/{code}"),
                 (f"{detail}/history", f"/api/v2/tariffs/{dnsp}/{code}/history"),
-                (f"{calculate}/demand-surcharge",
-                 f"{calculate}/demand-surcharge?{query}&peak_demand=4.5"),
+                (f"{calculate}/demand-cost",
+                 f"{calculate}/demand-cost?{query}&peak_demand=4.5"),
                 (f"{calculate}/demand-windows",
                  f"{calculate}/demand-windows?{query}&start=2026-09-20T00:00:00Z"
                  "&end=2026-10-18T00:00:00Z")]  # fmt: skip
-        urls += [(f"{calculate}/current-rate", f"{calculate}/current-rate?{query}&datetime={at}")
+        urls += [(f"{calculate}/applied-tariff",
+                  f"{calculate}/applied-tariff?{query}&datetime={at}")
                  for at in INSTANTS]  # fmt: skip
         for template, url in urls:
             response = client.get(url)
-            if "surcharge" in url and response.status_code == 400:
+            if "demand-cost" in url and response.status_code == 400:
                 continue
             assert response.status_code == 200, f"{url}: {response.text}"
             yield template, url, response.json()
@@ -108,7 +109,7 @@ def test_every_tariff_gets_valid_answers(client):
 
 def test_times_are_answered_with_an_offset(client):
     body = client.get(
-        "/api/v2/calculate/demand-windows?dnsp=sapn&tariff=MBTOUD"
+        "/api/v2/calculate/demand-windows?dnsp=sapn&code=MBTOUD"
         "&start=2027-01-13T00:00:00Z&end=2027-01-14T00:00:00Z"
     ).text
     times = re.findall(r'"(\d{4}-\d\d-\d\dT[^"]*)"', body)

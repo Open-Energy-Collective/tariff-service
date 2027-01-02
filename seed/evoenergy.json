@@ -27,6 +27,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.39331,
+      "daily_metering_charge": null,
       "source_url": "https://www.evoenergy.com.au/Your-Energy/Pricing-and-tariffs",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
@@ -37,41 +38,53 @@
           "circuit": "general",
           "period": "peak",
           "rate": 0.19084,
-          "start": "07:00",
-          "end": "09:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
-        },
-        {
-          "circuit": "general",
-          "period": "peak",
-          "rate": 0.19084,
-          "start": "17:00",
-          "end": "21:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "07:00",
+              "end": "09:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            },
+            {
+              "start": "17:00",
+              "end": "21:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "solar_soak",
           "rate": 0.04814,
-          "start": "11:00",
-          "end": "15:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "11:00",
+              "end": "15:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "off_peak",
           "rate": 0.07386,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -88,6 +101,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.39391,
+      "daily_metering_charge": null,
       "source_url": "https://www.evoenergy.com.au/Your-Energy/Pricing-and-tariffs",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
@@ -97,54 +111,72 @@
           "period": "peak",
           "rate": 6.5424,
           "unit": "kW",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "month",
+          "measurement_method": "30min_avg",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
           "billed_months": null,
-          "start": "17:00",
-          "end": "21:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": [
-            6,
-            7,
-            8
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "21:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": [
+                6,
+                7,
+                8
+              ]
+            }
           ]
         },
         {
           "period": "peak",
           "rate": 3.9249,
           "unit": "kW",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "month",
+          "measurement_method": "30min_avg",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
           "billed_months": null,
-          "start": "17:00",
-          "end": "21:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": [
-            1,
-            2,
-            3,
-            4,
-            5,
-            9,
-            10,
-            11,
-            12
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "21:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                9,
+                10,
+                11,
+                12
+              ]
+            }
           ]
         },
         {
           "period": "off_peak",
           "rate": 0.6228,
           "unit": "kW",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "month",
+          "measurement_method": "30min_avg",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
           "billed_months": null,
-          "start": "21:00",
-          "end": "09:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "windows": [
+            {
+              "start": "21:00",
+              "end": "09:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "rates": [
@@ -152,21 +184,31 @@
           "circuit": "general",
           "period": "solar_soak",
           "rate": 0.04665,
-          "start": "11:00",
-          "end": "15:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "11:00",
+              "end": "15:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "off_peak",
           "rate": 0.06569,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -183,6 +225,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.0,
+      "daily_metering_charge": null,
       "source_url": "https://www.evoenergy.com.au/Your-Energy/Pricing-and-tariffs",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
@@ -193,11 +236,16 @@
           "circuit": "controlled_load",
           "period": "anytime",
           "rate": 0.05413,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -214,6 +262,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.73453,
+      "daily_metering_charge": null,
       "source_url": "https://www.evoenergy.com.au/Your-Energy/Pricing-and-tariffs",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
@@ -224,31 +273,46 @@
           "circuit": "general",
           "period": "peak",
           "rate": 0.22955,
-          "start": "07:00",
-          "end": "17:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "07:00",
+              "end": "17:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "shoulder",
           "rate": 0.16031,
-          "start": "17:00",
-          "end": "22:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "22:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "off_peak",
           "rate": 0.0891,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -265,6 +329,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.82761,
+      "daily_metering_charge": null,
       "source_url": "https://www.evoenergy.com.au/Your-Energy/Pricing-and-tariffs",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
@@ -274,14 +339,20 @@
           "period": "peak",
           "rate": 13.2651,
           "unit": "kVA",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "month",
+          "measurement_method": "30min_avg",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
           "billed_months": null,
-          "start": "07:00",
-          "end": "17:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "months": null
+          "windows": [
+            {
+              "start": "07:00",
+              "end": "17:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            }
+          ]
         }
       ],
       "rates": [
@@ -289,31 +360,46 @@
           "circuit": "general",
           "period": "peak",
           "rate": 0.11236,
-          "start": "07:00",
-          "end": "17:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "07:00",
+              "end": "17:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "shoulder",
           "rate": 0.07558,
-          "start": "17:00",
-          "end": "22:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "22:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "off_peak",
           "rate": 0.05495,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -330,6 +416,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.39331,
+      "daily_metering_charge": null,
       "source_url": "https://www.evoenergy.com.au/Your-Energy/Pricing-and-tariffs",
       "last_verified": "2027-01-01T00:00:00+11:00",
       "verified_by": "official_price_list",
@@ -340,11 +427,16 @@
           "circuit": "general",
           "period": "anytime",
           "rate": 0.11783,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -361,6 +453,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.39331,
+      "daily_metering_charge": null,
       "source_url": "https://www.evoenergy.com.au/Your-Energy/Pricing-and-tariffs",
       "last_verified": "2027-01-01T00:00:00+11:00",
       "verified_by": "official_price_list",
@@ -371,51 +464,60 @@
           "circuit": "general",
           "period": "peak",
           "rate": 0.18912,
-          "start": "07:00",
-          "end": "09:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
-        },
-        {
-          "circuit": "general",
-          "period": "peak",
-          "rate": 0.18912,
-          "start": "17:00",
-          "end": "20:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
-        },
-        {
-          "circuit": "general",
-          "period": "shoulder",
-          "rate": 0.10065,
-          "start": "09:00",
-          "end": "17:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "07:00",
+              "end": "09:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            },
+            {
+              "start": "17:00",
+              "end": "20:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "shoulder",
           "rate": 0.10065,
-          "start": "20:00",
-          "end": "22:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "09:00",
+              "end": "17:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            },
+            {
+              "start": "20:00",
+              "end": "22:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "off_peak",
           "rate": 0.06477,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -432,6 +534,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.72573,
+      "daily_metering_charge": null,
       "source_url": "https://www.evoenergy.com.au/Your-Energy/Pricing-and-tariffs",
       "last_verified": "2027-01-01T00:00:00+11:00",
       "verified_by": "official_price_list",
@@ -440,23 +543,41 @@
       "rates": [
         {
           "circuit": "general",
-          "period": "block_1",
+          "period": "anytime",
           "rate": 0.09833,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": {
+            "from_kwh": 0,
+            "to_kwh": 60,
+            "per": "day"
+          },
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
-          "period": "block_2",
+          "period": "anytime",
           "rate": 0.11248,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": {
+            "from_kwh": 60,
+            "to_kwh": null,
+            "per": "day"
+          },
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -473,6 +594,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.39391,
+      "daily_metering_charge": null,
       "source_url": "https://www.evoenergy.com.au/Your-Energy/Pricing-and-tariffs",
       "last_verified": "2027-01-01T00:00:00+11:00",
       "verified_by": "official_price_list",
@@ -482,14 +604,20 @@
           "period": "peak",
           "rate": 5.6637,
           "unit": "kW",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "month",
+          "measurement_method": "30min_avg",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
           "billed_months": null,
-          "start": "17:00",
-          "end": "20:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "20:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "rates": [
@@ -497,11 +625,16 @@
           "circuit": "general",
           "period": "anytime",
           "rate": 0.06374,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -518,6 +651,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 1.3952,
+      "daily_metering_charge": null,
       "source_url": "https://www.evoenergy.com.au/Your-Energy/Pricing-and-tariffs",
       "last_verified": "2027-01-01T00:00:00+11:00",
       "verified_by": "official_price_list",
@@ -526,23 +660,41 @@
       "rates": [
         {
           "circuit": "general",
-          "period": "block_1",
+          "period": "anytime",
           "rate": 0.07446,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": {
+            "from_kwh": 0,
+            "to_kwh": 165,
+            "per": "day"
+          },
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
-          "period": "block_2",
+          "period": "anytime",
           "rate": 0.11555,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": {
+            "from_kwh": 165,
+            "to_kwh": null,
+            "per": "day"
+          },
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -559,6 +711,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.0,
+      "daily_metering_charge": null,
       "source_url": "https://www.evoenergy.com.au/Your-Energy/Pricing-and-tariffs",
       "last_verified": "2027-01-01T00:00:00+11:00",
       "verified_by": "official_price_list",
@@ -569,11 +722,16 @@
           "circuit": "controlled_load",
           "period": "anytime",
           "rate": 0.06195,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -590,6 +748,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.0,
+      "daily_metering_charge": null,
       "source_url": "https://www.evoenergy.com.au/Your-Energy/Pricing-and-tariffs",
       "last_verified": "2027-01-01T00:00:00+11:00",
       "verified_by": "official_price_list",
@@ -600,11 +759,16 @@
           "circuit": "controlled_load",
           "period": "anytime",
           "rate": 0.06195,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []

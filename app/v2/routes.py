@@ -1,7 +1,8 @@
 """The /api/v2 endpoints. docs/spec/openapi.yaml describes them."""
 
 import math
-from datetime import MAXYEAR, UTC, datetime, timedelta
+import re
+from datetime import MAXYEAR, UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Annotated
 from zoneinfo import ZoneInfo
@@ -14,9 +15,9 @@ from app.config import V2_DB_PATH, VERSION
 from app.v2 import clock, pricing, windows
 from app.v2.clock import Clock
 from app.v2.generated.models import (
-    CurrentRate,
-    DemandSurcharge,
-    DemandWindows,
+    AppliedTariff,
+    DemandCostEstimate,
+    DemandWindow,
     Dnsp,
     Health,
     Tariff,
@@ -27,6 +28,7 @@ from app.v2.store import Distributor, Store
 DOCUMENT = Path(__file__).parent / "generated" / "openapi.json"
 MAX_RANGE = timedelta(days=31)
 DATE_LENGTH = len("2027-01-13T")
+DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 
 router = APIRouter()
 api = APIRouter(prefix="/api/v2")
@@ -59,6 +61,28 @@ def _today(store: Store, dnsp: str, code: str) -> Tariff:
     return tariff
 
 
+def _no_version(code: str, day: object) -> HTTPException:
+    return HTTPException(404, f"Tariff '{code}' has no version in effect on {day}")
+
+
+def _on(store: Store, dnsp: str, code: str, day: date) -> Tariff:
+    """The version in effect on `day`."""
+    tariff = store.version(dnsp, code, day)
+    if tariff is None:
+        raise _no_version(code, day) if store.history(dnsp, code) else _not_found(dnsp, code)
+    return tariff
+
+
+def _day(name: str, value: str) -> date:
+    """The ISO 8601 date sent."""
+    try:
+        if DATE.fullmatch(value):
+            return date.fromisoformat(value)
+    except ValueError:
+        pass
+    raise HTTPException(400, f"{name}: '{value}' is not a date, YYYY-MM-DD")
+
+
 def _with_plus(value: str) -> str:
     """A `+` sent unencoded arrives as a space. Put it back, in anything that starts with a year."""
     if not value[:4].isdigit():
@@ -75,8 +99,14 @@ def _moment(name: str, value: str) -> datetime:
         raise HTTPException(400, f"{name}: '{value}' is not an ISO 8601 datetime") from None
 
 
-def _in_zone(name: str, value: str, moment: datetime, zone: ZoneInfo) -> datetime:
-    """The same instant on the zone's clock. By way of UTC, so a time it skips is the one shown."""
+def _local(name: str, value: str, zone: ZoneInfo) -> datetime:
+    """The datetime sent, on the zone's clock. With no UTC offset it is already read on it.
+
+    By way of UTC, so a time the clock skips is the one it shows.
+    """
+    moment = _moment(name, value)
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=zone)
     try:
         return moment.astimezone(UTC).astimezone(zone)
     except OverflowError:
@@ -120,28 +150,19 @@ def get_tariff_history(dnsp: str, code: str, store: StoreDep) -> list[Tariff]:
     return history
 
 
-@api.get("/calculate/current-rate")
-def get_current_rate(
-    dnsp: str, tariff: str, sent: Annotated[str, Query(alias="datetime")], store: StoreDep
-) -> CurrentRate:
-    distributor = _distributor(store, dnsp, tariff)
+@api.get("/calculate/applied-tariff")
+def get_applied_tariff(
+    dnsp: str, code: str, sent: Annotated[str, Query(alias="datetime")], store: StoreDep
+) -> AppliedTariff:
+    distributor = _distributor(store, dnsp, code)
     zone = ZoneInfo(distributor.timezone)
-    moment = _moment("datetime", sent)
-    if moment.tzinfo is None:
-        moment = moment.replace(tzinfo=zone)
     try:
-        moment = _in_zone("datetime", sent, moment, zone)
-        version = store.version(dnsp, tariff, moment.date())
-        if version is None:
-            if not store.history(dnsp, tariff):
-                raise _not_found(dnsp, tariff)
-            raise HTTPException(
-                404, f"Tariff '{tariff}' has no version in effect on {moment.date()}"
-            )
+        moment = _local("datetime", sent, zone)
+        version = _on(store, dnsp, code, moment.date())
         basis = Clock(zone, version.time_basis, distributor.state.value)
-        return CurrentRate(
+        return AppliedTariff(
             dnsp=dnsp,
-            tariff=tariff,
+            code=code,
             datetime=moment,
             rates=pricing.rates_at(version, basis, moment),
             demand_charges=pricing.demand_charges_at(version, basis, moment),
@@ -151,48 +172,51 @@ def get_current_rate(
         raise _out_of_range("datetime", sent) from None
 
 
-@api.get("/calculate/demand-surcharge")
-def get_demand_surcharge(
+@api.get("/calculate/demand-cost")
+def get_demand_cost(
     dnsp: str,
-    tariff: str,
+    code: str,
     peak_demand: Annotated[float, Query(ge=0, allow_inf_nan=False)],
     store: StoreDep,
-) -> DemandSurcharge:
+    sent: Annotated[str | None, Query(alias="date")] = None,
+) -> DemandCostEstimate:
     peak_demand += 0.0  # -0.0 becomes 0.0
-    version = _today(store, dnsp, tariff)
+    distributor = _distributor(store, dnsp, code)
+    day = distributor.local_date(clock.utcnow()) if sent is None else _day("date", sent)
+    version = _on(store, dnsp, code, day)
     if not version.demand_charges:
-        raise HTTPException(400, f"Tariff '{tariff}' has no demand charge")
-    charge = pricing.charge_groups(version)[0]
-    rate, hours = charge[0].rate, pricing.window_hours(charge)
-    monthly = peak_demand * rate
+        raise HTTPException(400, f"Tariff '{code}' has no demand charge")
+    # Held highest rate first.
+    billed = [c for c in version.demand_charges if pricing.billed_in(c, day.month)]
+    charge = billed[0] if billed else None
+    rate, hours = (charge.rate, pricing.window_hours(charge)) if charge else (0.0, 0.0)
+    charged = peak_demand if charge else 0.0
+    monthly = charged * rate
     if not math.isfinite(monthly):
         raise HTTPException(400, "peak_demand: is too large to price")
-    return DemandSurcharge(
+    return DemandCostEstimate(
         dnsp=dnsp,
-        tariff=tariff,
+        code=code,
+        date=day,
         peak_demand=peak_demand,
-        unit=charge[0].unit,
-        rate=rate,
-        monthly_charge=round(monthly, 2),
+        charged_demand=charged,
+        monthly_cost=round(monthly, 2),
         window_hours_per_month=hours,
-        surcharge_per_kwh=round(rate / hours, 5) if peak_demand else 0.0,
+        cost_per_kwh=round(rate / hours, 5) if charged else 0.0,
+        demand_charge=charge,
     )
 
 
 @api.get("/calculate/demand-windows")
 def get_demand_windows(
-    dnsp: str, tariff: str, start: str, end: str, store: StoreDep
-) -> DemandWindows:
-    distributor = _distributor(store, dnsp, tariff)
-    history = store.history(dnsp, tariff)
+    dnsp: str, code: str, start: str, end: str, store: StoreDep
+) -> list[DemandWindow]:
+    distributor = _distributor(store, dnsp, code)
+    history = store.history(dnsp, code)
     if not history:
-        raise _not_found(dnsp, tariff)
-    first, last = _moment("start", start), _moment("end", end)
-    for name, value, moment in (("start", start, first), ("end", end, last)):
-        if moment.tzinfo is None:
-            raise HTTPException(400, f"{name}: '{value}' has no UTC offset")
+        raise _not_found(dnsp, code)
     zone = ZoneInfo(distributor.timezone)
-    first, last = _in_zone("start", start, first, zone), _in_zone("end", end, last, zone)
+    first, last = _local("start", start, zone), _local("end", end, zone)
     try:
         # Datetimes of one zone subtract as wall clocks, so compare them as instants.
         length = timedelta(seconds=last.timestamp() - first.timestamp())
@@ -200,18 +224,13 @@ def get_demand_windows(
             raise HTTPException(400, "end: must be after start")
         if length > MAX_RANGE:
             raise HTTPException(400, "end: must be at most 31 days after start")
-        timeline, charges = windows.in_range(distributor, history, first, last)
+        return windows.in_range(distributor, history, first, last)
     except OverflowError:
         # The range is at most 31 days, so only one end is near the edge of the calendar.
         late = last.year == MAXYEAR
         raise _out_of_range(*(("end", end) if late else ("start", start))) from None
     except windows.NoVersionError as none:
-        raise HTTPException(
-            404, f"Tariff '{tariff}' has no version in effect on {none}"
-        ) from None
-    return DemandWindows(
-        dnsp=dnsp, tariff=tariff, start=first, end=last, windows=timeline, charges=charges
-    )
+        raise _no_version(code, none) from None
 
 
 @router.get("/openapi.json")

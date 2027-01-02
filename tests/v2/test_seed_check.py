@@ -6,11 +6,23 @@ import pytest
 
 from seed.build_db import main
 from seed.check import check_seed, load_seed_files
-from tests.v2.seeds import ALL_DAY, DNSP, FREE, at, demand, export, rate, seed_file, tariff
+from tests.v2.seeds import (
+    ALL_DAY,
+    DNSP,
+    FREE,
+    at,
+    block,
+    demand,
+    export,
+    rate,
+    seed_file,
+    tariff,
+)
 
 PEAK, NIGHT = at("16:00", "21:00"), at("21:00", "07:00")
 WEEKDAYS = at("16:00", "21:00", "weekdays", "excluded")
 TOU = {"tariff_type": "tou"}
+WIN = "rates.1.windows.1."
 CONTROLLED = {"tariff_type": "controlled_load"}
 
 
@@ -52,7 +64,10 @@ ACCEPTED = {
     "the same hours on two circuits": rates(
         rate(PEAK, "peak"), rate(PEAK, "anytime", circuit="controlled_load"), rate(), ),
     "all day on two circuits": tariff(rates=[rate(), rate(circuit="controlled_load")]),
-    "blocks at the same hours": tariff(rates=[rate(period="block_1"), rate(period="block_2")]),
+    "blocks at the same hours": tariff(rates=[
+        rate(block=block(0, 60)), rate(block=block(60, None))]),
+    "a timed and an all-day window in one rate": rates(
+        rate([ALL_DAY, at("10:00", "14:00")], "off_peak"), rate(PEAK, "peak")),
     "a credit and a charge at other hours": exports(
         export("credit", PEAK), export("charge", at("10:00", "14:00"), allowance=FREE)),
     "a credit and a charge at the same hours": exports(
@@ -63,7 +78,7 @@ ACCEPTED = {
     "one all-day credit": exports(export("credit")),
     "one charge in two windows": tariff(
         tariff_type="demand",
-        demand_charges=[demand(WEEKDAYS), demand(at("16:00", "20:00", "weekends", "included"))]),
+        demand_charges=[demand([WEEKDAYS, at("16:00", "20:00", "weekends", "included")])]),
     "two charges of other periods": tariff(
         tariff_type="demand",
         demand_charges=[demand(PEAK), demand(at("10:00", "14:00"), 2.0, "off_peak")]),
@@ -86,25 +101,26 @@ REFUSED = {
         exports(export("charge", PEAK, allowance=FREE | {"kw": 1})), "exports.1.allowance.kw",
         "not permitted"),
     "missing tariff key": (without(tariff(), "source_url"), "source_url", "required"),
-    "missing rate key": (tariff(rates=[without(rate(), "end")]), "rates.1.end", "required"),
+    "missing rate key": (tariff(rates=[without(rate(), "windows")]), "rates.1.windows", "required"),
+    "no window": (tariff(rates=[rate([])]), "rates.1.windows", "at least 1"),
     "tariff_type": (tariff(tariff_type="tou_export"), "tariff_type", "'tou'"),
     "tariff_class": (tariff(tariff_class="homes"), "tariff_class", "'residential'"),
     "time_basis": (tariff(time_basis="AEST"), "time_basis", "'standard'"),
     "circuit": (tariff(rates=[rate(circuit="hot water")]), "rates.1.circuit", "'general'"),
     "rate period": (tariff(rates=[rate(period="saver")]), "rates.1.period", "'solar_soak'"),
-    "days": (tariff(rates=[rate(at(None, None, "monday"))]), "rates.1.days", "'weekdays'"),
+    "days": (tariff(rates=[rate(at(None, None, "monday"))]), WIN + "days", "'weekdays'"),
     "public_holidays": (
-        tariff(rates=[rate(at(None, None, "weekdays", "yes"))]), "rates.1.public_holidays",
+        tariff(rates=[rate(at(None, None, "weekdays", "yes"))]), WIN + "public_holidays",
         "'calendar'"),
     "demand unit": (
         tariff(demand_charges=[demand(PEAK, unit="MW")]), "demand_charges.1.unit", "'kVA'"),
     "measurement_method": (
         tariff(demand_charges=[demand(PEAK, measurement_method="avg")]),
         "demand_charges.1.measurement_method", "'30min_avg'"),
-    "peak_measured_over": (
-        tariff(demand_charges=[demand(PEAK, peak_measured_over="year")]),
-        "demand_charges.1.peak_measured_over", "'month'"),
-    "export kind": (exports(export("reward")), "exports.1.kind", "'credit'"),
+    "billed_peak": (
+        tariff(demand_charges=[demand(PEAK, billed_peak="year")]),
+        "demand_charges.1.billed_peak", "'month'"),
+    "export_type": (exports(export("reward")), "exports.1.export_type", "'credit'"),
     "allowance per": (
         exports(export("charge", PEAK, allowance=FREE | {"per": "month"})),
         "exports.1.allowance.per", "'quarter'"),
@@ -117,30 +133,30 @@ REFUSED = {
     "an infinite rate": (tariff(rates=[rate(price=float("inf"))]), "rates.1.rate", "finite"),
     "a rate that is not a number": (
         tariff(rates=[rate(price=float("nan"))]), "rates.1.rate", "finite"),
-    "an empty time": (tariff(rates=[rate(at("16:00", ""))]), "rates.1.end", "pattern"),
-    "a time past midnight": (tariff(rates=[rate(at("16:00", "24:00"))]), "rates.1.end", "pattern"),
+    "an empty time": (tariff(rates=[rate(at("16:00", ""))]), WIN + "end", "pattern"),
+    "a time past midnight": (tariff(rates=[rate(at("16:00", "24:00"))]), WIN + "end", "pattern"),
     "an empty name": (tariff(name=""), "name", "empty"),
     "a null section": (tariff(rates=None), "rates", "array"),
     "a row that is not an object": (tariff(rates=["peak"]), "rates.1", "object"),
     "months that are not a list": (tariff(rates=[rate(at(None, None, months=7))]),
-                                   "rates.1.months", "array"),
-    "no months": (tariff(rates=[rate(at(None, None, months=[]))]), "rates.1.months", "at least 1"),
-    "month 13": (tariff(rates=[rate(at(None, None, months=[13]))]), "rates.1.months.1", "12"),
-    "a month twice": (tariff(rates=[rate(at(None, None, months=[1, 1]))]), "rates.1.months",
+                                   WIN + "months", "array"),
+    "no months": (tariff(rates=[rate(at(None, None, months=[]))]), WIN + "months", "at least 1"),
+    "month 13": (tariff(rates=[rate(at(None, None, months=[13]))]), WIN + "months.1", "12"),
+    "a month twice": (tariff(rates=[rate(at(None, None, months=[1, 1]))]), WIN + "months",
                       "twice"),
     "a date that is not one": (tariff(effective_from="2026-13-01"), "effective_from", "date"),
     "last_verified without an offset": (
         tariff(last_verified="2026-07-20T00:00:00"), "last_verified", "timezone"),
     # When a price applies.
-    "start without end": (tariff(rates=[rate(at("16:00", None))]), "rates.1.end", "start"),
-    "end without start": (tariff(rates=[rate(at(None, "16:00"))]), "rates.1.start", "end"),
+    "start without end": (tariff(rates=[rate(at("16:00", None))]), WIN + "end", "start"),
+    "end without start": (tariff(rates=[rate(at(None, "16:00"))]), WIN + "start", "end"),
     "start equal to end": (
-        tariff(rates=[rate(at("00:00", "00:00"))]), "rates.1.start", "All day"),
+        tariff(rates=[rate(at("00:00", "00:00"))]), WIN + "start", "All day"),
     "holidays when every day": (
-        tariff(rates=[rate(at(None, None, "all", "excluded"))]), "rates.1.public_holidays",
+        tariff(rates=[rate(at(None, None, "all", "excluded"))]), WIN + "public_holidays",
         "every day"),
     "no holidays on weekdays": (
-        tariff(rates=[rate(at(None, None, "weekdays"))]), "rates.1.public_holidays", "needs"),
+        tariff(rates=[rate(at(None, None, "weekdays"))]), WIN + "public_holidays", "needs"),
     # One price for each circuit.
     "timed rates that overlap": (
         rates(rate(PEAK, "peak"), rate(at("20:00", "22:00"), "shoulder")), "rates.2", "overlaps"),
@@ -155,7 +171,10 @@ REFUSED = {
         "rates.2", "overlaps"),
     "two all-day rates": (tariff(rates=[rate(), rate(period="peak")]), "rates.2", "overlaps"),
     "one block twice": (
-        tariff(rates=[rate(period="block_1"), rate(period="block_1")]), "rates.2", "overlaps"),
+        tariff(rates=[rate(block=block(0, None)), rate(block=block(0, None))]), "rates.2",
+        "overlaps"),
+    "a price that overlaps itself": (
+        rates(rate([PEAK, at("20:00", "22:00")], "peak"), rate()), "rates.1.windows.2", "overlaps"),
     # Exports.
     "two credits at once": (
         exports(export("credit", PEAK), export("credit", at("20:00", "22:00"))), "exports.2",
@@ -173,7 +192,14 @@ REFUSED = {
     "one charge with two rates": (
         tariff(tariff_type="demand", demand_charges=[
             demand(WEEKDAYS), demand(at("10:00", "14:00", "weekends", "included"), 6.0)]),
-        "demand_charges.2.rate", "one charge"),
+        "demand_charges.2", "one charge"),
+    "one charge with two sets of months": (
+        tariff(tariff_type="demand", demand_charges=[
+            demand([at("16:00", "21:00", months=[1]), at("10:00", "14:00", months=[2])])]),
+        "demand_charges.1.windows.2.months", "same months"),
+    "an active demand charge": (
+        tariff(tariff_type="demand", demand_charges=[demand(PEAK, active=True)]),
+        "demand_charges.1.active", "null"),
     "two units": (
         tariff(tariff_type="demand", demand_charges=[
             demand(PEAK), demand(at("10:00", "14:00"), 2.0, "off_peak", unit="kVA")]),

@@ -79,10 +79,10 @@ def test_a_stored_tariff_is_the_seeds_without_its_notes(tmp_path):
 
 def test_demand_charges_are_stored_highest_rate_first(tmp_path):
     low = demand(at("10:00", "14:00"), 2.0, "off_peak")
-    late, early = demand(at("17:00", "21:00"), 5.0), demand(at("07:00", "09:00"), 5.0)
+    late, early = demand(at("17:00", "21:00"), 5.0), demand(at("07:00", "09:00"), 5.0, "shoulder")
     seed = tariff(tariff_type="demand", demand_charges=[low, late, early])
     stored = _built(tmp_path, seed).version("acme", "T1", date(2027, 1, 1))
-    assert [c.start for c in stored.demand_charges] == ["07:00", "17:00", "10:00"]
+    assert [c.windows[0].start for c in stored.demand_charges] == ["07:00", "17:00", "10:00"]
 
 
 @pytest.mark.parametrize(

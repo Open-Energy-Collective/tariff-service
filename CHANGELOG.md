@@ -8,17 +8,20 @@ that date (see `tariff-service@2486cff:.agent/status.md`'s 2026-08-11 entry).
 ## [0.15.0] - 2027-01-02
 
 ### Added
-- `/api/v2`, with one shape for every price. Each rate, demand charge and export price says when it
-  applies with the same five fields: `start`, `end`, `days`, `public_holidays` and `months`. The
+- `/api/v2`, with one shape for every price. Each rate, demand charge and export price has a list of
+  `windows` that say when it applies, by `start`, `end`, `days`, `public_holidays` and `months`. The
   README lists what changed from v1.
+- `/api/v2/calculate/applied-tariff` replaces v1's `current-rate`, and `/api/v2/calculate/demand-cost`
+  replaces `demand-surcharge`. `demand-cost` takes an optional `date`, since some demand charges
+  change through the year.
 - An API contract, `docs/spec/openapi.yaml`, with every term explained, 14 enums in place of free
   text, and examples. The models are generated from it, and https://api.openenergy.org.au/docs
   shows it.
 - Three tariffs, on v2 only: Endeavour Energy N61 (Prosumer), with two seasonal export credits and
   an export charge, and AusNet Services NEE19 and NAST17, which price a household circuit and a
   dedicated circuit under one code.
-- `current-rate` on v2 gives both blocks of a tariff priced by consumption block: Endeavour Energy
-  N90 and Evoenergy 020 and 030. v1 gives `none`.
+- `applied-tariff` gives both blocks of a tariff priced by consumption block: Endeavour Energy
+  N90 and Evoenergy 020 and 030. v1's `current-rate` gives `none`.
 
 ### Deprecated
 - `/api/v1` will be switched off on **30 January 2027**. Until then it serves the 143 tariffs of

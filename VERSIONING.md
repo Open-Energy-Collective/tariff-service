@@ -54,13 +54,15 @@ deploys on every push to `main` and is not tag-gated.
 ## API Versions
 
 A breaking change to a served API is a new path, `/api/v3` after `/api/v2`. The version before it is
-deprecated with a switch-off date. A new field, tariff or enum value is not breaking, and the API
-documentation says so. `/api/v1` will be switched off on 30 January 2027, in `0.16.0`.
+deprecated with a switch-off date. A new field, tariff or enum value is not a breaking
+change, and can arrive in any minor release. Removing or renaming one is. `/api/v1` will be switched
+off on 30 January 2027, in `0.16.0`.
 
 ## Pre-1.0 Convention
 
-While the API is in development (`0.x.x`):
-- MINOR bumps may include breaking changes
+While the version is `0.x`:
+- A MINOR release can add a new API version and switch off an old one, after notice. It does not
+  break a version that is still being served
 - Once the API contract is stable and documented, tag `1.0.0`
 
 ## Current Version

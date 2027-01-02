@@ -76,7 +76,7 @@ def _compare_moment(name: str, at: str, old: dict, new: dict) -> None:
     general = [r for r in new["rates"] if r["circuit"] == "general"] or new["rates"]
     if name in BLOCK_TARIFFS:
         assert old["period"] == "none", where
-        assert [r["period"] for r in general] == ["block_1", "block_2"], where
+        assert [r["block"]["to_kwh"] is None for r in general] == [False, True], where
     elif old["period"] == "none":
         assert new["rates"] == [], where
     else:
@@ -84,7 +84,7 @@ def _compare_moment(name: str, at: str, old: dict, new: dict) -> None:
         expected = (PERIODS.get(old["period"], old["period"]), old["rate"])
         assert (rate["period"], rate["rate"]) == expected, where
 
-    found = {e["kind"]: e for e in new["exports"]}
+    found = {e["export_type"]: e for e in new["exports"]}
     export = old["export"] or {"credit_rate": None, "charge_rate": None}
     assert found.get("credit", {}).get("rate") == export["credit_rate"], where
     charge = found.get("charge", {})
@@ -97,10 +97,9 @@ def _compare_moment(name: str, at: str, old: dict, new: dict) -> None:
 
     assert any(c["active"] for c in new["demand_charges"]) is old["in_demand_window"], where
     terms = ("period", "rate", "unit")
-    # v1 lists a charge once; v2 lists each of its entries.
-    assert {(*(c[t] for t in terms), c["peak_period"]) for c in old["demand_charges"]} == {
-        (*(c[t] for t in terms), c["peak_measured_over"]) for c in new["demand_charges"]
-    }, where
+    assert sorted((*(c[t] for t in terms), c["peak_period"]) for c in old["demand_charges"]) == (
+        sorted((*(c[t] for t in terms), c["billed_peak"]) for c in new["demand_charges"])
+    ), where
     assert {(c["period"], c["rate"]) for c in old["demand_charges"] if c["active"]} == {
         (c["period"], c["rate"]) for c in new["demand_charges"] if c["active"]
     }, where
@@ -114,7 +113,7 @@ def test_prices_at_every_half_hour(real_store, v1_engine, part):
             # Every fifth instant, starting at another for each tariff.
             for at in INSTANTS[SEEDED.index((dnsp, code)) % 5 :: 5]:
                 old = v1.current_rate(dnsp, code, at, session).model_dump(mode="json")
-                new = v2.get_current_rate(dnsp, code, at, real_store).model_dump(mode="json")
+                new = v2.get_applied_tariff(dnsp, code, at, real_store).model_dump(mode="json")
                 _compare_moment(f"{dnsp}/{code}", at, old, new)
 
 
@@ -124,29 +123,41 @@ def test_demand_windows(both, start):
     period = f"start={start}T00:00:00Z&end={(first + timedelta(days=28)).date()}T00:00:00Z"
     compared = 0
     for dnsp, code in SEEDED:
-        query = f"calculate/demand-windows?dnsp={dnsp}&tariff={code}&{period}"
-        old, new = (_ask(both, f"/api/{v}/{query}") for v in ("v1", "v2"))
-        assert new["windows"] == old["windows"], f"{dnsp}/{code}"
-        assert [(c["period"], c["rate"], c["months"], c["windows"]) for c in new["charges"]] == [
-            (c["period"], c["rate"], c["months"], c["windows"]) for c in old["charges"]
-        ], f"{dnsp}/{code}"
-        compared += len(new["windows"])
+        name = f"calculate/demand-windows?dnsp={dnsp}"
+        old = _ask(both, f"/api/v1/{name}&tariff={code}&{period}")
+        new = _ask(both, f"/api/v2/{name}&code={code}&{period}")
+        charges: dict[tuple, list] = {}
+        for found in new:
+            charge = found["demand_charge"]
+            key = (charge["period"], charge["rate"], str(charge["windows"][0]["months"]))
+            charges.setdefault(key, []).append({k: found[k] for k in ("start", "end")})
+        assert charges == {
+            (c["period"], c["rate"], str(c["months"])): c["windows"] for c in old["charges"]
+        }, f"{dnsp}/{code}"
+        compared += len(new)
     assert compared > 800
 
 
-def test_demand_surcharge(both):
+def test_demand_cost(both):
+    """In a month of the charge v1 prices, its highest of the whole year."""
     priced = 0
     for dnsp, code in SEEDED:
-        query = f"calculate/demand-surcharge?dnsp={dnsp}&tariff={code}"
-        response = both.get(f"/api/v1/{query}&peak_demand_kw=4.5")
-        new = _ask(both, f"/api/v2/{query}&peak_demand=4.5", response.status_code)
+        query = f"dnsp={dnsp}&tariff={code}&peak_demand_kw=4.5"
+        response = both.get(f"/api/v1/calculate/demand-surcharge?{query}")
+        query = f"dnsp={dnsp}&code={code}&peak_demand=4.5"
         if response.status_code == 400:
+            _ask(both, f"/api/v2/calculate/demand-cost?{query}", 400)
             continue
         old = response.json()
-        names = {"demand_rate": "rate", "demand_unit": "unit", "peak_demand_kw": "peak_demand",
-                 "monthly_demand_charge": "monthly_charge",
-                 "surcharge_per_kwh": "surcharge_per_kwh"}  # fmt: skip
-        assert {n: new[n] for n in names.values()} == {n: old[o] for o, n in names.items()}
+        charge = _ask(both, f"/api/v2/tariffs/{dnsp}/{code}")["demand_charges"][0]
+        month = (charge["windows"][0]["months"] or [1])[0]
+        day = f"{2026 if month > 6 else 2027}-{month:02}-13"
+        new = _ask(both, f"/api/v2/calculate/demand-cost?{query}&date={day}")
+        assert new["demand_charge"] == charge
+        assert (charge["rate"], charge["unit"]) == (old["demand_rate"], old["demand_unit"])
+        assert new["peak_demand"] == new["charged_demand"] == old["peak_demand_kw"]
+        assert new["monthly_cost"] == old["monthly_demand_charge"]
+        assert new["cost_per_kwh"] == old["surcharge_per_kwh"]
         assert new["window_hours_per_month"] == pytest.approx(old["demand_window_hours_per_month"])
         priced += 1
     demand = [t for data in load_seed_files() for t in data["tariffs"] if t["demand_charges"]]

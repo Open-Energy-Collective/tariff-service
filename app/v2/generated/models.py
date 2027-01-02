@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date as date_aliased
 from enum import StrEnum
 from typing import Annotated, Literal
 
@@ -38,9 +38,9 @@ class TariffType(StrEnum):
     """
     How the tariff prices usage. It does not say whether exports are priced too: read
     `exports` for that.
-    - `flat`: one rate at all times, or one rate for each consumption block
+    - `flat`: one rate at all times, or one for each block of consumption
     - `tou`: time of use, with rates that change through the day
-    - `demand`: a demand charge, with one usage rate at all times
+    - `demand`: a demand charge, with one usage rate at all times, or none
     - `tou_demand`: a demand charge, with time of use rates
     - `controlled_load`: a separately wired load only
     - `export`: exports only, taken beside a main tariff
@@ -57,7 +57,7 @@ class TariffType(StrEnum):
 
 class TariffClass(StrEnum):
     """
-    Who the price list offers the tariff to.
+    The customers the distributor sets the tariff for.
     - `residential`: homes
     - `business`: small and medium businesses
     - `large`: large businesses
@@ -71,15 +71,21 @@ class TariffClass(StrEnum):
 
 class TimeBasis(StrEnum):
     """
-    The clock every time, day, month and holiday of the tariff is read on.
-    - `local`: local time, which moves with daylight saving where the state has it
-    - `standard`: standard time all year. During daylight saving, 16:00 standard is 17:00 on
-      a wall clock
+    The clock model used to work out when a tariff's prices apply: the time, day, month and
+    public holiday are all read on it.
+    - `local`: local time at the distributor. It moves with daylight saving in the states that
+      have it, such as between AEST and AEDT in Victoria
+    - `standard`: the distributor's standard time all year, such as AEST. During daylight
+      saving, 16:00 standard is 17:00 on a wall clock
+    - `summer_time`: standard time, an hour ahead from 2 am on the last Sunday in October to
+      3 am on the last Sunday in March. Some older meters keep these dates in place of daylight
+      saving's
 
     """
 
     local = 'local'
     standard = 'standard'
+    summer_time = 'summer_time'
 
 
 class Circuit(StrEnum):
@@ -107,8 +113,6 @@ class Period(StrEnum):
       Distributors also call it a saver or solar sponge period
     - `anytime`: no time of use label. The circuit has one rate, or one rate outside its
       `solar_soak` period
-    - `block_1`: the first block of consumption, up to a limit the price list sets
-    - `block_2`: consumption above the first block
 
     """
 
@@ -117,8 +121,23 @@ class Period(StrEnum):
     off_peak = 'off_peak'
     solar_soak = 'solar_soak'
     anytime = 'anytime'
-    block_1 = 'block_1'
-    block_2 = 'block_2'
+
+
+class CountingPeriod(StrEnum):
+    """
+    How often a count of kWh starts again from zero. 60 kWh with `day` means 60 kWh each day.
+    - `day`: each day
+    - `quarter`: each billing quarter
+    - `year`: each year
+
+    """
+
+    day = 'day'
+    quarter = 'quarter'
+    year = 'year'
+
+
+Month = Annotated[int, Field(ge=1, le=12)]
 
 
 class Days(StrEnum):
@@ -138,16 +157,19 @@ class Days(StrEnum):
 class PublicHolidays(StrEnum):
     """
     What a state-wide public holiday does to a weekday or weekend price.
-    - `included`: the price keeps its usual days, and a weekend price also applies on a
-      holiday that falls on a weekday
+    - `included`: a weekday price still applies on a holiday, and a weekend price applies too
     - `excluded`: the price does not apply on a holiday
-    - `calendar`: holidays change nothing. Only the day of the week counts
+    - `calendar`: a holiday is treated as an ordinary day, so a weekend price does not apply
+      on a holiday that falls on a weekday
 
     """
 
     included = 'included'
     excluded = 'excluded'
     calendar = 'calendar'
+
+
+BilledMonth = Annotated[int, Field(ge=1, le=12)]
 
 
 class DemandUnit(StrEnum):
@@ -164,33 +186,38 @@ class DemandUnit(StrEnum):
 
 class MeasurementMethod(StrEnum):
     """
-    How the month's peak demand is found from the demand inside the window.
+    How the peak demand is found from the demand inside the window.
     - `30min_avg`: average each 30-minute interval, then take the highest
-    - `30min_max`: take the highest demand recorded in any 30-minute interval
     - `monthly_peak`: take the month's highest demand. The price list names no interval
     - `daily_window_avg`: average the whole window each day, then take the highest day
+    - `30min_avg_top4_days`: average each 30-minute interval, take each day's highest, then
+      average the four highest days
 
     """
 
     field_30min_avg = '30min_avg'
-    field_30min_max = '30min_max'
     monthly_peak = 'monthly_peak'
     daily_window_avg = 'daily_window_avg'
+    field_30min_avg_top4_days = '30min_avg_top4_days'
 
 
-class PeakMeasuredOver(StrEnum):
+class BilledPeak(StrEnum):
     """
-    How far back the billed peak is taken from.
-    - `month`: the billing month, so each month starts again
-    - `rolling_12_months`: the last 12 months, so one high peak is billed for a year
+    Which peak is billed, and how often `rate` is charged on it.
+    - `day`: the highest demand of each day. `rate` is charged every day, and a month costs the
+      sum of its days
+    - `month`: the highest demand of the month. `rate` is charged once a month
+    - `rolling_12_months`: the highest demand of the last 12 months. `rate` is charged once a
+      month, so one high peak is billed each month until it is 12 months old
 
     """
 
+    day = 'day'
     month = 'month'
     rolling_12_months = 'rolling_12_months'
 
 
-class ExportKind(StrEnum):
+class ExportType(StrEnum):
     """
     Whether an export price is earned or paid.
     - `credit`: the customer earns `rate` for each kWh exported
@@ -200,20 +227,6 @@ class ExportKind(StrEnum):
 
     credit = 'credit'
     charge = 'charge'
-
-
-class AllowancePer(StrEnum):
-    """
-    The time the free amount covers.
-    - `day`: each day
-    - `quarter`: each billing quarter
-    - `year`: each year
-
-    """
-
-    day = 'day'
-    quarter = 'quarter'
-    year = 'year'
 
 
 class AllowanceRollover(StrEnum):
@@ -230,408 +243,6 @@ class AllowanceRollover(StrEnum):
     none = 'none'
     billing_period = 'billing_period'
     billing_period_like_days = 'billing_period_like_days'
-
-
-class Dnsp(BaseModel):
-    """
-    A distributor.
-    """
-
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    code: str
-    """
-    The code used in every other call, such as `energex`.
-    """
-    name: str
-    """
-    The distributor's name.
-    """
-    state: State
-    """
-    The state or territory it serves.
-    """
-    timezone: str
-    """
-    IANA timezone of its local time, such as `Australia/Brisbane`.
-    """
-    tariff_count: Annotated[int, Field(ge=0)]
-    """
-    How many tariffs are in effect today: the length of `/tariffs/{dnsp}`.
-    """
-
-
-class TariffSummary(BaseModel):
-    """
-    What a tariff is, without its prices.
-    """
-
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    code: str
-    """
-    The network tariff code, as printed in the price list.
-    """
-    name: str
-    """
-    The tariff's name in the price list.
-    """
-    tariff_type: TariffType
-    """
-    How the tariff prices usage.
-    """
-    tariff_class: TariffClass
-    """
-    Who it is offered to.
-    """
-    closed_to_new_customers: bool
-    """
-    True when only customers already on the tariff can stay on it.
-    """
-    effective_from: date
-    """
-    The version's first day, on the distributor's local date.
-    """
-    effective_to: date | None
-    """
-    The day the next version takes over. This version does not cover it. Null for the newest version.
-    """
-
-
-Month = Annotated[int, Field(ge=1, le=12)]
-
-
-class PriceWindow(BaseModel):
-    """
-    When a price applies. All five fields must match.
-    """
-
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    start: Annotated[str | None, Field(pattern='^([01][0-9]|2[0-3]):[0-5][0-9]$')]
-    """
-    First minute, `HH:MM` on the tariff's clock. Null, with `end`, for all day.
-    """
-    end: Annotated[str | None, Field(pattern='^([01][0-9]|2[0-3]):[0-5][0-9]$')]
-    """
-    The time it stops, `HH:MM`, not included. Earlier than `start` when it runs past
-    midnight. Null, with `start`, for all day.
-
-    """
-    days: Days
-    """
-    The days it applies.
-    """
-    public_holidays: PublicHolidays | None
-    """
-    What a public holiday does to it. Null when `days` is `all`.
-    """
-    months: Annotated[list[Month] | None, Field(min_length=1)]
-    """
-    The months it applies, 1 for January. Null for every month.
-    """
-
-
-class Rate(PriceWindow):
-    """
-    A usage price on one circuit, and when it applies. An all-day rate applies only while no
-    timed rate of the same circuit does.
-
-    """
-
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    circuit: Circuit
-    """
-    The wiring it applies to.
-    """
-    period: Period
-    """
-    The distributor's label for it.
-    """
-    rate: Annotated[float, Field(ge=0.0)]
-    """
-    $ per kWh used, excluding GST.
-    """
-
-
-BilledMonth = Annotated[int, Field(ge=1, le=12)]
-
-
-class DemandTerms(BaseModel):
-    """
-    What a demand charge costs and how its peak is measured.
-    """
-
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    period: Period
-    """
-    The distributor's label for it.
-    """
-    rate: Annotated[float, Field(ge=0.0)]
-    """
-    $ per `unit` of peak demand, per month, excluding GST.
-    """
-    unit: DemandUnit
-    """
-    The unit demand is measured in.
-    """
-    measurement_method: MeasurementMethod
-    """
-    How the peak is found.
-    """
-    peak_measured_over: PeakMeasuredOver
-    """
-    How far back the peak is taken from.
-    """
-    billed_months: Annotated[list[BilledMonth] | None, Field(min_length=1)]
-    """
-    The months it is billed, when they differ from `months`, the months it is measured.
-    Null when they are the same.
-
-    """
-
-
-class DemandCharge(DemandTerms, PriceWindow):
-    """
-    A price on peak demand, and the window the peak is measured in.
-    """
-
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-
-
-class DemandChargeNow(DemandCharge):
-    """
-    A demand charge billed in the month asked about.
-    """
-
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    active: bool
-    """
-    True when `datetime` is inside this entry's window, so demand now counts towards the peak.
-    """
-
-
-class Allowance(BaseModel):
-    """
-    Exports that are free of the export charge.
-    """
-
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    kwh: Annotated[float, Field(gt=0.0)]
-    """
-    The free amount for each `per`, in kWh.
-    """
-    per: AllowancePer
-    """
-    The time the free amount covers.
-    """
-    rollover: AllowanceRollover
-    """
-    What happens to the part not used.
-    """
-
-
-class ExportPrice(PriceWindow):
-    """
-    A price for energy sent to the grid, and when it applies. Each entry is one price: a
-    tariff that credits exports in the evening and charges them at noon has two.
-
-    """
-
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    kind: ExportKind
-    """
-    Whether it is earned or paid.
-    """
-    rate: Annotated[float, Field(ge=0.0)]
-    """
-    $ per kWh exported, excluding GST. Never negative: `kind` says which way the money goes.
-    """
-    allowance: Allowance | None
-    """
-    Exports free of a `charge`. Null on a `credit`, and on a charge that applies from the first kWh.
-    """
-
-
-class CurrentRate(BaseModel):
-    """
-    The prices of a tariff that apply at one moment.
-    """
-
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    dnsp: str
-    """
-    The distributor's code.
-    """
-    tariff: str
-    """
-    The tariff's code.
-    """
-    datetime: AwareDatetime
-    """
-    The moment priced, in the distributor's local offset.
-    """
-    rates: list[Rate]
-    """
-    The usage price now: one for each circuit supplied, or every block of a block tariff.
-    """
-    demand_charges: list[DemandChargeNow]
-    """
-    Every demand charge billed this month, highest `rate` first, active now or not.
-    """
-    exports: Annotated[list[ExportPrice], Field(max_length=2)]
-    """
-    The export prices now, at most one credit and one charge.
-    """
-
-
-class DemandSurcharge(BaseModel):
-    """
-    What a peak demand costs.
-    """
-
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    dnsp: str
-    """
-    The distributor's code.
-    """
-    tariff: str
-    """
-    The tariff's code.
-    """
-    peak_demand: Annotated[float, Field(ge=0.0)]
-    """
-    The peak demand asked about, in `unit`.
-    """
-    unit: DemandUnit
-    """
-    The unit of `peak_demand` and `rate`.
-    """
-    rate: Annotated[float, Field(ge=0.0)]
-    """
-    The charge used, $ per `unit` per month.
-    """
-    monthly_charge: Annotated[float, Field(ge=0.0)]
-    """
-    `peak_demand` × `rate`, in $, to the cent.
-    """
-    window_hours_per_month: Annotated[float, Field(ge=0.0)]
-    """
-    Hours the demand window runs in a 30-day month. Weekdays count as 5/7 of the days and weekends as 2/7.
-    """
-    surcharge_per_kwh: Annotated[float, Field(ge=0.0)]
-    """
-    The charge spread over the window, $ per kWh: `rate` ÷ `window_hours_per_month`. Add
-    it to a usage rate to compare hours. Zero when `peak_demand` is zero.
-
-    """
-
-
-class TimeSpan(BaseModel):
-    """
-    A stretch of actual time.
-    """
-
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    start: AwareDatetime
-    """
-    First moment, in the distributor's local offset.
-    """
-    end: AwareDatetime
-    """
-    The moment it stops, not included, in the distributor's local offset.
-    """
-
-
-class DemandWindow(TimeSpan):
-    """
-    A stretch of time in which demand is measured, with the highest rate covering it.
-    """
-
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    rate: Annotated[float, Field(ge=0.0)]
-    """
-    The highest demand rate covering it, $ per unit per month.
-    """
-
-
-class DemandChargeWindows(DemandTerms):
-    """
-    One demand charge, with the times it measures demand in the range. Entries of a tariff
-    that form one charge are joined here.
-
-    """
-
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    months: Annotated[list[Month] | None, Field(min_length=1)]
-    """
-    The months it is measured, 1 for January. Null for every month.
-    """
-    windows: list[TimeSpan]
-    """
-    When it measures demand, in time order.
-    """
-
-
-class DemandWindows(BaseModel):
-    """
-    The demand windows of a tariff in a date range.
-    """
-
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    dnsp: str
-    """
-    The distributor's code.
-    """
-    tariff: str
-    """
-    The tariff's code.
-    """
-    start: AwareDatetime
-    """
-    Start of the range, in the distributor's local offset.
-    """
-    end: AwareDatetime
-    """
-    End of the range, in the distributor's local offset.
-    """
-    windows: list[DemandWindow]
-    """
-    One merged timeline of every charge, in time order. Neighbouring stretches are joined when their rate is the same.
-    """
-    charges: list[DemandChargeWindows]
-    """
-    Each charge with a window in the range, highest `rate` first. A charge whose version
-    changes in the range appears once for each version.
-
-    """
 
 
 class Health(BaseModel):
@@ -670,9 +281,249 @@ class Error(BaseModel):
     """
 
 
-class Tariff(TariffSummary):
+class Dnsp(BaseModel):
     """
-    One version of a tariff, with every price and when each applies.
+    A distributor.
+    """
+
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    code: str
+    """
+    The code used in every other call, such as `energex`.
+    """
+    name: str
+    """
+    The distributor's name.
+    """
+    state: State
+    """
+    The state or territory it serves. See [State](#model-State).
+    """
+    timezone: str
+    """
+    IANA timezone of its local time, such as `Australia/Brisbane`.
+    """
+    tariff_count: Annotated[int, Field(ge=0)]
+    """
+    How many tariffs are in effect today: the length of `/tariffs/{dnsp}`.
+    """
+
+
+class TariffSummary(BaseModel):
+    """
+    What a tariff is, without its prices.
+    """
+
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    code: str
+    """
+    The network tariff code, as printed in the price list.
+    """
+    name: str
+    """
+    The tariff's name in the price list.
+    """
+    tariff_type: TariffType
+    """
+    How the tariff prices usage. See [TariffType](#model-TariffType).
+    """
+    tariff_class: TariffClass
+    """
+    The customers it is for. See [TariffClass](#model-TariffClass).
+    """
+    closed_to_new_customers: bool
+    """
+    True when only customers already on the tariff can stay on it.
+    """
+    effective_from: date_aliased
+    """
+    The version's first day, on the distributor's local date.
+    """
+    effective_to: date_aliased | None
+    """
+    The first day this version no longer applies, because a new version starts or the tariff
+    is withdrawn. Null while no end is known.
+
+    """
+
+
+class Block(BaseModel):
+    """
+    A step of consumption on a circuit. The blocks of a circuit start at zero, and each starts
+    where the one before it stops.
+
+    """
+
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    from_kwh: Annotated[float, Field(ge=0.0)]
+    """
+    Where it starts, in kWh for each `per`. Zero for the first block.
+    """
+    to_kwh: Annotated[float | None, Field(gt=0.0)]
+    """
+    Where it stops, in kWh for each `per`. Null for the last block, which has no end.
+    """
+    per: CountingPeriod
+    """
+    How often the count of kWh starts again. See [CountingPeriod](#model-CountingPeriod).
+    """
+
+
+class PriceWindow(BaseModel):
+    """
+    When a price applies, as a rule that repeats. All five fields must match.
+    """
+
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    start: Annotated[str | None, Field(pattern='^([01][0-9]|2[0-3]):[0-5][0-9]$')]
+    """
+    First minute, `HH:MM` on the tariff's clock. Null, with `end`, for all day.
+    """
+    end: Annotated[str | None, Field(pattern='^([01][0-9]|2[0-3]):[0-5][0-9]$')]
+    """
+    The time it stops, `HH:MM`, not included. Earlier than `start` when it runs past
+    midnight. Null, with `start`, for all day.
+
+    """
+    days: Days
+    """
+    The days it applies. See [Days](#model-Days).
+    """
+    public_holidays: PublicHolidays | None
+    """
+    What a public holiday does to it. Null when `days` is `all`. See [PublicHolidays](#model-PublicHolidays).
+    """
+    months: Annotated[list[Month] | None, Field(min_length=1)]
+    """
+    The months it applies, 1 for January. Null for every month.
+    """
+
+
+class DemandCharge(BaseModel):
+    """
+    The peak demand pricing model used by tariffs with a demand charge component, including all
+    times when the peak is measured. To price a peak, see
+    [`/calculate/demand-cost`](#/default/getDemandCost).
+
+    """
+
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    period: Period
+    """
+    The distributor's label for it. See [Period](#model-Period).
+    """
+    rate: Annotated[float, Field(ge=0.0)]
+    """
+    $ per `unit` of peak demand, excluding GST. Charged once a month, or every day when `billed_peak` is `day`.
+    """
+    unit: DemandUnit
+    """
+    The unit demand is measured in. See [DemandUnit](#model-DemandUnit).
+    """
+    measurement_method: MeasurementMethod
+    """
+    How the peak is found. See [MeasurementMethod](#model-MeasurementMethod).
+    """
+    billed_peak: BilledPeak
+    """
+    Which peak is billed: the day's, the month's, or the highest in 12 months. See [BilledPeak](#model-BilledPeak).
+    """
+    above: Annotated[float | None, Field(gt=0.0)]
+    """
+    Only the demand above this is charged, in `unit`. When it is 8.5 kW, a 10 kW peak is
+    charged on 1.5 kW. Null when all of the peak is charged.
+
+    """
+    minimum: Annotated[float | None, Field(gt=0.0)]
+    """
+    The least demand billed, in `unit`, however low the peak. When it is 60 kW, a 45 kW peak
+    is billed as 60 kW. Null when there is none.
+
+    """
+    billed_months: Annotated[list[BilledMonth] | None, Field(min_length=1)]
+    """
+    The months this charge is on the bill, 1 for January. Set only when they differ from the
+    months its peak is measured in, which are in `windows`. For example, a peak measured
+    from November to March can be billed every month of the year. Null when it is billed in
+    the months it is measured.
+
+    """
+    windows: Annotated[list[PriceWindow], Field(min_length=1)]
+    """
+    When demand is measured. Use outside these times does not count towards the peak. They
+    share one peak, billed once. Each is a [PriceWindow](#model-PriceWindow).
+
+    """
+    active: bool | None
+    """
+    Whether `datetime` is inside one of its `windows`, so demand at that moment counts
+    towards the peak. Set only by `/calculate/applied-tariff`, and null everywhere else.
+
+    """
+
+
+class DemandWindow(BaseModel):
+    """
+    One actual stretch of time in which a demand charge measures demand. A
+    [PriceWindow](#model-PriceWindow) is the repeating rule, with no dates. This is one time it
+    happens.
+
+    """
+
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    start: AwareDatetime
+    """
+    First moment, in the distributor's local offset.
+    """
+    end: AwareDatetime
+    """
+    The moment it stops, not included, in the distributor's local offset.
+    """
+    demand_charge: DemandCharge
+    """
+    The charge that measures demand in it. See [DemandCharge](#model-DemandCharge).
+    """
+
+
+class ExportAllowance(BaseModel):
+    """
+    Exports that are free of the export charge.
+    """
+
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    kwh: Annotated[float, Field(gt=0.0)]
+    """
+    The free amount for each `per`, in kWh.
+    """
+    per: CountingPeriod
+    """
+    How often the free amount starts again. See [CountingPeriod](#model-CountingPeriod).
+    """
+    rollover: AllowanceRollover
+    """
+    What happens to the part not used. See [AllowanceRollover](#model-AllowanceRollover).
+    """
+
+
+class DemandCostEstimate(BaseModel):
+    """
+    What a peak demand is estimated to cost for one month. Every cost is zero when no demand
+    charge is billed that month.
+
     """
 
     model_config = ConfigDict(
@@ -682,35 +533,187 @@ class Tariff(TariffSummary):
     """
     The distributor's code.
     """
-    prices_expected_until: date | None
+    code: str
     """
-    The day new prices are expected, usually 1 July. A guide only. It does not end the version.
+    The tariff's code.
     """
-    time_basis: TimeBasis
+    date: date_aliased
     """
-    The clock every time below is read on.
+    The day whose month is priced, on the distributor's local date.
     """
-    daily_supply_charge: float | None
+    peak_demand: Annotated[float, Field(ge=0.0)]
     """
-    Fixed charge, $ per day. Zero where the price list gives the tariff none, as for most taken beside a main tariff. Null when not known.
+    The peak demand asked about, in the charge's `unit`.
+    """
+    charged_demand: Annotated[float, Field(ge=0.0)]
+    """
+    The demand that is billed, after the charge's `minimum` and `above`.
+    """
+    monthly_cost: Annotated[float, Field(ge=0.0)]
+    """
+    `charged_demand` × the charge's `rate`, in $, to the cent. Times 30 for a charge measured over a `day`.
+    """
+    window_hours_per_month: Annotated[float, Field(ge=0.0)]
+    """
+    Hours the charge's windows run in a 30-day month in season. Weekdays count as 5/7 of the days and weekends as 2/7. Public holidays are left aside.
+    """
+    cost_per_kwh: Annotated[float, Field(ge=0.0)]
+    """
+    What the charge adds to each kWh used inside its `windows` during the month, in $ per
+    kWh. It adds nothing to a kWh used outside them. It is the charge's `rate` for a month ÷
+    `window_hours_per_month`, and assumes demand stays level through every window. The bill
+    depends only on the peak, so a short, high peak costs more per kWh than this. Zero when
+    `charged_demand` is zero.
+
+    """
+    demand_charge: DemandCharge | None
+    """
+    The charge used. Null when none is billed that month. See [DemandCharge](#model-DemandCharge).
+    """
+
+
+class Rate(BaseModel):
+    """
+    A usage price on one circuit, and when it applies.
+    """
+
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    circuit: Circuit
+    """
+    The wiring it applies to. See [Circuit](#model-Circuit).
+    """
+    period: Period
+    """
+    The distributor's label for it. See [Period](#model-Period).
+    """
+    rate: Annotated[float, Field(ge=0.0)]
+    """
+    $ per kWh used, excluding GST.
+    """
+    block: Block | None
+    """
+    The step of consumption it prices. Null when it prices all of it. See [Block](#model-Block).
+    """
+    windows: Annotated[list[PriceWindow], Field(min_length=1)]
+    """
+    When it applies. An all-day window applies only while no timed window of the same circuit does. Each is a [PriceWindow](#model-PriceWindow).
+    """
+
+
+class ExportPrice(BaseModel):
+    """
+    A price for energy sent to the grid, and when it applies. Each entry is one price: a
+    tariff that credits exports in the evening and charges them at noon has two.
+
+    """
+
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    export_type: ExportType
+    """
+    Whether it is earned or paid. See [ExportType](#model-ExportType).
+    """
+    rate: Annotated[float, Field(ge=0.0)]
+    """
+    $ per kWh exported, excluding GST. Never negative: `export_type` says which way the money goes.
+    """
+    allowance: ExportAllowance | None
+    """
+    Exports free of a `charge`. Null on a `credit`, and on a charge that applies from the first kWh. See [ExportAllowance](#model-ExportAllowance).
+    """
+    windows: Annotated[list[PriceWindow], Field(min_length=1)]
+    """
+    When it applies. Each is a [PriceWindow](#model-PriceWindow).
+    """
+
+
+class AppliedTariff(BaseModel):
+    """
+    A [Tariff](#model-Tariff) applied to one moment, holding only the prices that apply then.
+    """
+
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    dnsp: str
+    """
+    The distributor's code.
+    """
+    code: str
+    """
+    The tariff's code.
+    """
+    datetime: AwareDatetime
+    """
+    The moment priced, in the distributor's local offset.
     """
     rates: list[Rate]
     """
-    Usage prices. Empty for an export-only tariff.
+    The usage price at that moment: one for each circuit supplied, or every block of a block tariff. Each is a [Rate](#model-Rate).
     """
     demand_charges: list[DemandCharge]
     """
-    Peak demand prices, highest `rate` first. Empty when the tariff has none.
+    Every demand charge billed in that month, highest `rate` first, `active` or not. Each is a [DemandCharge](#model-DemandCharge).
+    """
+    exports: Annotated[list[ExportPrice], Field(max_length=2)]
+    """
+    The export prices at that moment, at most one credit and one charge. Each is an [ExportPrice](#model-ExportPrice).
+    """
 
-    Entries with the same `period` and `months` are **one charge** whose window has
-    several parts, such as weekday and weekend hours. They share one peak and are
-    billed once: do not add their rates together.
+
+class Tariff(TariffSummary):
+    """
+    The blueprint of a tariff. One version of it, with every price and when each applies.
+    """
+
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    dnsp: str
+    """
+    The distributor's code.
+    """
+    prices_expected_until: date_aliased | None
+    """
+    The day these prices are expected to be replaced, usually 1 July. They stay in effect
+    until new ones are published.
+
+    """
+    time_basis: TimeBasis
+    """
+    The clock every time below is read on. See [TimeBasis](#model-TimeBasis).
+    """
+    daily_supply_charge: float | None
+    """
+    Fixed charge for the network, $ per day, never including metering. Zero where the
+    price list gives the tariff none, as for most taken beside a main tariff. Null when
+    not known.
+
+    """
+    daily_metering_charge: Annotated[float | None, Field(ge=0.0)]
+    """
+    Fixed charge for the meter, $ per day, on top of `daily_supply_charge`. Zero where
+    the tariff has none. Null when it depends on the meter, or is not known.
+
+    """
+    rates: list[Rate]
+    """
+    Usage prices. Empty for an export-only tariff. Each is a [Rate](#model-Rate).
+    """
+    demand_charges: list[DemandCharge]
+    """
+    Peak demand prices, highest `rate` first. Empty when the tariff has none. Each is
+    a [DemandCharge](#model-DemandCharge), billed on its own peak.
 
     """
     exports: list[ExportPrice]
     """
     Prices for energy sent to the grid. Empty when the tariff does not price exports.
     No two credits apply at the same moment, and no two charges do.
+    Each is an [ExportPrice](#model-ExportPrice).
 
     """
     source_url: str | None

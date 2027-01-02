@@ -7,39 +7,7 @@ knowledge/documents/ausnet/2026-12-24-network-tariff-schedule-2026-27.md (sheet 
 
 import pytest
 
-from tests.v2.test_routes import CALCULATE, CONTRACT, current, get
-
-DETAIL = CONTRACT["paths"]["/api/v2/tariffs/{dnsp}/{code}"]["get"]
-MOMENT = CONTRACT["paths"][f"{CALCULATE}/current-rate"]["get"]
-
-
-def _examples(operation: dict) -> dict:
-    return operation["responses"]["200"]["content"]["application/json"]["examples"]
-
-
-@pytest.mark.parametrize("example", _examples(DETAIL))
-def test_the_contracts_tariffs_are_the_live_ones(client, example):
-    expected = _examples(DETAIL)[example]["value"]
-    assert get(client, f"/api/v2/tariffs/{expected['dnsp']}/{expected['code']}") == expected
-
-
-def test_the_contracts_distributors_are_the_live_ones(client):
-    live = get(client, "/api/v2/dnsps")
-    expected = _examples(CONTRACT["paths"]["/api/v2/dnsps"]["get"])["two"]["value"]
-    assert [d for d in live if d["code"] in {e["code"] for e in expected}] == expected
-
-
-@pytest.mark.parametrize("example", _examples(MOMENT))
-def test_the_contracts_moments_are_the_live_ones(client, example):
-    expected = _examples(MOMENT)[example]["value"]
-    found = current(client, expected["dnsp"], expected["tariff"], expected["datetime"])
-    assert found == expected
-
-
-def test_the_newest_version_of_the_history_example_is_the_live_one(client):
-    history = CONTRACT["paths"]["/api/v2/tariffs/{dnsp}/{code}/history"]["get"]
-    newest = _examples(history)["two_versions"]["value"][0]
-    assert get(client, "/api/v2/tariffs/ausnet/NEE11/history") == [newest]
+from tests.v2.test_routes import applied
 
 
 @pytest.mark.parametrize(
@@ -55,9 +23,10 @@ def test_the_newest_version_of_the_history_example_is_the_live_one(client):
     ],
 )
 def test_endeavour_n61(client, when, kind, rate):
-    found = current(client, "endeavour", "N61", when)
+    found = applied(client, "endeavour", "N61", when)
     assert (found["rates"], found["demand_charges"]) == ([], [])
-    assert [(e["kind"], e["rate"]) for e in found["exports"]] == ([(kind, rate)] if kind else [])
+    prices = [(e["export_type"], e["rate"]) for e in found["exports"]]
+    assert prices == ([(kind, rate)] if kind else [])
     for export in found["exports"]:
         free = {"kwh": 730, "per": "quarter", "rollover": "none"} if kind == "charge" else None
         assert export["allowance"] == free
@@ -70,7 +39,7 @@ def test_endeavour_n61(client, when, kind, rate):
      ("NAST17", 23, "off_peak", 0.0533)],
 )  # fmt: skip
 def test_ausnet_prices_two_circuits(client, code, hour, period, rate):
-    found = current(client, "ausnet", code, f"2027-01-13T{hour:02}:00:00")["rates"]
+    found = applied(client, "ausnet", code, f"2027-01-13T{hour:02}:00:00")["rates"]
     assert [(r["circuit"], r["period"], r["rate"]) for r in found] == [
         ("general", period, rate), ("controlled_load", "anytime", 0.049),
     ]  # fmt: skip

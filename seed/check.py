@@ -22,9 +22,10 @@ from app.v2.clock import runs_on, times
 from app.v2.generated.models import (
     Circuit,
     Days,
-    ExportKind,
-    Period,
+    DemandCharge,
+    ExportType,
     PriceWindow,
+    Rate,
     State,
     Tariff,
     TariffType,
@@ -33,16 +34,18 @@ from app.v2.store import Distributor
 
 SEED_DIR = Path(__file__).resolve().parent
 FILE_KEYS = {"metadata", "dnsps", "tariffs"}
-BLOCKS = {Period.block_1, Period.block_2}
 ALL_MONTHS = frozenset(range(1, 13))
-# What every entry of one demand charge (same period and months) must agree on.
-CHARGE_TERMS = ("rate", "unit", "measurement_method", "peak_measured_over", "billed_months")
+class SeedDemandCharge(DemandCharge):
+    """A demand charge as a seed file holds it. `active` is for a moment, so never seeded."""
+
+    active: None = None
 
 
 class SeedTariff(Tariff):
     """A tariff as a seed file holds it. An omitted end is the next version's start."""
 
     effective_to: date | None = None
+    demand_charges: list[SeedDemandCharge]
     notes: str | None = None
     verified_by: str | None = None
 
@@ -165,40 +168,50 @@ def overlap(a: PriceWindow, b: PriceWindow) -> bool:
     )
 
 
+def _alike(a: PriceWindow, b: PriceWindow) -> bool:
+    """Both timed, or both all day. An all-day window of a rate gives way to a timed one."""
+    return (a.start is None) == (b.start is None)
+
+
+def _meet(a: Rate, b: Rate) -> bool:
+    return any(_alike(v, w) and overlap(v, w) for v, w in product(a.windows, b.windows))
+
+
 def _rate_problems(tariff: Tariff) -> Iterator[Problem]:
     for (i, a), (j, b) in combinations(enumerate(tariff.rates, start=1), 2):
-        # An all-day rate gives way to a timed one, so only like overlaps like.
-        alike = a.circuit == b.circuit and (a.start is None) == (b.start is None)
-        both_blocks = {a.period, b.period} == BLOCKS
-        if alike and not both_blocks and overlap(a, b):
+        blocks = a.block and b.block and a.block != b.block
+        if a.circuit == b.circuit and not blocks and _meet(a, b):
             yield f"rates.{j}", f"overlaps rates.{i}, on the same circuit"
 
 
 def _export_problems(tariff: Tariff) -> Iterator[Problem]:
-    kinds = {price.kind for price in tariff.exports}
+    types = {price.export_type for price in tariff.exports}
     for i, price in enumerate(tariff.exports, start=1):
-        if price.kind == ExportKind.credit and price.allowance is not None:
+        if price.export_type == ExportType.credit and price.allowance is not None:
             yield f"exports.{i}.allowance", "a credit has no allowance"
-        if price.start is None and len(kinds) > 1:
+        if len(types) > 1 and any(window.start is None for window in price.windows):
             yield f"exports.{i}", "applies all day in a tariff that also prices the other way"
     for (i, a), (j, b) in combinations(enumerate(tariff.exports, start=1), 2):
-        if a.kind == b.kind and overlap(a, b):
-            yield f"exports.{j}", f"overlaps exports.{i}, also a {a.kind.value}"
+        if a.export_type == b.export_type and any(
+            overlap(v, w) for v, w in product(a.windows, b.windows)
+        ):
+            yield f"exports.{j}", f"overlaps exports.{i}, also a {a.export_type.value}"
 
 
 def _demand_problems(tariff: Tariff) -> Iterator[Problem]:
     units = sorted({charge.unit.value for charge in tariff.demand_charges})
     if len(units) > 1:
         yield "demand_charges", f"mix units {units}"
-    firsts: dict[tuple, Any] = {}
+    seen: dict[tuple, int] = {}
     for i, charge in enumerate(tariff.demand_charges, start=1):
         name = f"demand_charges.{i}"
-        measured = set(charge.months or ALL_MONTHS)
-        first = firsts.setdefault((charge.period, frozenset(measured)), charge)
-        for term in CHARGE_TERMS:
-            if getattr(charge, term) != getattr(first, term):
-                yield f"{name}.{term}", "differs from an entry with its period and months: " \
-                    "they are one charge"
+        measured = frozenset(charge.windows[0].months or ALL_MONTHS)
+        for j, window in enumerate(charge.windows[1:], start=2):
+            if frozenset(window.months or ALL_MONTHS) != measured:
+                yield f"{name}.windows.{j}.months", "the windows of a charge need the same months"
+        first = seen.setdefault((charge.period, measured), i)
+        if first != i:
+            yield name, f"has the period and months of demand_charges.{first}: they are one charge"
         if charge.billed_months is None:
             continue
         if len(set(charge.billed_months)) != len(charge.billed_months):
@@ -218,13 +231,18 @@ def expected_type(tariff: Tariff) -> TariffType:
     periods = {rate.period for rate in tariff.rates if rate.circuit == Circuit.general}
     if tariff.demand_charges:
         return TariffType.demand if len(periods) <= 1 else TariffType.tou_demand
-    return TariffType.flat if len(periods) == 1 or periods == BLOCKS else TariffType.tou
+    return TariffType.flat if len(periods) == 1 else TariffType.tou
 
 
 def _tariff_problems(tariff: Tariff) -> Iterator[Problem]:
     for section in ("rates", "demand_charges", "exports"):
         for i, row in enumerate(getattr(tariff, section), start=1):
-            yield from _window_problems(f"{section}.{i}", row)
+            name = f"{section}.{i}.windows"
+            for j, window in enumerate(row.windows, start=1):
+                yield from _window_problems(f"{name}.{j}", window)
+            for (j, a), (k, b) in combinations(enumerate(row.windows, start=1), 2):
+                if overlap(a, b) and (section != "rates" or _alike(a, b)):
+                    yield f"{name}.{k}", f"overlaps {name}.{j}"
     yield from _rate_problems(tariff)
     yield from _export_problems(tariff)
     yield from _demand_problems(tariff)

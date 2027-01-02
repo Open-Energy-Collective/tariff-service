@@ -27,6 +27,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.70192,
+      "daily_metering_charge": null,
       "source_url": "https://www.endeavourenergy.com.au/about/corporate-information/how-were-regulated/information-for-retailers",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
@@ -36,11 +37,16 @@
           "circuit": "general",
           "period": "anytime",
           "rate": 0.12035,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -57,6 +63,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.70192,
+      "daily_metering_charge": null,
       "source_url": "https://www.endeavourenergy.com.au/about/corporate-information/how-were-regulated/information-for-retailers",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
@@ -66,55 +73,75 @@
           "circuit": "general",
           "period": "peak",
           "rate": 0.23447,
-          "start": "16:00",
-          "end": "20:00",
-          "days": "weekdays",
-          "public_holidays": "excluded",
-          "months": [
-            1,
-            2,
-            3,
-            11,
-            12
+          "block": null,
+          "windows": [
+            {
+              "start": "16:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "excluded",
+              "months": [
+                1,
+                2,
+                3,
+                11,
+                12
+              ]
+            }
           ]
         },
         {
           "circuit": "general",
           "period": "peak",
           "rate": 0.15204,
-          "start": "16:00",
-          "end": "20:00",
-          "days": "weekdays",
-          "public_holidays": "excluded",
-          "months": [
-            4,
-            5,
-            6,
-            7,
-            8,
-            9,
-            10
+          "block": null,
+          "windows": [
+            {
+              "start": "16:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "excluded",
+              "months": [
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10
+              ]
+            }
           ]
         },
         {
           "circuit": "general",
           "period": "solar_soak",
           "rate": 0.04535,
-          "start": "10:00",
-          "end": "14:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "10:00",
+              "end": "14:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "off_peak",
           "rate": 0.11734,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -131,6 +158,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.70192,
+      "daily_metering_charge": null,
       "source_url": "https://www.endeavourenergy.com.au/about/corporate-information/how-were-regulated/information-for-retailers",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
@@ -140,40 +168,52 @@
           "period": "peak",
           "rate": 5.454,
           "unit": "kW",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "month",
+          "measurement_method": "30min_avg",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
           "billed_months": null,
-          "start": "16:00",
-          "end": "20:00",
-          "days": "weekdays",
-          "public_holidays": "excluded",
-          "months": [
-            1,
-            2,
-            3,
-            11,
-            12
+          "windows": [
+            {
+              "start": "16:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "excluded",
+              "months": [
+                1,
+                2,
+                3,
+                11,
+                12
+              ]
+            }
           ]
         },
         {
           "period": "peak",
           "rate": 2.781,
           "unit": "kW",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "month",
+          "measurement_method": "30min_avg",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
           "billed_months": null,
-          "start": "16:00",
-          "end": "20:00",
-          "days": "weekdays",
-          "public_holidays": "excluded",
-          "months": [
-            4,
-            5,
-            6,
-            7,
-            8,
-            9,
-            10
+          "windows": [
+            {
+              "start": "16:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "excluded",
+              "months": [
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10
+              ]
+            }
           ]
         }
       ],
@@ -182,21 +222,31 @@
           "circuit": "general",
           "period": "solar_soak",
           "rate": 0.04535,
-          "start": "10:00",
-          "end": "14:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "10:00",
+              "end": "14:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "anytime",
           "rate": 0.10147,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -213,6 +263,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.70192,
+      "daily_metering_charge": null,
       "source_url": "https://www.endeavourenergy.com.au/about/corporate-information/how-were-regulated/information-for-retailers",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
@@ -222,40 +273,52 @@
           "period": "peak",
           "rate": 4.908,
           "unit": "kW",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "month",
+          "measurement_method": "30min_avg",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
           "billed_months": null,
-          "start": "16:00",
-          "end": "20:00",
-          "days": "weekdays",
-          "public_holidays": "excluded",
-          "months": [
-            1,
-            2,
-            3,
-            11,
-            12
+          "windows": [
+            {
+              "start": "16:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "excluded",
+              "months": [
+                1,
+                2,
+                3,
+                11,
+                12
+              ]
+            }
           ]
         },
         {
           "period": "peak",
           "rate": 2.502,
           "unit": "kW",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "month",
+          "measurement_method": "30min_avg",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
           "billed_months": null,
-          "start": "16:00",
-          "end": "20:00",
-          "days": "weekdays",
-          "public_holidays": "excluded",
-          "months": [
-            4,
-            5,
-            6,
-            7,
-            8,
-            9,
-            10
+          "windows": [
+            {
+              "start": "16:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "excluded",
+              "months": [
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10
+              ]
+            }
           ]
         }
       ],
@@ -264,21 +327,31 @@
           "circuit": "general",
           "period": "solar_soak",
           "rate": 0.04535,
-          "start": "10:00",
-          "end": "14:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "10:00",
+              "end": "14:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "anytime",
           "rate": 0.10906,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -295,6 +368,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.0,
+      "daily_metering_charge": null,
       "source_url": "https://www.endeavourenergy.com.au/about/corporate-information/how-were-regulated/information-for-retailers",
       "last_verified": "2027-01-01T00:00:00+11:00",
       "verified_by": "official_price_list",
@@ -303,52 +377,64 @@
       "rates": [],
       "exports": [
         {
-          "kind": "credit",
+          "export_type": "credit",
           "rate": 0.11713,
           "allowance": null,
-          "start": "16:00",
-          "end": "20:00",
-          "days": "weekdays",
-          "public_holidays": "excluded",
-          "months": [
-            1,
-            2,
-            3,
-            11,
-            12
+          "windows": [
+            {
+              "start": "16:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "excluded",
+              "months": [
+                1,
+                2,
+                3,
+                11,
+                12
+              ]
+            }
           ]
         },
         {
-          "kind": "credit",
+          "export_type": "credit",
           "rate": 0.0347,
           "allowance": null,
-          "start": "16:00",
-          "end": "20:00",
-          "days": "weekdays",
-          "public_holidays": "excluded",
-          "months": [
-            4,
-            5,
-            6,
-            7,
-            8,
-            9,
-            10
+          "windows": [
+            {
+              "start": "16:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "excluded",
+              "months": [
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10
+              ]
+            }
           ]
         },
         {
-          "kind": "charge",
+          "export_type": "charge",
           "rate": 0.0186,
           "allowance": {
             "kwh": 730,
             "per": "quarter",
             "rollover": "none"
           },
-          "start": "10:00",
-          "end": "14:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "windows": [
+            {
+              "start": "10:00",
+              "end": "14:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ]
     },
@@ -364,6 +450,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.11872,
+      "daily_metering_charge": null,
       "source_url": "https://www.endeavourenergy.com.au/about/corporate-information/how-were-regulated/information-for-retailers",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
@@ -373,11 +460,16 @@
           "circuit": "controlled_load",
           "period": "anytime",
           "rate": 0.04819,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -394,6 +486,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.11872,
+      "daily_metering_charge": null,
       "source_url": "https://www.endeavourenergy.com.au/about/corporate-information/how-were-regulated/information-for-retailers",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
@@ -403,11 +496,16 @@
           "circuit": "controlled_load",
           "period": "anytime",
           "rate": 0.07381,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -424,6 +522,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.98882,
+      "daily_metering_charge": null,
       "source_url": "https://www.endeavourenergy.com.au/about/corporate-information/how-were-regulated/information-for-retailers",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
@@ -431,23 +530,41 @@
       "rates": [
         {
           "circuit": "general",
-          "period": "block_1",
+          "period": "anytime",
           "rate": 0.12575,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": {
+            "from_kwh": 0,
+            "to_kwh": 30000,
+            "per": "quarter"
+          },
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
-          "period": "block_2",
+          "period": "anytime",
           "rate": 0.1501,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": {
+            "from_kwh": 30000,
+            "to_kwh": null,
+            "per": "quarter"
+          },
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -464,6 +581,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.98882,
+      "daily_metering_charge": null,
       "source_url": "https://www.endeavourenergy.com.au/about/corporate-information/how-were-regulated/information-for-retailers",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
@@ -473,55 +591,75 @@
           "circuit": "general",
           "period": "peak",
           "rate": 0.25155,
-          "start": "16:00",
-          "end": "20:00",
-          "days": "weekdays",
-          "public_holidays": "excluded",
-          "months": [
-            1,
-            2,
-            3,
-            11,
-            12
+          "block": null,
+          "windows": [
+            {
+              "start": "16:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "excluded",
+              "months": [
+                1,
+                2,
+                3,
+                11,
+                12
+              ]
+            }
           ]
         },
         {
           "circuit": "general",
           "period": "peak",
           "rate": 0.16912,
-          "start": "16:00",
-          "end": "20:00",
-          "days": "weekdays",
-          "public_holidays": "excluded",
-          "months": [
-            4,
-            5,
-            6,
-            7,
-            8,
-            9,
-            10
+          "block": null,
+          "windows": [
+            {
+              "start": "16:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "excluded",
+              "months": [
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10
+              ]
+            }
           ]
         },
         {
           "circuit": "general",
           "period": "solar_soak",
           "rate": 0.0517,
-          "start": "10:00",
-          "end": "14:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "10:00",
+              "end": "14:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "off_peak",
           "rate": 0.13442,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -538,6 +676,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.98882,
+      "daily_metering_charge": null,
       "source_url": "https://www.endeavourenergy.com.au/about/corporate-information/how-were-regulated/information-for-retailers",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
@@ -547,40 +686,52 @@
           "period": "peak",
           "rate": 7.254,
           "unit": "kW",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "month",
+          "measurement_method": "30min_avg",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
           "billed_months": null,
-          "start": "16:00",
-          "end": "20:00",
-          "days": "weekdays",
-          "public_holidays": "excluded",
-          "months": [
-            1,
-            2,
-            3,
-            11,
-            12
+          "windows": [
+            {
+              "start": "16:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "excluded",
+              "months": [
+                1,
+                2,
+                3,
+                11,
+                12
+              ]
+            }
           ]
         },
         {
           "period": "peak",
           "rate": 3.576,
           "unit": "kW",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "month",
+          "measurement_method": "30min_avg",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
           "billed_months": null,
-          "start": "16:00",
-          "end": "20:00",
-          "days": "weekdays",
-          "public_holidays": "excluded",
-          "months": [
-            4,
-            5,
-            6,
-            7,
-            8,
-            9,
-            10
+          "windows": [
+            {
+              "start": "16:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "excluded",
+              "months": [
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10
+              ]
+            }
           ]
         }
       ],
@@ -589,21 +740,31 @@
           "circuit": "general",
           "period": "solar_soak",
           "rate": 0.0517,
-          "start": "10:00",
-          "end": "14:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "10:00",
+              "end": "14:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "anytime",
           "rate": 0.1281,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -620,6 +781,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.98882,
+      "daily_metering_charge": null,
       "source_url": "https://www.endeavourenergy.com.au/about/corporate-information/how-were-regulated/information-for-retailers",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
@@ -629,40 +791,52 @@
           "period": "peak",
           "rate": 6.528,
           "unit": "kW",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "month",
+          "measurement_method": "30min_avg",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
           "billed_months": null,
-          "start": "16:00",
-          "end": "20:00",
-          "days": "weekdays",
-          "public_holidays": "excluded",
-          "months": [
-            1,
-            2,
-            3,
-            11,
-            12
+          "windows": [
+            {
+              "start": "16:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "excluded",
+              "months": [
+                1,
+                2,
+                3,
+                11,
+                12
+              ]
+            }
           ]
         },
         {
           "period": "peak",
           "rate": 3.219,
           "unit": "kW",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "month",
+          "measurement_method": "30min_avg",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
           "billed_months": null,
-          "start": "16:00",
-          "end": "20:00",
-          "days": "weekdays",
-          "public_holidays": "excluded",
-          "months": [
-            4,
-            5,
-            6,
-            7,
-            8,
-            9,
-            10
+          "windows": [
+            {
+              "start": "16:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "excluded",
+              "months": [
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10
+              ]
+            }
           ]
         }
       ],
@@ -671,21 +845,31 @@
           "circuit": "general",
           "period": "solar_soak",
           "rate": 0.0517,
-          "start": "10:00",
-          "end": "14:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "10:00",
+              "end": "14:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "anytime",
           "rate": 0.1333,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -702,6 +886,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 24.14,
+      "daily_metering_charge": null,
       "source_url": "https://www.endeavourenergy.com.au/about/corporate-information/how-were-regulated/information-for-retailers",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
@@ -711,40 +896,52 @@
           "period": "peak",
           "rate": 15.933,
           "unit": "kVA",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "month",
+          "measurement_method": "30min_avg",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
           "billed_months": null,
-          "start": "16:00",
-          "end": "20:00",
-          "days": "weekdays",
-          "public_holidays": "excluded",
-          "months": [
-            1,
-            2,
-            3,
-            11,
-            12
+          "windows": [
+            {
+              "start": "16:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "excluded",
+              "months": [
+                1,
+                2,
+                3,
+                11,
+                12
+              ]
+            }
           ]
         },
         {
           "period": "peak",
           "rate": 14.499,
           "unit": "kVA",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "month",
+          "measurement_method": "30min_avg",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
           "billed_months": null,
-          "start": "16:00",
-          "end": "20:00",
-          "days": "weekdays",
-          "public_holidays": "excluded",
-          "months": [
-            4,
-            5,
-            6,
-            7,
-            8,
-            9,
-            10
+          "windows": [
+            {
+              "start": "16:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "excluded",
+              "months": [
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10
+              ]
+            }
           ]
         }
       ],
@@ -753,45 +950,60 @@
           "circuit": "general",
           "period": "peak",
           "rate": 0.06102,
-          "start": "16:00",
-          "end": "20:00",
-          "days": "weekdays",
-          "public_holidays": "excluded",
-          "months": [
-            1,
-            2,
-            3,
-            11,
-            12
+          "block": null,
+          "windows": [
+            {
+              "start": "16:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "excluded",
+              "months": [
+                1,
+                2,
+                3,
+                11,
+                12
+              ]
+            }
           ]
         },
         {
           "circuit": "general",
           "period": "peak",
           "rate": 0.05528,
-          "start": "16:00",
-          "end": "20:00",
-          "days": "weekdays",
-          "public_holidays": "excluded",
-          "months": [
-            4,
-            5,
-            6,
-            7,
-            8,
-            9,
-            10
+          "block": null,
+          "windows": [
+            {
+              "start": "16:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "excluded",
+              "months": [
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10
+              ]
+            }
           ]
         },
         {
           "circuit": "general",
           "period": "off_peak",
           "rate": 0.04243,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -808,6 +1020,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 84.65,
+      "daily_metering_charge": null,
       "source_url": "https://www.endeavourenergy.com.au/about/corporate-information/how-were-regulated/information-for-retailers",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
@@ -817,40 +1030,52 @@
           "period": "peak",
           "rate": 12.588,
           "unit": "kVA",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "month",
+          "measurement_method": "30min_avg",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
           "billed_months": null,
-          "start": "16:00",
-          "end": "20:00",
-          "days": "weekdays",
-          "public_holidays": "excluded",
-          "months": [
-            1,
-            2,
-            3,
-            11,
-            12
+          "windows": [
+            {
+              "start": "16:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "excluded",
+              "months": [
+                1,
+                2,
+                3,
+                11,
+                12
+              ]
+            }
           ]
         },
         {
           "period": "peak",
           "rate": 12.42,
           "unit": "kVA",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "month",
+          "measurement_method": "30min_avg",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
           "billed_months": null,
-          "start": "16:00",
-          "end": "20:00",
-          "days": "weekdays",
-          "public_holidays": "excluded",
-          "months": [
-            4,
-            5,
-            6,
-            7,
-            8,
-            9,
-            10
+          "windows": [
+            {
+              "start": "16:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "excluded",
+              "months": [
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10
+              ]
+            }
           ]
         }
       ],
@@ -859,45 +1084,60 @@
           "circuit": "general",
           "period": "peak",
           "rate": 0.02941,
-          "start": "16:00",
-          "end": "20:00",
-          "days": "weekdays",
-          "public_holidays": "excluded",
-          "months": [
-            1,
-            2,
-            3,
-            11,
-            12
+          "block": null,
+          "windows": [
+            {
+              "start": "16:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "excluded",
+              "months": [
+                1,
+                2,
+                3,
+                11,
+                12
+              ]
+            }
           ]
         },
         {
           "circuit": "general",
           "period": "peak",
           "rate": 0.02873,
-          "start": "16:00",
-          "end": "20:00",
-          "days": "weekdays",
-          "public_holidays": "excluded",
-          "months": [
-            4,
-            5,
-            6,
-            7,
-            8,
-            9,
-            10
+          "block": null,
+          "windows": [
+            {
+              "start": "16:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "excluded",
+              "months": [
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10
+              ]
+            }
           ]
         },
         {
           "circuit": "general",
           "period": "off_peak",
           "rate": 0.02723,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -914,6 +1154,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 136.77,
+      "daily_metering_charge": null,
       "source_url": "https://www.endeavourenergy.com.au/about/corporate-information/how-were-regulated/information-for-retailers",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
@@ -923,40 +1164,52 @@
           "period": "peak",
           "rate": 11.22,
           "unit": "kVA",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "month",
+          "measurement_method": "30min_avg",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
           "billed_months": null,
-          "start": "16:00",
-          "end": "20:00",
-          "days": "weekdays",
-          "public_holidays": "excluded",
-          "months": [
-            1,
-            2,
-            3,
-            11,
-            12
+          "windows": [
+            {
+              "start": "16:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "excluded",
+              "months": [
+                1,
+                2,
+                3,
+                11,
+                12
+              ]
+            }
           ]
         },
         {
           "period": "peak",
           "rate": 11.061,
           "unit": "kVA",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "month",
+          "measurement_method": "30min_avg",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
           "billed_months": null,
-          "start": "16:00",
-          "end": "20:00",
-          "days": "weekdays",
-          "public_holidays": "excluded",
-          "months": [
-            4,
-            5,
-            6,
-            7,
-            8,
-            9,
-            10
+          "windows": [
+            {
+              "start": "16:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "excluded",
+              "months": [
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10
+              ]
+            }
           ]
         }
       ],
@@ -965,45 +1218,60 @@
           "circuit": "general",
           "period": "peak",
           "rate": 0.0233,
-          "start": "16:00",
-          "end": "20:00",
-          "days": "weekdays",
-          "public_holidays": "excluded",
-          "months": [
-            1,
-            2,
-            3,
-            11,
-            12
+          "block": null,
+          "windows": [
+            {
+              "start": "16:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "excluded",
+              "months": [
+                1,
+                2,
+                3,
+                11,
+                12
+              ]
+            }
           ]
         },
         {
           "circuit": "general",
           "period": "peak",
           "rate": 0.02266,
-          "start": "16:00",
-          "end": "20:00",
-          "days": "weekdays",
-          "public_holidays": "excluded",
-          "months": [
-            4,
-            5,
-            6,
-            7,
-            8,
-            9,
-            10
+          "block": null,
+          "windows": [
+            {
+              "start": "16:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "excluded",
+              "months": [
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10
+              ]
+            }
           ]
         },
         {
           "circuit": "general",
           "period": "off_peak",
           "rate": 0.02124,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -1020,6 +1288,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.0,
+      "daily_metering_charge": null,
       "source_url": "https://www.endeavourenergy.com.au/about/corporate-information/how-were-regulated/information-for-retailers",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
@@ -1029,11 +1298,16 @@
           "circuit": "general",
           "period": "anytime",
           "rate": 0.13328,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []

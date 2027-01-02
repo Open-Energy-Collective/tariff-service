@@ -27,6 +27,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 2.4599,
+      "daily_metering_charge": null,
       "source_url": "https://www.powerwater.com.au/__data/assets/pdf_file/0030/462909/Standard-control-service-network-tariffs-2026-27.pdf",
       "last_verified": "2026-07-21T00:00:00+09:30",
       "verified_by": "official_price_list",
@@ -36,11 +37,16 @@
           "circuit": "general",
           "period": "anytime",
           "rate": 0.0659,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -57,6 +63,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 2.4596,
+      "daily_metering_charge": null,
       "source_url": "https://www.powerwater.com.au/__data/assets/pdf_file/0030/462909/Standard-control-service-network-tariffs-2026-27.pdf",
       "last_verified": "2026-07-21T00:00:00+09:30",
       "verified_by": "official_price_list",
@@ -66,11 +73,16 @@
           "circuit": "general",
           "period": "anytime",
           "rate": 0.0758,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -87,6 +99,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 2.4596,
+      "daily_metering_charge": null,
       "source_url": "https://www.powerwater.com.au/__data/assets/pdf_file/0030/462909/Standard-control-service-network-tariffs-2026-27.pdf",
       "last_verified": "2026-07-21T00:00:00+09:30",
       "verified_by": "official_price_list",
@@ -96,38 +109,53 @@
           "circuit": "general",
           "period": "peak",
           "rate": 0.1968,
-          "start": "15:00",
-          "end": "21:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "months": [
-            1,
-            2,
-            3,
-            10,
-            11,
-            12
+          "block": null,
+          "windows": [
+            {
+              "start": "15:00",
+              "end": "21:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": [
+                1,
+                2,
+                3,
+                10,
+                11,
+                12
+              ]
+            }
           ]
         },
         {
           "circuit": "general",
           "period": "solar_soak",
           "rate": 0.0592,
-          "start": "09:00",
-          "end": "15:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "09:00",
+              "end": "15:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "off_peak",
           "rate": 0.0592,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -144,6 +172,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 2.9516,
+      "daily_metering_charge": null,
       "source_url": "https://www.powerwater.com.au/__data/assets/pdf_file/0030/462909/Standard-control-service-network-tariffs-2026-27.pdf",
       "last_verified": "2026-07-21T00:00:00+09:30",
       "verified_by": "official_price_list",
@@ -153,38 +182,53 @@
           "circuit": "general",
           "period": "peak",
           "rate": 0.2607,
-          "start": "15:00",
-          "end": "21:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "months": [
-            1,
-            2,
-            3,
-            10,
-            11,
-            12
+          "block": null,
+          "windows": [
+            {
+              "start": "15:00",
+              "end": "21:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": [
+                1,
+                2,
+                3,
+                10,
+                11,
+                12
+              ]
+            }
           ]
         },
         {
           "circuit": "general",
           "period": "solar_soak",
           "rate": 0.0645,
-          "start": "09:00",
-          "end": "15:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "09:00",
+              "end": "15:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "off_peak",
           "rate": 0.0645,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -201,6 +245,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 9.3466,
+      "daily_metering_charge": null,
       "source_url": "https://www.powerwater.com.au/__data/assets/pdf_file/0030/462909/Standard-control-service-network-tariffs-2026-27.pdf",
       "last_verified": "2026-07-21T00:00:00+09:30",
       "verified_by": "official_price_list",
@@ -210,38 +255,53 @@
           "circuit": "general",
           "period": "peak",
           "rate": 0.3271,
-          "start": "15:00",
-          "end": "21:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "months": [
-            1,
-            2,
-            3,
-            10,
-            11,
-            12
+          "block": null,
+          "windows": [
+            {
+              "start": "15:00",
+              "end": "21:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": [
+                1,
+                2,
+                3,
+                10,
+                11,
+                12
+              ]
+            }
           ]
         },
         {
           "circuit": "general",
           "period": "solar_soak",
           "rate": 0.1042,
-          "start": "09:00",
-          "end": "15:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "09:00",
+              "end": "15:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "off_peak",
           "rate": 0.1042,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -258,6 +318,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 108.0677,
+      "daily_metering_charge": null,
       "source_url": "https://www.powerwater.com.au/__data/assets/pdf_file/0030/462909/Standard-control-service-network-tariffs-2026-27.pdf",
       "last_verified": "2026-11-10T00:00:00+09:30",
       "verified_by": "official_price_list",
@@ -267,40 +328,52 @@
           "period": "peak",
           "rate": 16.7014,
           "unit": "kVA",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "month",
+          "measurement_method": "monthly_peak",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
           "billed_months": null,
-          "start": "15:00",
-          "end": "21:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "months": [
-            1,
-            2,
-            3,
-            10,
-            11,
-            12
+          "windows": [
+            {
+              "start": "15:00",
+              "end": "21:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": [
+                1,
+                2,
+                3,
+                10,
+                11,
+                12
+              ]
+            }
           ]
         },
         {
           "period": "peak",
           "rate": 3.9297,
           "unit": "kVA",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "month",
+          "measurement_method": "monthly_peak",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
           "billed_months": null,
-          "start": "15:00",
-          "end": "21:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "months": [
-            4,
-            5,
-            6,
-            7,
-            8,
-            9
+          "windows": [
+            {
+              "start": "15:00",
+              "end": "21:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": [
+                4,
+                5,
+                6,
+                7,
+                8,
+                9
+              ]
+            }
           ]
         }
       ],
@@ -309,11 +382,16 @@
           "circuit": "general",
           "period": "anytime",
           "rate": 0.0295,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -330,6 +408,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 117.892,
+      "daily_metering_charge": null,
       "source_url": "https://www.powerwater.com.au/__data/assets/pdf_file/0030/462909/Standard-control-service-network-tariffs-2026-27.pdf",
       "last_verified": "2026-11-10T00:00:00+09:30",
       "verified_by": "official_price_list",
@@ -339,40 +418,52 @@
           "period": "peak",
           "rate": 8.8419,
           "unit": "kVA",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "month",
+          "measurement_method": "monthly_peak",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
           "billed_months": null,
-          "start": "15:00",
-          "end": "21:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "months": [
-            1,
-            2,
-            3,
-            10,
-            11,
-            12
+          "windows": [
+            {
+              "start": "15:00",
+              "end": "21:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": [
+                1,
+                2,
+                3,
+                10,
+                11,
+                12
+              ]
+            }
           ]
         },
         {
           "period": "peak",
           "rate": 2.6154,
           "unit": "kVA",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "month",
+          "measurement_method": "monthly_peak",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
           "billed_months": null,
-          "start": "15:00",
-          "end": "21:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "months": [
-            4,
-            5,
-            6,
-            7,
-            8,
-            9
+          "windows": [
+            {
+              "start": "15:00",
+              "end": "21:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": [
+                4,
+                5,
+                6,
+                7,
+                8,
+                9
+              ]
+            }
           ]
         }
       ],
@@ -381,11 +472,16 @@
           "circuit": "general",
           "period": "anytime",
           "rate": 0.0344,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []

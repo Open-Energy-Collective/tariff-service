@@ -10,24 +10,24 @@ from app.v2 import holidays
 from seed import build_db
 from seed.check import check_seed
 from tests.v2.seeds import seed_file, tariff
-from tests.v2.test_routes import CALCULATE, current, get
+from tests.v2.test_routes import CALCULATE, applied, get
 
 
 def test_a_negative_zero_is_given_back_as_zero(client):
-    found = get(client, f"{CALCULATE}/demand-surcharge", dnsp="energex", tariff="3900",
+    found = get(client, f"{CALCULATE}/demand-cost", dnsp="energex", code="3900",
                 peak_demand="-0.0")  # fmt: skip
-    assert str(found["peak_demand"]) == str(found["monthly_charge"]) == "0.0"
+    assert str(found["peak_demand"]) == str(found["monthly_cost"]) == "0.0"
 
 
 def test_a_time_the_clock_skips_is_given_back_as_the_time_it_shows(client):
     """02:30 does not exist in Sydney on 4 October 2026: the clock goes from 02:00 to 03:00."""
-    found = current(client, "ausgrid", "EA025", "2026-10-04T02:30:00")
+    found = applied(client, "ausgrid", "EA025", "2026-10-04T02:30:00")
     assert found["datetime"] == "2026-10-04T03:30:00+11:00"
 
 
 def test_an_error_gives_back_an_unencoded_plus_as_a_plus(client):
-    query = "dnsp=energex&tariff=3900&datetime=0001-01-01T00:00:00+14:00"
-    response = client.get(f"{CALCULATE}/current-rate?{query}")
+    query = "dnsp=energex&code=3900&datetime=0001-01-01T00:00:00+14:00"
+    response = client.get(f"{CALCULATE}/applied-tariff?{query}")
     assert response.status_code == 400
     assert "'0001-01-01T00:00:00+14:00'" in response.json()["detail"]
 
@@ -59,7 +59,7 @@ def test_v1s_document_is_built_once():
 
 
 def test_an_error_names_the_end_that_is_out_of_range(client):
-    query = "dnsp=energex&tariff=3900&start=2027-01-13T00:00Z&end=9999-12-31T23:59:59-11:00"
+    query = "dnsp=energex&code=3900&start=2027-01-13T00:00Z&end=9999-12-31T23:59:59-11:00"
     response = client.get(f"{CALCULATE}/demand-windows?{query}")
     assert response.status_code == 400
     assert response.json()["detail"].startswith("end: ")
@@ -71,7 +71,7 @@ def test_an_error_names_the_end_that_is_out_of_range(client):
      ("half past nine today", "half past nine today")],
 )  # fmt: skip
 def test_an_unreadable_datetime_is_given_back_as_sent(client, sent, given):
-    response = client.get(f"{CALCULATE}/current-rate?dnsp=endeavour&tariff=N72&datetime={sent}")
+    response = client.get(f"{CALCULATE}/applied-tariff?dnsp=endeavour&code=N72&datetime={sent}")
     assert response.status_code == 400
     assert f"'{given}'" in response.json()["detail"]
 

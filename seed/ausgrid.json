@@ -27,6 +27,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.50855,
+      "daily_metering_charge": null,
       "source_url": "https://aopt-p-001.sitecorecontenthub.cloud/api/public/content/a6b7b18dc0e84cda9ab067f61a6bbab7?v=21f13674",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
@@ -36,11 +37,16 @@
           "circuit": "general",
           "period": "anytime",
           "rate": 0.12703,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -57,6 +63,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.63233,
+      "daily_metering_charge": null,
       "source_url": "https://aopt-p-001.sitecorecontenthub.cloud/api/public/content/a6b7b18dc0e84cda9ab067f61a6bbab7?v=21f13674",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
@@ -66,30 +73,40 @@
           "circuit": "general",
           "period": "peak",
           "rate": 0.32516,
-          "start": "15:00",
-          "end": "21:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": [
-            1,
-            2,
-            3,
-            6,
-            7,
-            8,
-            11,
-            12
+          "block": null,
+          "windows": [
+            {
+              "start": "15:00",
+              "end": "21:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": [
+                1,
+                2,
+                3,
+                6,
+                7,
+                8,
+                11,
+                12
+              ]
+            }
           ]
         },
         {
           "circuit": "general",
           "period": "off_peak",
           "rate": 0.05357,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -106,6 +123,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.57295,
+      "daily_metering_charge": null,
       "source_url": "https://aopt-p-001.sitecorecontenthub.cloud/api/public/content/a6b7b18dc0e84cda9ab067f61a6bbab7?v=21f13674",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
@@ -114,22 +132,28 @@
           "period": "peak",
           "rate": 0.43752,
           "unit": "kW",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "month",
+          "measurement_method": "30min_avg",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
           "billed_months": null,
-          "start": "15:00",
-          "end": "21:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": [
-            1,
-            2,
-            3,
-            6,
-            7,
-            8,
-            11,
-            12
+          "windows": [
+            {
+              "start": "15:00",
+              "end": "21:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": [
+                1,
+                2,
+                3,
+                6,
+                7,
+                8,
+                11,
+                12
+              ]
+            }
           ]
         }
       ],
@@ -138,30 +162,40 @@
           "circuit": "general",
           "period": "peak",
           "rate": 0.11801,
-          "start": "15:00",
-          "end": "21:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": [
-            1,
-            2,
-            3,
-            6,
-            7,
-            8,
-            11,
-            12
+          "block": null,
+          "windows": [
+            {
+              "start": "15:00",
+              "end": "21:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": [
+                1,
+                2,
+                3,
+                6,
+                7,
+                8,
+                11,
+                12
+              ]
+            }
           ]
         },
         {
           "circuit": "general",
           "period": "off_peak",
           "rate": 0.11801,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": [],
@@ -179,6 +213,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.67005,
+      "daily_metering_charge": null,
       "source_url": "https://aopt-p-001.sitecorecontenthub.cloud/api/public/content/a6b7b18dc0e84cda9ab067f61a6bbab7?v=21f13674",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
@@ -187,22 +222,28 @@
           "period": "peak",
           "rate": 11.8455,
           "unit": "kW",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "month",
+          "measurement_method": "30min_avg",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
           "billed_months": null,
-          "start": "15:00",
-          "end": "21:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": [
-            1,
-            2,
-            3,
-            6,
-            7,
-            8,
-            11,
-            12
+          "windows": [
+            {
+              "start": "15:00",
+              "end": "21:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": [
+                1,
+                2,
+                3,
+                6,
+                7,
+                8,
+                11,
+                12
+              ]
+            }
           ]
         }
       ],
@@ -211,30 +252,40 @@
           "circuit": "general",
           "period": "peak",
           "rate": 0.02806,
-          "start": "15:00",
-          "end": "21:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": [
-            1,
-            2,
-            3,
-            6,
-            7,
-            8,
-            11,
-            12
+          "block": null,
+          "windows": [
+            {
+              "start": "15:00",
+              "end": "21:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": [
+                1,
+                2,
+                3,
+                6,
+                7,
+                8,
+                11,
+                12
+              ]
+            }
           ]
         },
         {
           "circuit": "general",
           "period": "off_peak",
           "rate": 0.02806,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": [],
@@ -252,6 +303,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0,
+      "daily_metering_charge": null,
       "source_url": "https://aopt-p-001.sitecorecontenthub.cloud/api/public/content/a6b7b18dc0e84cda9ab067f61a6bbab7?v=21f13674",
       "last_verified": "2026-12-23T00:00:00+11:00",
       "verified_by": "official_price_list",
@@ -259,28 +311,36 @@
       "rates": [],
       "exports": [
         {
-          "kind": "credit",
+          "export_type": "credit",
           "rate": 0.03855,
           "allowance": null,
-          "start": "16:00",
-          "end": "21:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "windows": [
+            {
+              "start": "16:00",
+              "end": "21:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         },
         {
-          "kind": "charge",
+          "export_type": "charge",
           "rate": 0.01232,
           "allowance": {
             "kwh": 6.85,
             "per": "day",
             "rollover": "billing_period"
           },
-          "start": "10:00",
-          "end": "15:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "windows": [
+            {
+              "start": "10:00",
+              "end": "15:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "notes": "Export rates checked 2026-12-23 against knowledge/documents/ausgrid/2026-10-21-network-price-list-2026-27 (charge 1.2320 c/kWh, reward 3.8551 c/kWh, ex GST; it states no windows). Windows from knowledge/documents/ausgrid/2026-12-23-es7-network-price-guide-2026-27, section 3.6: the charge applies 10:00-15:00 and the reward 16:00-21:00 every day, with no months and no separate days for small business. Basic export level 6.85 kWh per day times the days in the billing period, so unused allowance pools across the billing period (ES7 section 3.6; knowledge/documents/ausgrid/2026-10-21-revised-tss-explanatory-statement-2024-29, section 4.1, footnote 10)."
@@ -297,6 +357,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.01484,
+      "daily_metering_charge": null,
       "source_url": "https://aopt-p-001.sitecorecontenthub.cloud/api/public/content/a6b7b18dc0e84cda9ab067f61a6bbab7?v=21f13674",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
@@ -306,11 +367,16 @@
           "circuit": "controlled_load",
           "period": "anytime",
           "rate": 0.02966,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -327,6 +393,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.05028,
+      "daily_metering_charge": null,
       "source_url": "https://aopt-p-001.sitecorecontenthub.cloud/api/public/content/a6b7b18dc0e84cda9ab067f61a6bbab7?v=21f13674",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
@@ -336,11 +403,16 @@
           "circuit": "controlled_load",
           "period": "anytime",
           "rate": 0.05623,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -357,6 +429,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 2.02314,
+      "daily_metering_charge": null,
       "source_url": "https://aopt-p-001.sitecorecontenthub.cloud/api/public/content/a6b7b18dc0e84cda9ab067f61a6bbab7?v=21f13674",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
@@ -366,11 +439,16 @@
           "circuit": "general",
           "period": "anytime",
           "rate": 0.1133,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -387,6 +465,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 2.18647,
+      "daily_metering_charge": null,
       "source_url": "https://aopt-p-001.sitecorecontenthub.cloud/api/public/content/a6b7b18dc0e84cda9ab067f61a6bbab7?v=21f13674",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
@@ -396,30 +475,40 @@
           "circuit": "general",
           "period": "peak",
           "rate": 0.39757,
-          "start": "15:00",
-          "end": "21:00",
-          "days": "weekdays",
-          "public_holidays": "excluded",
-          "months": [
-            1,
-            2,
-            3,
-            6,
-            7,
-            8,
-            11,
-            12
+          "block": null,
+          "windows": [
+            {
+              "start": "15:00",
+              "end": "21:00",
+              "days": "weekdays",
+              "public_holidays": "excluded",
+              "months": [
+                1,
+                2,
+                3,
+                6,
+                7,
+                8,
+                11,
+                12
+              ]
+            }
           ]
         },
         {
           "circuit": "general",
           "period": "off_peak",
           "rate": 0.059,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -436,6 +525,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 2.02108,
+      "daily_metering_charge": null,
       "source_url": "https://aopt-p-001.sitecorecontenthub.cloud/api/public/content/a6b7b18dc0e84cda9ab067f61a6bbab7?v=21f13674",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
@@ -444,22 +534,28 @@
           "period": "peak",
           "rate": 0.41451,
           "unit": "kW",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "month",
+          "measurement_method": "30min_avg",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
           "billed_months": null,
-          "start": "15:00",
-          "end": "21:00",
-          "days": "weekdays",
-          "public_holidays": "excluded",
-          "months": [
-            1,
-            2,
-            3,
-            6,
-            7,
-            8,
-            11,
-            12
+          "windows": [
+            {
+              "start": "15:00",
+              "end": "21:00",
+              "days": "weekdays",
+              "public_holidays": "excluded",
+              "months": [
+                1,
+                2,
+                3,
+                6,
+                7,
+                8,
+                11,
+                12
+              ]
+            }
           ]
         }
       ],
@@ -468,30 +564,40 @@
           "circuit": "general",
           "period": "peak",
           "rate": 0.10602,
-          "start": "15:00",
-          "end": "21:00",
-          "days": "weekdays",
-          "public_holidays": "excluded",
-          "months": [
-            1,
-            2,
-            3,
-            6,
-            7,
-            8,
-            11,
-            12
+          "block": null,
+          "windows": [
+            {
+              "start": "15:00",
+              "end": "21:00",
+              "days": "weekdays",
+              "public_holidays": "excluded",
+              "months": [
+                1,
+                2,
+                3,
+                6,
+                7,
+                8,
+                11,
+                12
+              ]
+            }
           ]
         },
         {
           "circuit": "general",
           "period": "off_peak",
           "rate": 0.10602,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": [],
@@ -509,6 +615,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 2.42179,
+      "daily_metering_charge": null,
       "source_url": "https://aopt-p-001.sitecorecontenthub.cloud/api/public/content/a6b7b18dc0e84cda9ab067f61a6bbab7?v=21f13674",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
@@ -517,22 +624,28 @@
           "period": "peak",
           "rate": 13.35933,
           "unit": "kW",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "month",
+          "measurement_method": "30min_avg",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
           "billed_months": null,
-          "start": "15:00",
-          "end": "21:00",
-          "days": "weekdays",
-          "public_holidays": "excluded",
-          "months": [
-            1,
-            2,
-            3,
-            6,
-            7,
-            8,
-            11,
-            12
+          "windows": [
+            {
+              "start": "15:00",
+              "end": "21:00",
+              "days": "weekdays",
+              "public_holidays": "excluded",
+              "months": [
+                1,
+                2,
+                3,
+                6,
+                7,
+                8,
+                11,
+                12
+              ]
+            }
           ]
         }
       ],
@@ -541,30 +654,40 @@
           "circuit": "general",
           "period": "peak",
           "rate": 0.03072,
-          "start": "15:00",
-          "end": "21:00",
-          "days": "weekdays",
-          "public_holidays": "excluded",
-          "months": [
-            1,
-            2,
-            3,
-            6,
-            7,
-            8,
-            11,
-            12
+          "block": null,
+          "windows": [
+            {
+              "start": "15:00",
+              "end": "21:00",
+              "days": "weekdays",
+              "public_holidays": "excluded",
+              "months": [
+                1,
+                2,
+                3,
+                6,
+                7,
+                8,
+                11,
+                12
+              ]
+            }
           ]
         },
         {
           "circuit": "general",
           "period": "off_peak",
           "rate": 0.03072,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": [],
@@ -582,6 +705,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 6.5337,
+      "daily_metering_charge": null,
       "source_url": "https://aopt-p-001.sitecorecontenthub.cloud/api/public/content/a6b7b18dc0e84cda9ab067f61a6bbab7?v=21f13674",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
@@ -591,14 +715,20 @@
           "period": "peak",
           "rate": 14.50191,
           "unit": "kW",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "rolling_12_months",
+          "measurement_method": "30min_avg",
+          "billed_peak": "rolling_12_months",
+          "above": null,
+          "minimum": null,
           "billed_months": null,
-          "start": "15:00",
-          "end": "21:00",
-          "days": "weekdays",
-          "public_holidays": "excluded",
-          "months": null
+          "windows": [
+            {
+              "start": "15:00",
+              "end": "21:00",
+              "days": "weekdays",
+              "public_holidays": "excluded",
+              "months": null
+            }
+          ]
         }
       ],
       "rates": [
@@ -606,30 +736,40 @@
           "circuit": "general",
           "period": "peak",
           "rate": 0.08823,
-          "start": "15:00",
-          "end": "21:00",
-          "days": "weekdays",
-          "public_holidays": "excluded",
-          "months": [
-            1,
-            2,
-            3,
-            6,
-            7,
-            8,
-            11,
-            12
+          "block": null,
+          "windows": [
+            {
+              "start": "15:00",
+              "end": "21:00",
+              "days": "weekdays",
+              "public_holidays": "excluded",
+              "months": [
+                1,
+                2,
+                3,
+                6,
+                7,
+                8,
+                11,
+                12
+              ]
+            }
           ]
         },
         {
           "circuit": "general",
           "period": "off_peak",
           "rate": 0.01968,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -646,6 +786,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 25.46537,
+      "daily_metering_charge": null,
       "source_url": "https://aopt-p-001.sitecorecontenthub.cloud/api/public/content/a6b7b18dc0e84cda9ab067f61a6bbab7?v=21f13674",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
@@ -655,14 +796,20 @@
           "period": "peak",
           "rate": 17.33886,
           "unit": "kVA",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "rolling_12_months",
+          "measurement_method": "30min_avg",
+          "billed_peak": "rolling_12_months",
+          "above": null,
+          "minimum": null,
           "billed_months": null,
-          "start": "15:00",
-          "end": "21:00",
-          "days": "weekdays",
-          "public_holidays": "excluded",
-          "months": null
+          "windows": [
+            {
+              "start": "15:00",
+              "end": "21:00",
+              "days": "weekdays",
+              "public_holidays": "excluded",
+              "months": null
+            }
+          ]
         }
       ],
       "rates": [
@@ -670,30 +817,40 @@
           "circuit": "general",
           "period": "peak",
           "rate": 0.08235,
-          "start": "15:00",
-          "end": "21:00",
-          "days": "weekdays",
-          "public_holidays": "excluded",
-          "months": [
-            1,
-            2,
-            3,
-            6,
-            7,
-            8,
-            11,
-            12
+          "block": null,
+          "windows": [
+            {
+              "start": "15:00",
+              "end": "21:00",
+              "days": "weekdays",
+              "public_holidays": "excluded",
+              "months": [
+                1,
+                2,
+                3,
+                6,
+                7,
+                8,
+                11,
+                12
+              ]
+            }
           ]
         },
         {
           "circuit": "general",
           "period": "off_peak",
           "rate": 0.01846,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -710,6 +867,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 51.18167,
+      "daily_metering_charge": null,
       "source_url": "https://aopt-p-001.sitecorecontenthub.cloud/api/public/content/a6b7b18dc0e84cda9ab067f61a6bbab7?v=21f13674",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
@@ -719,14 +877,20 @@
           "period": "peak",
           "rate": 17.85894,
           "unit": "kVA",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "rolling_12_months",
+          "measurement_method": "30min_avg",
+          "billed_peak": "rolling_12_months",
+          "above": null,
+          "minimum": null,
           "billed_months": null,
-          "start": "15:00",
-          "end": "21:00",
-          "days": "weekdays",
-          "public_holidays": "excluded",
-          "months": null
+          "windows": [
+            {
+              "start": "15:00",
+              "end": "21:00",
+              "days": "weekdays",
+              "public_holidays": "excluded",
+              "months": null
+            }
+          ]
         }
       ],
       "rates": [
@@ -734,30 +898,40 @@
           "circuit": "general",
           "period": "peak",
           "rate": 0.06489,
-          "start": "15:00",
-          "end": "21:00",
-          "days": "weekdays",
-          "public_holidays": "excluded",
-          "months": [
-            1,
-            2,
-            3,
-            6,
-            7,
-            8,
-            11,
-            12
+          "block": null,
+          "windows": [
+            {
+              "start": "15:00",
+              "end": "21:00",
+              "days": "weekdays",
+              "public_holidays": "excluded",
+              "months": [
+                1,
+                2,
+                3,
+                6,
+                7,
+                8,
+                11,
+                12
+              ]
+            }
           ]
         },
         {
           "circuit": "general",
           "period": "off_peak",
           "rate": 0.01691,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -774,6 +948,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 79.79265,
+      "daily_metering_charge": null,
       "source_url": "https://aopt-p-001.sitecorecontenthub.cloud/api/public/content/a6b7b18dc0e84cda9ab067f61a6bbab7?v=21f13674",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
@@ -783,14 +958,20 @@
           "period": "peak",
           "rate": 10.38696,
           "unit": "kVA",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "rolling_12_months",
+          "measurement_method": "30min_avg",
+          "billed_peak": "rolling_12_months",
+          "above": null,
+          "minimum": null,
           "billed_months": null,
-          "start": "15:00",
-          "end": "21:00",
-          "days": "weekdays",
-          "public_holidays": "excluded",
-          "months": null
+          "windows": [
+            {
+              "start": "15:00",
+              "end": "21:00",
+              "days": "weekdays",
+              "public_holidays": "excluded",
+              "months": null
+            }
+          ]
         }
       ],
       "rates": [
@@ -798,30 +979,40 @@
           "circuit": "general",
           "period": "peak",
           "rate": 0.04015,
-          "start": "15:00",
-          "end": "21:00",
-          "days": "weekdays",
-          "public_holidays": "excluded",
-          "months": [
-            1,
-            2,
-            3,
-            6,
-            7,
-            8,
-            11,
-            12
+          "block": null,
+          "windows": [
+            {
+              "start": "15:00",
+              "end": "21:00",
+              "days": "weekdays",
+              "public_holidays": "excluded",
+              "months": [
+                1,
+                2,
+                3,
+                6,
+                7,
+                8,
+                11,
+                12
+              ]
+            }
           ]
         },
         {
           "circuit": "general",
           "period": "off_peak",
           "rate": 0.01979,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -838,6 +1029,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 71.89654,
+      "daily_metering_charge": null,
       "source_url": "https://aopt-p-001.sitecorecontenthub.cloud/api/public/content/a6b7b18dc0e84cda9ab067f61a6bbab7?v=21f13674",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
@@ -847,14 +1039,20 @@
           "period": "peak",
           "rate": 2.91345,
           "unit": "kVA",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "rolling_12_months",
+          "measurement_method": "30min_avg",
+          "billed_peak": "rolling_12_months",
+          "above": null,
+          "minimum": null,
           "billed_months": null,
-          "start": "15:00",
-          "end": "21:00",
-          "days": "weekdays",
-          "public_holidays": "excluded",
-          "months": null
+          "windows": [
+            {
+              "start": "15:00",
+              "end": "21:00",
+              "days": "weekdays",
+              "public_holidays": "excluded",
+              "months": null
+            }
+          ]
         }
       ],
       "rates": [
@@ -862,30 +1060,40 @@
           "circuit": "general",
           "period": "peak",
           "rate": 0.02649,
-          "start": "15:00",
-          "end": "21:00",
-          "days": "weekdays",
-          "public_holidays": "excluded",
-          "months": [
-            1,
-            2,
-            3,
-            6,
-            7,
-            8,
-            11,
-            12
+          "block": null,
+          "windows": [
+            {
+              "start": "15:00",
+              "end": "21:00",
+              "days": "weekdays",
+              "public_holidays": "excluded",
+              "months": [
+                1,
+                2,
+                3,
+                6,
+                7,
+                8,
+                11,
+                12
+              ]
+            }
           ]
         },
         {
           "circuit": "general",
           "period": "off_peak",
           "rate": 0.02167,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []

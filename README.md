@@ -23,20 +23,26 @@ To move a client to v2:
 
 | v1 | v2 |
 |---|---|
-| `start_time`, `window_start`, `credit_window_start` and the like | `start`, `end`, `days`, `public_holidays`, `months` on every price |
+| `start_time`, `window_start`, `credit_window_start` and the like | `windows` on every price, a list. Each has `start`, `end`, `days`, `public_holidays` and `months` |
 | All day is `00:00` to `00:00` | `start` and `end` are null |
-| `export`, with a credit and a charge in one entry | `exports`, one price per entry, `kind` `credit` or `charge` |
+| `export`, with a credit and a charge in one entry | `exports`, one price per entry, `export_type` `credit` or `charge` |
 | `free_threshold_kwh`, `_period`, `_rollover` | `allowance`: `kwh`, `per`, `rollover` |
 | `period` `controlled_load` | `circuit` `controlled_load` on the rate |
 | `period` `saver`, `solar_sponge` | `solar_soak` |
 | `tariff_type` `tou_export` | `tou` or `export` |
-| `peak_period` | `peak_measured_over` |
-| `demand`, a rate's `season`, and `unit` in `current-rate` | Removed. Read `demand_charges` and `months`. Rates are in $/kWh |
+| `peak_period` | `billed_peak` |
+| `period` `block_1`, `block_2` | `period` `anytime`, with the size of the block in `block` |
+| `daily_supply_charge`, with metering for some tariffs | `daily_supply_charge` never includes metering. `daily_metering_charge` holds it, null when not known |
+| `/calculate/current-rate` | `/calculate/applied-tariff` |
+| `tariff`, in the query and responses of `/calculate` endpoints | `code` |
+| `demand`, a rate's `season`, and `unit` in `current-rate` | Removed. Read `demand_charges` and the `months` of each window. Rates are in $/kWh |
 | `current-rate` `period`, `rate`, `in_demand_window` | `rates`, and `demand_charges` with `active` |
-| `current-rate` `demand_charges`, one entry per charge | Every entry of a charge, with `active` true on those that apply. Count or add only those |
+| `current-rate` `demand_charges` | Every charge billed that month, with `active` true while demand counts towards its peak |
 | `current-rate` `period` `none` | `rates` is empty, or holds every block of a block tariff |
-| `demand-surcharge` `peak_demand_kw`, `demand_rate`, `demand_unit`, `demand_window_hours_per_month`, `monthly_demand_charge` | `peak_demand`, `rate`, `unit`, `window_hours_per_month`, `monthly_charge`. `unit` is now `kW` or `kVA`, where v1 had `$/kWh` |
-| `demand-windows` `charges[]` `start`, `end`, `days`, `public_holidays` | Read `windows`, the actual times |
+| `/calculate/demand-surcharge` | `/calculate/demand-cost`, with an optional `date` |
+| `demand-surcharge` `peak_demand_kw`, `demand_window_hours_per_month`, `monthly_demand_charge`, `surcharge_per_kwh` | `peak_demand`, `window_hours_per_month`, `monthly_cost`, `cost_per_kwh` |
+| `demand-surcharge` `demand_rate`, `demand_unit` | `demand_charge`, the charge used, with its `rate` and `unit`. `unit` is now `kW` or `kVA`, where v1 had `$/kWh` |
+| `demand-windows` `windows` and `charges` | One list of windows in time order, each with its `start`, `end` and `demand_charge` |
 | `datetime`, `start` and `end` are given back as sent | Given back on the distributor's local clock, with its offset |
 | `/dnsps` `tariff_count` counts every version | Counts the tariffs in effect today. The list is ordered by code |
 | `/docs/demand-methodology` | Removed. Each charge states its method, and the documentation explains each one |
@@ -99,8 +105,8 @@ with the rules on dates, clocks and tariff versions at the top of the page.
 | GET | `/api/v2/tariffs/{dnsp}` | The tariffs in effect for a distributor |
 | GET | `/api/v2/tariffs/{dnsp}/{code}` | Every price of a tariff's version in effect, and when each applies |
 | GET | `/api/v2/tariffs/{dnsp}/{code}/history` | Every version of a tariff, newest first |
-| GET | `/api/v2/calculate/current-rate` | The prices that apply at a moment |
-| GET | `/api/v2/calculate/demand-surcharge` | What a peak demand costs for a month |
+| GET | `/api/v2/calculate/applied-tariff` | A tariff applied to one moment: the prices that apply then |
+| GET | `/api/v2/calculate/demand-cost` | An estimate of what a peak demand costs for a month |
 | GET | `/api/v2/calculate/demand-windows` | When demand is measured, over at most 31 days |
 
 ## Data Sources

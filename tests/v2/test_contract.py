@@ -42,9 +42,14 @@ def _examples():
                 yield f"{path} {parameter['name']}", parameter["schema"], parameter["example"]
             for status, response in operation["responses"].items():
                 body = _resolve(response)["content"]["application/json"]
-                assert body["examples"], f"{method} {path} {status} has no example"
-                for name, example in body["examples"].items():
-                    yield f"{path} {status} {name}", body["schema"], example["value"]
+                yield f"{path} {status}", body["schema"], body["example"]
+
+
+def test_examples_are_on_the_endpoints_only():
+    """One for each response, so the viewer shows it with no list to pick from."""
+    assert "examples" not in str(SPEC["paths"]) + str(SPEC["components"]["responses"])
+    for name, schema in SCHEMAS.items():
+        assert not {"example", "examples"} & schema.keys(), name
 
 
 def test_generated_files_are_current():
@@ -111,11 +116,11 @@ def test_every_example_is_valid(label, schema, value):
 
 
 def test_models_refuse_unknown_keys():
-    from app.v2.generated.models import Allowance
+    from app.v2.generated.models import ExportAllowance
 
-    Allowance(kwh=730, per="quarter", rollover="none")
+    ExportAllowance(kwh=730, per="quarter", rollover="none")
     with pytest.raises(ValidationError, match="extra"):
-        Allowance(kwh=730, per="quarter", rollover="none", kw=1)
+        ExportAllowance(kwh=730, per="quarter", rollover="none", kw=1)
 
 
 def test_models_read_the_examples_and_write_them_back():
@@ -149,3 +154,17 @@ def test_months_are_plain_integers():
     assert 11 in PriceWindow(**window, months=[11, 12]).months
     with pytest.raises(ValidationError):
         PriceWindow(**window, months=[13])
+
+
+def test_every_model_is_in_one_group():
+    """The documentation page heads the first model of each run of one `x-group`."""
+    groups = [schema.get("x-group") for schema in SCHEMAS.values()]
+    assert all(groups)
+    runs = [group for i, group in enumerate(groups) if i == 0 or groups[i - 1] != group]
+    assert len(runs) == len(set(runs)) == 6
+
+
+def test_every_model_link_names_a_model():
+    links = re.findall(r"\[(\w+)\]\(#model-(\w+)\)", str(SPEC))
+    assert links
+    assert {(text, name) for text, name in links if text != name or name not in SCHEMAS} == set()

@@ -41,7 +41,7 @@ class Distributor:
 
 def _row(tariff: Tariff) -> tuple:
     ends = tariff.effective_to and tariff.effective_to.isoformat()
-    charges = sorted(tariff.demand_charges, key=lambda c: (-c.rate, c.start or ""))
+    charges = sorted(tariff.demand_charges, key=lambda c: (-c.rate, c.windows[0].start or ""))
     body = tariff.model_copy(update={"demand_charges": charges})
     return tariff.dnsp, tariff.code, tariff.effective_from.isoformat(), ends, body.model_dump_json()
 

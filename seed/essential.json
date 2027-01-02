@@ -27,6 +27,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 1.4704,
+      "daily_metering_charge": null,
       "source_url": "https://www.essentialenergy.com.au/-/media/Project/EssentialEnergy/Website/Files/Our-Network/PriceListAndExplanatoryNotes2026-27.ashx",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
@@ -36,31 +37,38 @@
           "circuit": "general",
           "period": "peak",
           "rate": 0.17957,
-          "start": "07:00",
-          "end": "10:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
-        },
-        {
-          "circuit": "general",
-          "period": "peak",
-          "rate": 0.17957,
-          "start": "15:00",
-          "end": "22:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "07:00",
+              "end": "10:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            },
+            {
+              "start": "15:00",
+              "end": "22:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "off_peak",
           "rate": 0.06327,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -77,6 +85,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 1.4704,
+      "daily_metering_charge": null,
       "source_url": "https://www.essentialenergy.com.au/-/media/Project/EssentialEnergy/Website/Files/Our-Network/PriceListAndExplanatoryNotes2026-27.ashx",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
@@ -86,14 +95,20 @@
           "period": "peak",
           "rate": 5.1925,
           "unit": "kVA",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "month",
+          "measurement_method": "30min_avg",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
           "billed_months": null,
-          "start": "17:00",
-          "end": "20:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "months": null
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            }
+          ]
         }
       ],
       "rates": [
@@ -101,41 +116,53 @@
           "circuit": "general",
           "period": "peak",
           "rate": 0.1084,
-          "start": "17:00",
-          "end": "20:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "shoulder",
           "rate": 0.07371,
-          "start": "07:00",
-          "end": "17:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "months": null
-        },
-        {
-          "circuit": "general",
-          "period": "shoulder",
-          "rate": 0.07371,
-          "start": "20:00",
-          "end": "22:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "07:00",
+              "end": "17:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            },
+            {
+              "start": "20:00",
+              "end": "22:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "off_peak",
           "rate": 0.04381,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -152,6 +179,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.1338,
+      "daily_metering_charge": null,
       "source_url": "https://www.essentialenergy.com.au/-/media/Project/EssentialEnergy/Website/Files/Our-Network/PriceListAndExplanatoryNotes2026-27.ashx",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
@@ -161,11 +189,16 @@
           "circuit": "controlled_load",
           "period": "anytime",
           "rate": 0.03505,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -182,6 +215,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.1338,
+      "daily_metering_charge": null,
       "source_url": "https://www.essentialenergy.com.au/-/media/Project/EssentialEnergy/Website/Files/Our-Network/PriceListAndExplanatoryNotes2026-27.ashx",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
@@ -191,11 +225,16 @@
           "circuit": "controlled_load",
           "period": "anytime",
           "rate": 0.07001,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -212,6 +251,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 2.3784,
+      "daily_metering_charge": null,
       "source_url": "https://www.essentialenergy.com.au/-/media/Project/EssentialEnergy/Website/Files/Our-Network/PriceListAndExplanatoryNotes2026-27.ashx",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
@@ -221,31 +261,38 @@
           "circuit": "general",
           "period": "peak",
           "rate": 0.18974,
-          "start": "07:00",
-          "end": "10:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
-        },
-        {
-          "circuit": "general",
-          "period": "peak",
-          "rate": 0.18974,
-          "start": "15:00",
-          "end": "22:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "07:00",
+              "end": "10:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            },
+            {
+              "start": "15:00",
+              "end": "22:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "off_peak",
           "rate": 0.08599,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -262,6 +309,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 2.3784,
+      "daily_metering_charge": null,
       "source_url": "https://www.essentialenergy.com.au/-/media/Project/EssentialEnergy/Website/Files/Our-Network/PriceListAndExplanatoryNotes2026-27.ashx",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
@@ -271,14 +319,20 @@
           "period": "peak",
           "rate": 9.7035,
           "unit": "kVA",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "month",
+          "measurement_method": "30min_avg",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
           "billed_months": null,
-          "start": "17:00",
-          "end": "20:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "months": null
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            }
+          ]
         }
       ],
       "rates": [
@@ -286,41 +340,53 @@
           "circuit": "general",
           "period": "peak",
           "rate": 0.14632,
-          "start": "17:00",
-          "end": "20:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "shoulder",
           "rate": 0.1035,
-          "start": "07:00",
-          "end": "17:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "months": null
-        },
-        {
-          "circuit": "general",
-          "period": "shoulder",
-          "rate": 0.1035,
-          "start": "20:00",
-          "end": "22:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "07:00",
+              "end": "17:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            },
+            {
+              "start": "20:00",
+              "end": "22:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "off_peak",
           "rate": 0.06101,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -337,6 +403,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 22.3346,
+      "daily_metering_charge": null,
       "source_url": "https://www.essentialenergy.com.au/-/media/Project/EssentialEnergy/Website/Files/Our-Network/PriceListAndExplanatoryNotes2026-27.ashx",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
@@ -346,66 +413,72 @@
           "period": "peak",
           "rate": 12.039,
           "unit": "kVA",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "month",
+          "measurement_method": "30min_avg",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
           "billed_months": null,
-          "start": "17:00",
-          "end": "20:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "months": null
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            }
+          ]
         },
         {
           "period": "shoulder",
           "rate": 10.8924,
           "unit": "kVA",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "month",
+          "measurement_method": "30min_avg",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
           "billed_months": null,
-          "start": "07:00",
-          "end": "17:00",
-          "days": "weekdays",
-          "public_holidays": "calendar",
-          "months": null
-        },
-        {
-          "period": "shoulder",
-          "rate": 10.8924,
-          "unit": "kVA",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "month",
-          "billed_months": null,
-          "start": "20:00",
-          "end": "22:00",
-          "days": "weekdays",
-          "public_holidays": "calendar",
-          "months": null
-        },
-        {
-          "period": "off_peak",
-          "rate": 2.8541,
-          "unit": "kVA",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "month",
-          "billed_months": null,
-          "start": "22:00",
-          "end": "07:00",
-          "days": "weekdays",
-          "public_holidays": "calendar",
-          "months": null
+          "windows": [
+            {
+              "start": "07:00",
+              "end": "17:00",
+              "days": "weekdays",
+              "public_holidays": "calendar",
+              "months": null
+            },
+            {
+              "start": "20:00",
+              "end": "22:00",
+              "days": "weekdays",
+              "public_holidays": "calendar",
+              "months": null
+            }
+          ]
         },
         {
           "period": "off_peak",
           "rate": 2.8541,
           "unit": "kVA",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "month",
+          "measurement_method": "30min_avg",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
           "billed_months": null,
-          "start": null,
-          "end": null,
-          "days": "weekends",
-          "public_holidays": "calendar",
-          "months": null
+          "windows": [
+            {
+              "start": "22:00",
+              "end": "07:00",
+              "days": "weekdays",
+              "public_holidays": "calendar",
+              "months": null
+            },
+            {
+              "start": null,
+              "end": null,
+              "days": "weekends",
+              "public_holidays": "calendar",
+              "months": null
+            }
+          ]
         }
       ],
       "rates": [
@@ -413,41 +486,53 @@
           "circuit": "general",
           "period": "peak",
           "rate": 0.0702,
-          "start": "17:00",
-          "end": "20:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "shoulder",
           "rate": 0.05614,
-          "start": "07:00",
-          "end": "17:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "months": null
-        },
-        {
-          "circuit": "general",
-          "period": "shoulder",
-          "rate": 0.05614,
-          "start": "20:00",
-          "end": "22:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "07:00",
+              "end": "17:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            },
+            {
+              "start": "20:00",
+              "end": "22:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "off_peak",
           "rate": 0.03645,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -464,6 +549,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 27.4319,
+      "daily_metering_charge": null,
       "source_url": "https://www.essentialenergy.com.au/-/media/Project/EssentialEnergy/Website/Files/Our-Network/PriceListAndExplanatoryNotes2026-27.ashx",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
@@ -473,66 +559,72 @@
           "period": "peak",
           "rate": 11.5026,
           "unit": "kVA",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "month",
+          "measurement_method": "30min_avg",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
           "billed_months": null,
-          "start": "17:00",
-          "end": "20:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "months": null
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            }
+          ]
         },
         {
           "period": "shoulder",
           "rate": 10.4071,
           "unit": "kVA",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "month",
+          "measurement_method": "30min_avg",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
           "billed_months": null,
-          "start": "07:00",
-          "end": "17:00",
-          "days": "weekdays",
-          "public_holidays": "calendar",
-          "months": null
-        },
-        {
-          "period": "shoulder",
-          "rate": 10.4071,
-          "unit": "kVA",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "month",
-          "billed_months": null,
-          "start": "20:00",
-          "end": "22:00",
-          "days": "weekdays",
-          "public_holidays": "calendar",
-          "months": null
-        },
-        {
-          "period": "off_peak",
-          "rate": 3.1143,
-          "unit": "kVA",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "month",
-          "billed_months": null,
-          "start": "22:00",
-          "end": "07:00",
-          "days": "weekdays",
-          "public_holidays": "calendar",
-          "months": null
+          "windows": [
+            {
+              "start": "07:00",
+              "end": "17:00",
+              "days": "weekdays",
+              "public_holidays": "calendar",
+              "months": null
+            },
+            {
+              "start": "20:00",
+              "end": "22:00",
+              "days": "weekdays",
+              "public_holidays": "calendar",
+              "months": null
+            }
+          ]
         },
         {
           "period": "off_peak",
           "rate": 3.1143,
           "unit": "kVA",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "month",
+          "measurement_method": "30min_avg",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
           "billed_months": null,
-          "start": null,
-          "end": null,
-          "days": "weekends",
-          "public_holidays": "calendar",
-          "months": null
+          "windows": [
+            {
+              "start": "22:00",
+              "end": "07:00",
+              "days": "weekdays",
+              "public_holidays": "calendar",
+              "months": null
+            },
+            {
+              "start": null,
+              "end": null,
+              "days": "weekends",
+              "public_holidays": "calendar",
+              "months": null
+            }
+          ]
         }
       ],
       "rates": [
@@ -540,41 +632,53 @@
           "circuit": "general",
           "period": "peak",
           "rate": 0.05228,
-          "start": "17:00",
-          "end": "20:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "shoulder",
           "rate": 0.04224,
-          "start": "07:00",
-          "end": "17:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "months": null
-        },
-        {
-          "circuit": "general",
-          "period": "shoulder",
-          "rate": 0.04224,
-          "start": "20:00",
-          "end": "22:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "07:00",
+              "end": "17:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            },
+            {
+              "start": "20:00",
+              "end": "22:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "off_peak",
           "rate": 0.03472,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -591,6 +695,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 27.2302,
+      "daily_metering_charge": null,
       "source_url": "https://www.essentialenergy.com.au/-/media/Project/EssentialEnergy/Website/Files/Our-Network/PriceListAndExplanatoryNotes2026-27.ashx",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
@@ -600,66 +705,72 @@
           "period": "peak",
           "rate": 4.4388,
           "unit": "kVA",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "month",
+          "measurement_method": "30min_avg",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
           "billed_months": null,
-          "start": "17:00",
-          "end": "20:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "months": null
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            }
+          ]
         },
         {
           "period": "shoulder",
           "rate": 3.1645,
           "unit": "kVA",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "month",
+          "measurement_method": "30min_avg",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
           "billed_months": null,
-          "start": "07:00",
-          "end": "17:00",
-          "days": "weekdays",
-          "public_holidays": "calendar",
-          "months": null
-        },
-        {
-          "period": "shoulder",
-          "rate": 3.1645,
-          "unit": "kVA",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "month",
-          "billed_months": null,
-          "start": "20:00",
-          "end": "22:00",
-          "days": "weekdays",
-          "public_holidays": "calendar",
-          "months": null
-        },
-        {
-          "period": "off_peak",
-          "rate": 1.2614,
-          "unit": "kVA",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "month",
-          "billed_months": null,
-          "start": "22:00",
-          "end": "07:00",
-          "days": "weekdays",
-          "public_holidays": "calendar",
-          "months": null
+          "windows": [
+            {
+              "start": "07:00",
+              "end": "17:00",
+              "days": "weekdays",
+              "public_holidays": "calendar",
+              "months": null
+            },
+            {
+              "start": "20:00",
+              "end": "22:00",
+              "days": "weekdays",
+              "public_holidays": "calendar",
+              "months": null
+            }
+          ]
         },
         {
           "period": "off_peak",
           "rate": 1.2614,
           "unit": "kVA",
-          "measurement_method": "30min_max",
-          "peak_measured_over": "month",
+          "measurement_method": "30min_avg",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
           "billed_months": null,
-          "start": null,
-          "end": null,
-          "days": "weekends",
-          "public_holidays": "calendar",
-          "months": null
+          "windows": [
+            {
+              "start": "22:00",
+              "end": "07:00",
+              "days": "weekdays",
+              "public_holidays": "calendar",
+              "months": null
+            },
+            {
+              "start": null,
+              "end": null,
+              "days": "weekends",
+              "public_holidays": "calendar",
+              "months": null
+            }
+          ]
         }
       ],
       "rates": [
@@ -667,41 +778,53 @@
           "circuit": "general",
           "period": "peak",
           "rate": 0.06741,
-          "start": "17:00",
-          "end": "20:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "shoulder",
           "rate": 0.03979,
-          "start": "07:00",
-          "end": "17:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "months": null
-        },
-        {
-          "circuit": "general",
-          "period": "shoulder",
-          "rate": 0.03979,
-          "start": "20:00",
-          "end": "22:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "07:00",
+              "end": "17:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            },
+            {
+              "start": "20:00",
+              "end": "22:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "off_peak",
           "rate": 0.03296,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -718,6 +841,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 1.4704,
+      "daily_metering_charge": null,
       "source_url": "https://www.essentialenergy.com.au/-/media/Project/EssentialEnergy/Website/Files/Our-Network/PriceListAndExplanatoryNotes2026-27.ashx",
       "last_verified": "2027-01-01T00:00:00+11:00",
       "verified_by": "official_price_list",
@@ -728,11 +852,16 @@
           "circuit": "general",
           "period": "anytime",
           "rate": 0.14549,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -749,6 +878,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 1.4704,
+      "daily_metering_charge": null,
       "source_url": "https://www.essentialenergy.com.au/-/media/Project/EssentialEnergy/Website/Files/Our-Network/PriceListAndExplanatoryNotes2026-27.ashx",
       "last_verified": "2027-01-01T00:00:00+11:00",
       "verified_by": "official_price_list",
@@ -759,41 +889,53 @@
           "circuit": "general",
           "period": "peak",
           "rate": 0.20905,
-          "start": "17:00",
-          "end": "20:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "20:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "shoulder",
           "rate": 0.15167,
-          "start": "07:00",
-          "end": "17:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "months": null
-        },
-        {
-          "circuit": "general",
-          "period": "shoulder",
-          "rate": 0.15167,
-          "start": "20:00",
-          "end": "22:00",
-          "days": "weekdays",
-          "public_holidays": "included",
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "07:00",
+              "end": "17:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            },
+            {
+              "start": "20:00",
+              "end": "22:00",
+              "days": "weekdays",
+              "public_holidays": "included",
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "off_peak",
           "rate": 0.06349,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -810,6 +952,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.0,
+      "daily_metering_charge": null,
       "source_url": "https://www.essentialenergy.com.au/-/media/Project/EssentialEnergy/Website/Files/Our-Network/PriceListAndExplanatoryNotes2026-27.ashx",
       "last_verified": "2027-01-01T00:00:00+11:00",
       "verified_by": "official_price_list",
@@ -818,28 +961,36 @@
       "rates": [],
       "exports": [
         {
-          "kind": "credit",
+          "export_type": "credit",
           "rate": 0.11721,
           "allowance": null,
-          "start": "17:00",
-          "end": "20:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "20:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         },
         {
-          "kind": "charge",
+          "export_type": "charge",
           "rate": 0.00828,
           "allowance": {
             "kwh": 7.5,
             "per": "day",
             "rollover": "billing_period"
           },
-          "start": "10:00",
-          "end": "15:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "windows": [
+            {
+              "start": "10:00",
+              "end": "15:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ]
     }

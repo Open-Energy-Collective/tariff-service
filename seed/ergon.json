@@ -27,6 +27,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 2.204,
+      "daily_metering_charge": null,
       "source_url": "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs",
       "last_verified": "2027-01-01T00:00:00+10:00",
       "verified_by": "official_price_list",
@@ -37,11 +38,16 @@
           "circuit": "general",
           "period": "anytime",
           "rate": 0.08415,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -58,6 +64,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 9.268,
+      "daily_metering_charge": null,
       "source_url": "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs",
       "last_verified": "2027-01-01T00:00:00+10:00",
       "verified_by": "official_price_list",
@@ -68,11 +75,16 @@
           "circuit": "general",
           "period": "anytime",
           "rate": 0.08415,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -89,6 +101,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 2.263,
+      "daily_metering_charge": null,
       "source_url": "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs",
       "last_verified": "2027-01-01T00:00:00+10:00",
       "verified_by": "official_price_list",
@@ -99,11 +112,16 @@
           "circuit": "general",
           "period": "anytime",
           "rate": 0.07623,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -120,6 +138,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 1.846,
+      "daily_metering_charge": null,
       "source_url": "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs",
       "last_verified": "2027-01-01T00:00:00+10:00",
       "verified_by": "official_price_list",
@@ -130,31 +149,46 @@
           "circuit": "general",
           "period": "peak",
           "rate": 0.18387,
-          "start": "16:00",
-          "end": "21:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "16:00",
+              "end": "21:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "off_peak",
           "rate": 0.00277,
-          "start": "11:00",
-          "end": "16:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "11:00",
+              "end": "16:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "shoulder",
           "rate": 0.04923,
-          "start": "21:00",
-          "end": "11:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "21:00",
+              "end": "11:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -171,6 +205,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 7.58,
+      "daily_metering_charge": null,
       "source_url": "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs",
       "last_verified": "2027-01-01T00:00:00+10:00",
       "verified_by": "official_price_list",
@@ -181,31 +216,46 @@
           "circuit": "general",
           "period": "peak",
           "rate": 0.18387,
-          "start": "16:00",
-          "end": "21:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "16:00",
+              "end": "21:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "off_peak",
           "rate": 0.00277,
-          "start": "11:00",
-          "end": "16:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "11:00",
+              "end": "16:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "shoulder",
           "rate": 0.04923,
-          "start": "21:00",
-          "end": "11:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "21:00",
+              "end": "11:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -222,6 +272,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 1.859,
+      "daily_metering_charge": null,
       "source_url": "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs",
       "last_verified": "2027-01-01T00:00:00+10:00",
       "verified_by": "official_price_list",
@@ -232,31 +283,46 @@
           "circuit": "general",
           "period": "peak",
           "rate": 0.17447,
-          "start": "16:00",
-          "end": "21:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "16:00",
+              "end": "21:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "off_peak",
           "rate": 0.00277,
-          "start": "11:00",
-          "end": "16:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "11:00",
+              "end": "16:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "shoulder",
           "rate": 0.03983,
-          "start": "21:00",
-          "end": "11:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "21:00",
+              "end": "11:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -273,6 +339,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 1.719,
+      "daily_metering_charge": null,
       "source_url": "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs",
       "last_verified": "2027-01-01T00:00:00+10:00",
       "verified_by": "official_price_list",
@@ -283,13 +350,19 @@
           "rate": 7.0,
           "unit": "kW",
           "measurement_method": "30min_avg",
-          "peak_measured_over": "month",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
           "billed_months": null,
-          "start": "16:00",
-          "end": "21:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "windows": [
+            {
+              "start": "16:00",
+              "end": "21:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "rates": [
@@ -297,31 +370,46 @@
           "circuit": "general",
           "period": "peak",
           "rate": 0.01387,
-          "start": "16:00",
-          "end": "21:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "16:00",
+              "end": "21:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "off_peak",
           "rate": 0.00277,
-          "start": "11:00",
-          "end": "16:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "11:00",
+              "end": "16:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "shoulder",
           "rate": 0.04923,
-          "start": "21:00",
-          "end": "11:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "21:00",
+              "end": "11:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -338,6 +426,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 6.884,
+      "daily_metering_charge": null,
       "source_url": "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs",
       "last_verified": "2027-01-01T00:00:00+10:00",
       "verified_by": "official_price_list",
@@ -348,13 +437,19 @@
           "rate": 7.0,
           "unit": "kW",
           "measurement_method": "30min_avg",
-          "peak_measured_over": "month",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
           "billed_months": null,
-          "start": "16:00",
-          "end": "21:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "windows": [
+            {
+              "start": "16:00",
+              "end": "21:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "rates": [
@@ -362,31 +457,46 @@
           "circuit": "general",
           "period": "peak",
           "rate": 0.01387,
-          "start": "16:00",
-          "end": "21:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "16:00",
+              "end": "21:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "off_peak",
           "rate": 0.00277,
-          "start": "11:00",
-          "end": "16:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "11:00",
+              "end": "16:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "shoulder",
           "rate": 0.04923,
-          "start": "21:00",
-          "end": "11:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "21:00",
+              "end": "11:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -403,6 +513,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 1.677,
+      "daily_metering_charge": null,
       "source_url": "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs",
       "last_verified": "2027-01-01T00:00:00+10:00",
       "verified_by": "official_price_list",
@@ -413,13 +524,19 @@
           "rate": 7.0,
           "unit": "kW",
           "measurement_method": "30min_avg",
-          "peak_measured_over": "month",
+          "billed_peak": "month",
+          "above": null,
+          "minimum": null,
           "billed_months": null,
-          "start": "16:00",
-          "end": "21:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "windows": [
+            {
+              "start": "16:00",
+              "end": "21:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "rates": [
@@ -427,31 +544,46 @@
           "circuit": "general",
           "period": "peak",
           "rate": 0.00447,
-          "start": "16:00",
-          "end": "21:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "16:00",
+              "end": "21:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "off_peak",
           "rate": 0.00277,
-          "start": "11:00",
-          "end": "16:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "11:00",
+              "end": "16:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         },
         {
           "circuit": "general",
           "period": "shoulder",
           "rate": 0.03983,
-          "start": "21:00",
-          "end": "11:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": "21:00",
+              "end": "11:00",
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -468,6 +600,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.0,
+      "daily_metering_charge": null,
       "source_url": "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs",
       "last_verified": "2027-01-01T00:00:00+10:00",
       "verified_by": "official_price_list",
@@ -478,11 +611,16 @@
           "circuit": "controlled_load",
           "period": "anytime",
           "rate": 0.02512,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -499,6 +637,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.0,
+      "daily_metering_charge": null,
       "source_url": "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs",
       "last_verified": "2027-01-01T00:00:00+10:00",
       "verified_by": "official_price_list",
@@ -509,11 +648,16 @@
           "circuit": "controlled_load",
           "period": "anytime",
           "rate": 0.02512,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -530,6 +674,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.0,
+      "daily_metering_charge": null,
       "source_url": "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs",
       "last_verified": "2027-01-01T00:00:00+10:00",
       "verified_by": "official_price_list",
@@ -540,11 +685,16 @@
           "circuit": "controlled_load",
           "period": "anytime",
           "rate": 0.02512,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -561,6 +711,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.0,
+      "daily_metering_charge": null,
       "source_url": "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs",
       "last_verified": "2027-01-01T00:00:00+10:00",
       "verified_by": "official_price_list",
@@ -571,11 +722,16 @@
           "circuit": "controlled_load",
           "period": "anytime",
           "rate": 0.02512,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -592,6 +748,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.0,
+      "daily_metering_charge": null,
       "source_url": "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs",
       "last_verified": "2027-01-01T00:00:00+10:00",
       "verified_by": "official_price_list",
@@ -602,11 +759,16 @@
           "circuit": "controlled_load",
           "period": "anytime",
           "rate": 0.02512,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []
@@ -623,6 +785,7 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.0,
+      "daily_metering_charge": null,
       "source_url": "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs",
       "last_verified": "2027-01-01T00:00:00+10:00",
       "verified_by": "official_price_list",
@@ -633,11 +796,16 @@
           "circuit": "controlled_load",
           "period": "anytime",
           "rate": 0.02512,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "block": null,
+          "windows": [
+            {
+              "start": null,
+              "end": null,
+              "days": "all",
+              "public_holidays": null,
+              "months": null
+            }
+          ]
         }
       ],
       "exports": []

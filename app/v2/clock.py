@@ -1,5 +1,6 @@
 """When a price applies: the clock a tariff is written on, and its windows on that clock."""
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
@@ -141,6 +142,11 @@ def applies(window: PriceWindow, clock: Clock, instant: datetime) -> bool:
         return False
     now = wall.time()
     return any(start <= now and (end is None or now < end) for start, end in times(window))
+
+
+def any_applies(windows: Iterable[PriceWindow], clock: Clock, instant: datetime) -> bool:
+    """Whether a price with these windows applies at `instant`."""
+    return any(applies(window, clock, instant) for window in windows)
 
 
 def spans_on(window: PriceWindow, clock: Clock, day: date) -> list[Span]:
