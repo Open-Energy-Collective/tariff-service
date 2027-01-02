@@ -5,12 +5,10 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "data"
-VERSION = (BASE_DIR / "VERSION").read_text(encoding="utf-8").strip()
+DB_PATH = DATA_DIR / "tariffs.db"
 
-# Databases, built by seed/build_db.py
-V1_DB_PATH = DATA_DIR / "v1.db"
-V1_DATABASE_URL = os.getenv("V1_DATABASE_URL", f"sqlite:///{V1_DB_PATH}")
-V2_DB_PATH = DATA_DIR / "v2.db"
+# Database
+DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{DB_PATH}")
 
 # Auth
 JWT_SECRET = os.getenv("JWT_SECRET", "dev-secret-change-me")
