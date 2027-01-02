@@ -33,7 +33,8 @@ To move a client to v2:
 | `peak_period` | `billed_peak` |
 | `period` `block_1`, `block_2` | `period` `anytime`, with the size of the block in `block` |
 | Not given | `version`, the number of a tariff's version, counted from 1 |
-| `daily_supply_charge`, with metering for some tariffs | `daily_supply_charge` never includes metering. `daily_metering_charge` holds it, null when not known |
+| `daily_supply_charge`, with metering for some tariffs | `daily_supply_charge` never includes metering. Add `daily_metering_charge` for the whole daily charge. It is null where it depends on the meter |
+| `measurement_method` `30min_max` | `30min_avg`, which is what it meant, or `monthly_peak` where the price list names no interval. To record a peak in kW, average each 30 minutes: its kWh × 2 |
 | `/calculate/current-rate` | `/calculate/applied-tariff` |
 | `tariff`, in the query and responses of `/calculate` endpoints | `code` |
 | `demand`, a rate's `season`, and `unit` in `current-rate` | Removed. Read `demand_charges` and the `months` of each window. Rates are in $/kWh |
@@ -78,7 +79,7 @@ a published price. The counts above are the tariffs seeded, not all that a DNSP 
 | Small business | Seeded for Ausgrid, Endeavour Energy, Energex and Power and Water. In part, or not yet, for the others ([#148](https://github.com/Open-Energy-Collective/tariff-service/issues/148)) |
 | Large business, high voltage, storage, unmetered supply and street lighting | Out of scope. Some large business and high voltage tariffs are seeded and stay |
 | Trial tariffs, and tariffs with dynamic or event prices | Out of scope. Energex 96200 is seeded and stays |
-| Evoenergy codes that exclude metering (such as 018, the pair of 017) | Waiting on how metering is held ([#113](https://github.com/Open-Energy-Collective/tariff-service/issues/113)). The rates and windows are those of the seeded code |
+| Evoenergy codes that exclude metering (such as 018, the pair of 017) | Not seeded. Each is the seeded code with no metering charge: leave out `daily_metering_charge` |
 | Codes with no published price | Not seeded until a price is published |
 
 TasNetworks is not seeded yet ([#107](https://github.com/Open-Energy-Collective/tariff-service/issues/107)).
@@ -90,7 +91,7 @@ returns 404. [DATA_SOURCES.md](DATA_SOURCES.md) gives the detail under each DNSP
 
 | DNSP | Code | Limitation |
 |------|------|------------|
-| Essential Energy | BLNT3AU | Closed tariff on basic meters, whose windows follow Summer Time dates, not daylight saving. Not modelled |
+| Essential Energy | BLNT3AU | Not seeded yet. Closed tariff on basic meters, whose windows follow Summer Time dates. `time_basis` `summer_time` can hold it |
 | Essential Energy | BLNE23AU | No price in the price list |
 | Essential Energy | BLNE24AU | Closed Queensland Government solar rebate, not a network price |
 

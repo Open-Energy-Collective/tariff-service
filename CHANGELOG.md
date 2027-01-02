@@ -11,19 +11,36 @@ that date (see `tariff-service@2486cff:.agent/status.md`'s 2026-08-11 entry).
 - `/api/v2`, with one shape for every price. Each rate, demand charge and export price has a list of
   `windows` that say when it applies, by `start`, `end`, `days`, `public_holidays` and `months`. The
   README lists what changed from v1.
+- `daily_metering_charge`, the fixed charge for the meter, on every v2 tariff. It is null where it
+  depends on the kind of meter: AusNet Services, CitiPower, Jemena, Power and Water, Powercor and
+  United Energy.
+- `version` on every v2 tariff, in the list and the detail. It starts at 1, and each new version of a
+  tariff adds 1.
+- `block` on a rate priced by consumption block, with where the block starts and stops.
+  `applied-tariff` gives every block: Endeavour Energy N90 and Evoenergy 020 and 030. v1's
+  `current-rate` gives `none`.
 - `/api/v2/calculate/applied-tariff` replaces v1's `current-rate`, and `/api/v2/calculate/demand-cost`
   replaces `demand-surcharge`. `demand-cost` takes an optional `date`, since some demand charges
   change through the year.
+- The model holds tariffs it could not before: a minimum demand, demand above a threshold, a peak
+  billed each day, the average of the four highest days, and meters on Summer Time dates. None is
+  seeded yet.
+- A tariff can be withdrawn. It leaves the lists on its `effective_to`, and keeps its history.
 - An API contract, `docs/spec/openapi.yaml`, with every term explained, 14 enums in place of free
   text, and examples. The models are generated from it, and https://api.openenergy.org.au/docs
   shows it.
 - Three tariffs, on v2 only: Endeavour Energy N61 (Prosumer), with two seasonal export credits and
   an export charge, and AusNet Services NEE19 and NAST17, which price a household circuit and a
   dedicated circuit under one code.
-- `version` on every v2 tariff, in the list and the detail. It starts at 1, and each new version of a
-  tariff adds 1.
-- `applied-tariff` gives both blocks of a tariff priced by consumption block: Endeavour Energy
-  N90 and Evoenergy 020 and 030. v1's `current-rate` gives `none`.
+
+### Changed
+- On v2, `daily_supply_charge` never includes metering. v1's does for 38 tariffs of Endeavour
+  Energy, Energex, Ergon Energy and Essential Energy. Add `daily_metering_charge` for the whole
+  daily charge.
+- On v2, 27 demand tariffs that v1 labels `30min_max` are `30min_avg`. The prices are the same. The
+  distributors charge on the average of each 30 minutes, not on the highest moment in it, so a peak
+  recorded as an instantaneous reading is too high. Power and Water T5 and T6 are `monthly_peak`:
+  their price list names no interval.
 
 ### Deprecated
 - `/api/v1` will be switched off on **30 January 2027**. Until then it serves the 143 tariffs of

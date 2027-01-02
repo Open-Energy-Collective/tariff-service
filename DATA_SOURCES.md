@@ -20,8 +20,8 @@ price is not seeded. Trial tariffs and tariffs with dynamic or event prices are 
 Energex 96200 is seeded and stays. Evoenergy's second code of each pair
 is not seeded: it is the same tariff with no metering charge.
 
-Small business tariffs in scope and not seeded yet are listed in [#148](https://github.com/Open-Energy-Collective/tariff-service/issues/148). In-scope codes the model
-cannot hold are under Known limitations in each DNSP's section.
+Small business tariffs in scope and not seeded yet are listed in [#148](https://github.com/Open-Energy-Collective/tariff-service/issues/148). In-scope codes that
+are not served are under Known limitations in each DNSP's section.
 
 ## Ausgrid (NSW)
 
@@ -165,7 +165,7 @@ Known limitations, codes not served by the API:
 
 | Code | Name | Why it is not seeded |
 |------|------|----------------------|
-| BLNT3AU | LV Residential ToU - Basic meter (closed) | Its windows follow the price list's Summer Time, last Sunday in October to last Sunday in March. `time_basis` has only local time and standard time, so the windows would be an hour out for a few weeks a year |
+| BLNT3AU | LV Residential ToU - Basic meter (closed) | Its windows follow the price list's Summer Time, last Sunday in October to last Sunday in March. `time_basis` `summer_time` holds it from `0.15.0`, and it is not seeded yet |
 | BLNE23AU | Residential Anytime Export | The price list names it with no price |
 | BLNE24AU | QLD Government Solar Bonus Scheme (closed) | A Queensland Government rebate of $0.44/kWh for eligible residential customers, not a network price |
 
