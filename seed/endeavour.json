@@ -27,11 +27,12 @@
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 0.70192,
-      "daily_metering_charge": null,
+      "daily_supply_charge": 0.6655,
+      "daily_metering_charge": 0.03642,
       "source_url": "https://www.endeavourenergy.com.au/about/corporate-information/how-were-regulated/information-for-retailers",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
+      "notes": "Metering: 0.03642 $/day, knowledge/documents/aer/2026-12-23-consolidated-stakeholder-report-2026-27 (sheet Metering, 13.293665 $/year / 365). The price list's daily charge includes it, and daily_supply_charge leaves it out.",
       "demand_charges": [],
       "rates": [
         {
@@ -64,11 +65,12 @@
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 0.70192,
-      "daily_metering_charge": null,
+      "daily_supply_charge": 0.6655,
+      "daily_metering_charge": 0.03642,
       "source_url": "https://www.endeavourenergy.com.au/about/corporate-information/how-were-regulated/information-for-retailers",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
+      "notes": "Metering: 0.03642 $/day, knowledge/documents/aer/2026-12-23-consolidated-stakeholder-report-2026-27 (sheet Metering, 13.293665 $/year / 365). The price list's daily charge includes it, and daily_supply_charge leaves it out.",
       "demand_charges": [],
       "rates": [
         {
@@ -160,12 +162,12 @@
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 0.70192,
-      "daily_metering_charge": null,
+      "daily_supply_charge": 0.6655,
+      "daily_metering_charge": 0.03642,
       "source_url": "https://www.endeavourenergy.com.au/about/corporate-information/how-were-regulated/information-for-retailers",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
-      "notes": "Demand checked 2026-11-10 against knowledge/documents/endeavour-energy/2026-10-21-network-price-list-2026-27 (Table 1a, s 5.3, 6.1, 6.2): 18.18 c/kW/day high season (November to March) and 9.27 c/kW/day low season (April to October), x 30 / 100, on the highest 30-minute demand in the 16:00-20:00 business-day peak. NSW gazetted public holidays are non-business days.",
+      "notes": "Demand checked 2026-11-10 against knowledge/documents/endeavour-energy/2026-10-21-network-price-list-2026-27 (Table 1a, s 5.3, 6.1, 6.2): 18.18 c/kW/day high season (November to March) and 9.27 c/kW/day low season (April to October), x 30 / 100, on the highest 30-minute demand in the 16:00-20:00 business-day peak. NSW gazetted public holidays are non-business days. Metering: 0.03642 $/day, knowledge/documents/aer/2026-12-23-consolidated-stakeholder-report-2026-27 (sheet Metering, 13.293665 $/year / 365). The price list's daily charge includes it, and daily_supply_charge leaves it out.",
       "demand_charges": [
         {
           "period": "peak",
@@ -266,12 +268,12 @@
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 0.70192,
-      "daily_metering_charge": null,
+      "daily_supply_charge": 0.6655,
+      "daily_metering_charge": 0.03642,
       "source_url": "https://www.endeavourenergy.com.au/about/corporate-information/how-were-regulated/information-for-retailers",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
-      "notes": "Demand checked 2026-11-10 against knowledge/documents/endeavour-energy/2026-10-21-network-price-list-2026-27 (Table 1a, s 5.3, 6.1, 6.2): 16.36 c/kW/day high season (November to March) and 8.34 c/kW/day low season (April to October), x 30 / 100, on the highest 30-minute demand in the 16:00-20:00 business-day peak. NSW gazetted public holidays are non-business days.",
+      "notes": "Demand checked 2026-11-10 against knowledge/documents/endeavour-energy/2026-10-21-network-price-list-2026-27 (Table 1a, s 5.3, 6.1, 6.2): 16.36 c/kW/day high season (November to March) and 8.34 c/kW/day low season (April to October), x 30 / 100, on the highest 30-minute demand in the 16:00-20:00 business-day peak. NSW gazetted public holidays are non-business days. Metering: 0.03642 $/day, knowledge/documents/aer/2026-12-23-consolidated-stakeholder-report-2026-27 (sheet Metering, 13.293665 $/year / 365). The price list's daily charge includes it, and daily_supply_charge leaves it out.",
       "demand_charges": [
         {
           "period": "peak",
@@ -373,11 +375,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.0,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0,
       "source_url": "https://www.endeavourenergy.com.au/about/corporate-information/how-were-regulated/information-for-retailers",
       "last_verified": "2027-01-01T00:00:00+11:00",
       "verified_by": "official_price_list",
-      "notes": "Optional secondary tariff beside N71, N72 or N73, or N91, N92 or N93 for general supply. Export rewards 11.7131 and 3.4702 c/kWh in the Peak period of the high and low season, and a 1.86 c/kWh charge on Solar Soak exports. Free block: the price table gives 730 kWh a quarter, which is seeded, and the text gives 2,920 kWh a year (2,928 in a leap year). Checked against knowledge/documents/endeavour-energy/2026-10-21-network-price-list-2026-27.md.",
+      "notes": "Optional secondary tariff beside N71, N72 or N73, or N91, N92 or N93 for general supply. Export rewards 11.7131 and 3.4702 c/kWh in the Peak period of the high and low season, and a 1.86 c/kWh charge on Solar Soak exports. Free block: the price table gives 730 kWh a quarter, which is seeded, and the text gives 2,920 kWh a year (2,928 in a leap year). Checked against knowledge/documents/endeavour-energy/2026-10-21-network-price-list-2026-27.md. Metering: 0, none for this code in knowledge/documents/aer/2026-12-23-consolidated-stakeholder-report-2026-27 (sheet Metering).",
       "demand_charges": [],
       "rates": [],
       "exports": [
@@ -455,11 +457,12 @@
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 0.11872,
-      "daily_metering_charge": null,
+      "daily_supply_charge": 0.0823,
+      "daily_metering_charge": 0.03642,
       "source_url": "https://www.endeavourenergy.com.au/about/corporate-information/how-were-regulated/information-for-retailers",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
+      "notes": "Metering: 0.03642 $/day, knowledge/documents/aer/2026-12-23-consolidated-stakeholder-report-2026-27 (sheet Metering, 13.293665 $/year / 365). The price list's daily charge includes it, and daily_supply_charge leaves it out.",
       "demand_charges": [],
       "rates": [
         {
@@ -492,11 +495,12 @@
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 0.11872,
-      "daily_metering_charge": null,
+      "daily_supply_charge": 0.0823,
+      "daily_metering_charge": 0.03642,
       "source_url": "https://www.endeavourenergy.com.au/about/corporate-information/how-were-regulated/information-for-retailers",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
+      "notes": "Metering: 0.03642 $/day, knowledge/documents/aer/2026-12-23-consolidated-stakeholder-report-2026-27 (sheet Metering, 13.293665 $/year / 365). The price list's daily charge includes it, and daily_supply_charge leaves it out.",
       "demand_charges": [],
       "rates": [
         {
@@ -529,11 +533,12 @@
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 0.98882,
-      "daily_metering_charge": null,
+      "daily_supply_charge": 0.9524,
+      "daily_metering_charge": 0.03642,
       "source_url": "https://www.endeavourenergy.com.au/about/corporate-information/how-were-regulated/information-for-retailers",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
+      "notes": "Metering: 0.03642 $/day, knowledge/documents/aer/2026-12-23-consolidated-stakeholder-report-2026-27 (sheet Metering, 13.293665 $/year / 365). The price list's daily charge includes it, and daily_supply_charge leaves it out.",
       "demand_charges": [],
       "rates": [
         {
@@ -589,11 +594,12 @@
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 0.98882,
-      "daily_metering_charge": null,
+      "daily_supply_charge": 0.9524,
+      "daily_metering_charge": 0.03642,
       "source_url": "https://www.endeavourenergy.com.au/about/corporate-information/how-were-regulated/information-for-retailers",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
+      "notes": "Metering: 0.03642 $/day, knowledge/documents/aer/2026-12-23-consolidated-stakeholder-report-2026-27 (sheet Metering, 13.293665 $/year / 365). The price list's daily charge includes it, and daily_supply_charge leaves it out.",
       "demand_charges": [],
       "rates": [
         {
@@ -685,12 +691,12 @@
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 0.98882,
-      "daily_metering_charge": null,
+      "daily_supply_charge": 0.9524,
+      "daily_metering_charge": 0.03642,
       "source_url": "https://www.endeavourenergy.com.au/about/corporate-information/how-were-regulated/information-for-retailers",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
-      "notes": "Demand checked 2026-11-10 against knowledge/documents/endeavour-energy/2026-10-21-network-price-list-2026-27 (Table 1a, s 5.3, 6.1, 6.2): 24.18 c/kW/day high season (November to March) and 11.92 c/kW/day low season (April to October), x 30 / 100, on the highest 30-minute demand in the 16:00-20:00 business-day peak. NSW gazetted public holidays are non-business days.",
+      "notes": "Demand checked 2026-11-10 against knowledge/documents/endeavour-energy/2026-10-21-network-price-list-2026-27 (Table 1a, s 5.3, 6.1, 6.2): 24.18 c/kW/day high season (November to March) and 11.92 c/kW/day low season (April to October), x 30 / 100, on the highest 30-minute demand in the 16:00-20:00 business-day peak. NSW gazetted public holidays are non-business days. Metering: 0.03642 $/day, knowledge/documents/aer/2026-12-23-consolidated-stakeholder-report-2026-27 (sheet Metering, 13.293665 $/year / 365). The price list's daily charge includes it, and daily_supply_charge leaves it out.",
       "demand_charges": [
         {
           "period": "peak",
@@ -791,12 +797,12 @@
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 0.98882,
-      "daily_metering_charge": null,
+      "daily_supply_charge": 0.9524,
+      "daily_metering_charge": 0.03642,
       "source_url": "https://www.endeavourenergy.com.au/about/corporate-information/how-were-regulated/information-for-retailers",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
-      "notes": "Demand checked 2026-11-10 against knowledge/documents/endeavour-energy/2026-10-21-network-price-list-2026-27 (Table 1a, s 5.3, 6.1, 6.2): 21.76 c/kW/day high season (November to March) and 10.73 c/kW/day low season (April to October), x 30 / 100, on the highest 30-minute demand in the 16:00-20:00 business-day peak. NSW gazetted public holidays are non-business days.",
+      "notes": "Demand checked 2026-11-10 against knowledge/documents/endeavour-energy/2026-10-21-network-price-list-2026-27 (Table 1a, s 5.3, 6.1, 6.2): 21.76 c/kW/day high season (November to March) and 10.73 c/kW/day low season (April to October), x 30 / 100, on the highest 30-minute demand in the 16:00-20:00 business-day peak. NSW gazetted public holidays are non-business days. Metering: 0.03642 $/day, knowledge/documents/aer/2026-12-23-consolidated-stakeholder-report-2026-27 (sheet Metering, 13.293665 $/year / 365). The price list's daily charge includes it, and daily_supply_charge leaves it out.",
       "demand_charges": [
         {
           "period": "peak",
@@ -898,11 +904,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 24.14,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0,
       "source_url": "https://www.endeavourenergy.com.au/about/corporate-information/how-were-regulated/information-for-retailers",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
-      "notes": "Demand checked 2026-11-10 against knowledge/documents/endeavour-energy/2026-10-21-network-price-list-2026-27 (Table 1a, s 5.3, 6.1, 6.2): 53.11 c/kVA/day high season (November to March) and 48.33 c/kVA/day low season (April to October), x 30 / 100, on the highest 30-minute demand in the 16:00-20:00 business-day peak. NSW gazetted public holidays are non-business days.",
+      "notes": "Demand checked 2026-11-10 against knowledge/documents/endeavour-energy/2026-10-21-network-price-list-2026-27 (Table 1a, s 5.3, 6.1, 6.2): 53.11 c/kVA/day high season (November to March) and 48.33 c/kVA/day low season (April to October), x 30 / 100, on the highest 30-minute demand in the 16:00-20:00 business-day peak. NSW gazetted public holidays are non-business days. Metering: 0, none for this code in knowledge/documents/aer/2026-12-23-consolidated-stakeholder-report-2026-27 (sheet Metering).",
       "demand_charges": [
         {
           "period": "peak",
@@ -1033,11 +1039,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 84.65,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0,
       "source_url": "https://www.endeavourenergy.com.au/about/corporate-information/how-were-regulated/information-for-retailers",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
-      "notes": "Demand checked 2026-11-10 against knowledge/documents/endeavour-energy/2026-10-21-network-price-list-2026-27 (Table 1a, s 5.3, 6.1, 6.2): 41.96 c/kVA/day high season (November to March) and 41.40 c/kVA/day low season (April to October), x 30 / 100, on the highest 30-minute demand in the 16:00-20:00 business-day peak. NSW gazetted public holidays are non-business days.",
+      "notes": "Demand checked 2026-11-10 against knowledge/documents/endeavour-energy/2026-10-21-network-price-list-2026-27 (Table 1a, s 5.3, 6.1, 6.2): 41.96 c/kVA/day high season (November to March) and 41.40 c/kVA/day low season (April to October), x 30 / 100, on the highest 30-minute demand in the 16:00-20:00 business-day peak. NSW gazetted public holidays are non-business days. Metering: 0, none for this code in knowledge/documents/aer/2026-12-23-consolidated-stakeholder-report-2026-27 (sheet Metering).",
       "demand_charges": [
         {
           "period": "peak",
@@ -1168,11 +1174,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 136.77,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0,
       "source_url": "https://www.endeavourenergy.com.au/about/corporate-information/how-were-regulated/information-for-retailers",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
-      "notes": "Demand checked 2026-11-10 against knowledge/documents/endeavour-energy/2026-10-21-network-price-list-2026-27 (Table 1a, s 5.3, 6.1, 6.2): 37.40 c/kVA/day high season (November to March) and 36.87 c/kVA/day low season (April to October), x 30 / 100, on the highest 30-minute demand in the 16:00-20:00 business-day peak. NSW gazetted public holidays are non-business days.",
+      "notes": "Demand checked 2026-11-10 against knowledge/documents/endeavour-energy/2026-10-21-network-price-list-2026-27 (Table 1a, s 5.3, 6.1, 6.2): 37.40 c/kVA/day high season (November to March) and 36.87 c/kVA/day low season (April to October), x 30 / 100, on the highest 30-minute demand in the 16:00-20:00 business-day peak. NSW gazetted public holidays are non-business days. Metering: 0, none for this code in knowledge/documents/aer/2026-12-23-consolidated-stakeholder-report-2026-27 (sheet Metering).",
       "demand_charges": [
         {
           "period": "peak",
@@ -1303,10 +1309,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.0,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0,
       "source_url": "https://www.endeavourenergy.com.au/about/corporate-information/how-were-regulated/information-for-retailers",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
+      "notes": "Metering: 0, none for this code in knowledge/documents/aer/2026-12-23-consolidated-stakeholder-report-2026-27 (sheet Metering).",
       "demand_charges": [],
       "rates": [
         {

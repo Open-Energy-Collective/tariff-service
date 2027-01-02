@@ -17,8 +17,8 @@ In scope: every residential, controlled load and small business tariff with a pu
 Out of scope: large business, high voltage, storage, unmetered supply and street lighting. Some
 large business and high voltage tariffs are seeded and stay. A code the source lists without a
 price is not seeded. Trial tariffs and tariffs with dynamic or event prices are out of scope;
-Energex 96200 is seeded and stays. Evoenergy's second code of each pair, which excludes metering,
-waits on [#113](https://github.com/Open-Energy-Collective/tariff-service/issues/113).
+Energex 96200 is seeded and stays. Evoenergy's second code of each pair
+is not seeded: it is the same tariff with no metering charge.
 
 Small business tariffs in scope and not seeded yet are listed in [#148](https://github.com/Open-Energy-Collective/tariff-service/issues/148). In-scope codes the model
 cannot hold are under Known limitations in each DNSP's section.
@@ -70,10 +70,10 @@ Seasonal peak pricing, no shoulder:
 - **Peak**: 15:00-21:00 in the high season, every day for residential tariffs and working weekdays for small business
 - **High season**: November to March and June to August. April, May, September and October are all off-peak
 - **Off-peak**: all other times
-- **Demand window** (EA111, EA116, EA251, EA256): the peak window, high season only. Monthly maximum demand in any half-hour interval in the window (ES7 section 3.7.2), seeded as `30min_max`
+- **Demand window** (EA111, EA116, EA251, EA256): the peak window, high season only. Monthly maximum demand in any half-hour interval in the window (ES7 section 3.7.2)
 - **Capacity window** (EA302, EA305, EA310, EA370, EA390): 15:00-21:00 working weekdays, all year, while their peak energy rate stays high season only (revised TSS explanatory statement 2024-29, Table 11 note, p. 40; `knowledge/documents/ausgrid/2026-10-21-revised-tss-explanatory-statement-2024-29.md`)
-- **Capacity unit and peak period**: EA302 per kW; EA305, EA310, EA370 and EA390 per kVA (c/kVA/day x 30 / 100, `unit` `kVA`). All five charge on the highest peak-window demand of the prior 12 months (`peak_period` `rolling_12_months`)
-- **Export (EA029)**: charge 1.2320 c/kWh 10:00-15:00 and reward 3.8551 c/kWh 16:00-21:00, every day, all year, for residential and small business alike (ES7 section 3.6). The charge applies above the basic export level of 6.85 kWh per day times the days in the billing period, seeded as `free_threshold_period` `day` with `billing_period` rollover (ES7 section 3.6; TSS explanatory statement section 4.1, footnote 10). Rates from the price list (`knowledge/documents/ausgrid/2026-10-21-network-price-list-2026-27.md`), which states no windows
+- **Capacity unit and peak period**: EA302 per kW; EA305, EA310, EA370 and EA390 per kVA (c/kVA/day x 30 / 100, `unit` `kVA`). All five charge on the highest peak-window demand of the prior 12 months (`billed_peak` `rolling_12_months`)
+- **Export (EA029)**: charge 1.2320 c/kWh 10:00-15:00 and reward 3.8551 c/kWh 16:00-21:00, every day, all year, for residential and small business alike (ES7 section 3.6). The charge applies above the basic export level of 6.85 kWh per day times the days in the billing period, seeded as an `allowance` with `per` `day` and `rollover` `billing_period` (ES7 section 3.6; TSS explanatory statement section 4.1, footnote 10). Rates from the price list (`knowledge/documents/ausgrid/2026-10-21-network-price-list-2026-27.md`), which states no windows
 - **EA029 assignment**: assigned, not chosen. Since 1 July 2025 it applies as a secondary tariff on export energy to a customer with an approved generation connection, a type 4 or 5 meter and primary tariff EA025, EA111, EA116, EA225, EA251 or EA256 (ES7 section 3.6)
 - **Controlled load switching** (EA030, EA040): on a smart (type 4) meter, ES7 Table B.4 sets a seasonal switching schedule: EA030 at least 6 h a day, EA040 at least 16 h a day with at least 4 h between 07:00 and 17:00. Table B.4 is in Eastern Standard Time. Type 6 meters keep their existing switching times. Both are seeded with an all-day window, priced the same at any hour
 
@@ -187,7 +187,7 @@ PSO-Int (interval meter: BLND1AR, BLNT3AL and the business demand tariffs):
 - **Shoulder**: 07:00-17:00 and 20:00-22:00 weekdays
 - **Off-peak**: all other times, including all weekend
 - **Public holidays**: times are unchanged on a weekday public holiday (`public_holidays` `included`)
-- **Demand**: per kVA per month (`unit` `kVA`), on the maximum 30-minute clocked kVA in the month. BLND3AO, BHND3AO and BSSD3AO also have shoulder and off-peak demand charges ($/kVA/month: 10.8924 and 2.8541, 10.4071 and 3.1143, 3.1645 and 1.2614). Each is one charge held as two `demand_charges` rows: shoulder 07:00-17:00 and 20:00-22:00 weekdays, off-peak 22:00-07:00 weekdays and all weekend (`00:00-00:00` weekends), `public_holidays` `calendar`
+- **Demand**: per kVA per month (`unit` `kVA`), on the maximum 30-minute clocked kVA in the month. BLND3AO, BHND3AO and BSSD3AO also have shoulder and off-peak demand charges ($/kVA/month: 10.8924 and 2.8541, 10.4071 and 3.1143, 3.1645 and 1.2614). Each is one charge with two windows: shoulder 07:00-17:00 and 20:00-22:00 weekdays, off-peak 22:00-07:00 weekdays and all weekend (`00:00-00:00` weekends), `public_holidays` `calendar`
 
 Sun Soaker (SS) tariffs:
 
@@ -250,7 +250,7 @@ time (ACST/ACDT), except BSR (#68, Table 4), OPCL and CL (Table 3), which are st
 - **OPCL**: one rate, the price list's CL Single Rate column, seeded at all times. SA Power Networks sets the time clock, typically 23:00-07:00 and 10:00-15:00 (Table 3)
 - **SBTOU, MBTOUD**: peak 17:00-21:00 all days November to March; shoulder 07:00-17:00 workdays November to March and 07:00-21:00 workdays April to October; off-peak all other times
 - **SBELE**: peak 17:00-21:00 all days; shoulder 07:00-10:00 and 16:00-17:00 workdays; off-peak all other times (Table 4). Off-peak $0.1072/kWh and shoulder $0.1875/kWh, from the Off-Peak and Shoulder columns of the overview's NUoS schedule (Table 9)
-- **MBTOUD demand**: anytime, per kVA, highest 30-minute interval in the last 12 months (`peak_period` `rolling_12_months`)
+- **MBTOUD demand**: anytime, per kVA, highest 30-minute interval in the last 12 months (`billed_peak` `rolling_12_months`)
 - **LBAD**: energy peak 07:00-21:00 workdays, off-peak all other times. Peak demand per kVA, 17:00-21:00 all days November to March (non-CBD; CBD 11:00-17:00 workdays), on the highest daily average demand of the last 12 months (`measurement_method` `daily_window_avg`), measured in `months` 11, 12, 1, 2, 3 and billed all year (`billed_months` 1 to 12). Anytime demand 0.0630 $/kVA/day (1.89 $/kVA/month) on the highest 30-minute interval of the last 12 months
 
 Exports, 0-30 kW export capacity (price list Table 1; overview Tables 2 and 4):
@@ -289,7 +289,7 @@ Exports, 0-30 kW export capacity (price list Table 1; overview Tables 2 and 4):
 - **A10E export**: charge 3.000 c/kWh in the solar soak window, credit 15.000 c/kWh in the peak window, every day
 - **A210**: peak 09:00-21:00 weekdays, off-peak all other times
 - **A180**: supply only 23:00-07:00 AEST all days (`time_basis` `standard`, the source fixes the window to AEST all year)
-- **A230**: peak 07:00-23:00 weekdays, off-peak all other times. Demand 77.889 $/kW a year, seeded as 6.49075 $/kW/month, any time, on the maximum of the last 12 months (`peak_period` `rolling_12_months`). The schedule states no measurement interval; `measurement_method` is `30min_max`
+- **A230**: peak 07:00-23:00 weekdays, off-peak all other times. Demand 77.889 $/kW a year, seeded as 6.49075 $/kW/month, any time, on the maximum of the last 12 months (`billed_peak` `rolling_12_months`). The interval is in How Demand Is Measured
 
 [jemena-schedule]: https://www.jemena.com.au/contentassets/a440c960e37a4eca8497cf44990ebe0b/jen-2026-27-network-tariff-schedule.pdf
 
@@ -615,7 +615,7 @@ Queensland has no daylight saving.
   - Export reward 17:00-20:00 in summer
   - Export charge 10:00-13:00 April to October, with exports between 10:00 and 11:00 exempt, seeded as the charge window 11:00-13:00
 - **3800, 7200** (Network Tariff Guide): peak 17:00-20:00 weekdays, no peak on weekends, also the peak demand window; shoulder 13:00-17:00 and 20:00-11:00 weekdays, 13:00-11:00 weekends; off-peak 11:00-13:00 every day. Weekdays and weekends each include the public holidays that fall on them
-- **7200 demand**: $/kVA/month by default; the kW variant (15.459 $/kW/month peak) is seeded on purpose, because OEC measures and plans in kW (decided 2026-11-10). The shoulder demand charge (4.08 $/kW/month) is one charge held as three `demand_charges` rows: 13:00-17:00 weekdays, 20:00-11:00 weekdays and 13:00-11:00 weekends, `public_holidays` `calendar`. Off-peak demand is 0
+- **7200 demand**: $/kVA/month by default; the kW variant (15.459 $/kW/month peak) is seeded on purpose, because OEC measures and plans in kW (decided 2026-11-10). The shoulder demand charge (4.08 $/kW/month) is one charge with three windows: 13:00-17:00 weekdays, 20:00-11:00 weekdays and 13:00-11:00 weekends, `public_holidays` `calendar`. Off-peak demand is 0
 - **8300**: anytime demand on the highest 30-minute kVA in the month, per kVA (`unit` `kVA`)
 
 [energex-npl]: https://www.energex.com.au/__data/assets/excel_doc/0010/1985968/Energex-2026-27-Network-Price-List-Updated-for-Sch-8.xlsx
@@ -687,8 +687,51 @@ customers are on regulated retail prices (#106), which may differ in structure f
 - **Treatment**: `public_holidays` on a weekday or weekend window is `excluded` (the window does not apply on a holiday), `included` (a weekday window applies on a weekday holiday only, a weekend window applies on any holiday) or `calendar` (holidays are ignored, the window follows the day of the week). The Essential shoulder and off-peak demand rows and the Energex 7200 shoulder demand rows are `calendar`. Ausgrid, Endeavour, CitiPower, Powercor and United Energy weekdays are `excluded`, Power and Water weekdays are `included`. Essential and Energex sources keep weekday times on a weekday holiday, so their weekdays are `included`. The AusNet and Evoenergy sources state no treatment for their weekday demand windows, which keep the seeded `included`. Other weekday windows are not checked against their sources here.
 - **Prices expected until**: `prices_expected_until` is 2027-07-01 on every seeded tariff, the day after the 2026-27 price lists end and the next annual price change.
 
+## Metering
+
+`daily_metering_charge` is the meter's fixed charge, in $/day, and `daily_supply_charge` leaves it out.
+Four DNSPs print a daily charge that includes it, so their seeded supply charge is the printed one
+less the metering charge. It is 0 where the source gives the tariff no metering charge, as for most
+tariffs taken beside a main one.
+
+| DNSP | Tariffs | $/day | Printed daily charge | Source |
+|---|---|---|---|---|
+| Endeavour Energy | N50, N54, N70 to N73, N90 to N93 | 0.03642 | Includes it | AER report, sheet "Metering", 13.293665 $/year |
+| Energex | 3800, 3900, 5700, 5800, 6700, 6800, 6900, 7200, 8300, 8400, 8500, 94300 | 0.123 | Includes it | Price list, the Metering table of each sheet |
+| Ergon Energy | The nine primary tariffs | 0.116 | Includes it | Price list, sheet "SACS Residential", Metering table |
+| Essential Energy | BLNBSS1, BLND1AB, BLND1AR, BLND3AO, BLNN2AU, BLNRSS2, BLNT3AL | 0.17353 | Includes it, marked `^` | AER report, sheet "Metering", 63.338477 $/year |
+| Evoenergy | 010, 015, 017, 020, 023, 025, 030, 090, 101 | 0.1836 | Excludes it | Schedule of charges, column "Metering charge" |
+| Ausgrid | EA010, EA025, EA111, EA116 | 0.078192 | Excludes it | Price list, column "Metering Service Charge" |
+| Ausgrid | EA050, EA225, EA251, EA256 | 0.108329 | Excludes it | As above |
+| Ausgrid | EA029; EA030 and EA040; EA302 | 0.036055; 0.025589; 0.15726 | Excludes it | As above |
+| SA Power Networks | RSR, RTOU, RESELE, RSRNE, RTOUNE, RESELENE, BSR, SBTOU, SBELE, MBTOUD | 0.0262 | Excludes it | Tariff price list, Table 1, column "Meter Charge" |
+| AusNet Services, CitiPower, Jemena, Power and Water, Powercor, United Energy | All | null | Excludes it | AER report, sheet "Metering": the charge depends on the kind of meter, such as single or three phase, and not on the tariff |
+
+The AER report is `knowledge/documents/aer/2026-12-23-consolidated-stakeholder-report-2026-27.md`. Its tariff rates
+exclude metering.
+
+## How Demand Is Measured
+
+No source charges on an instantaneous reading. Most charge on the average of a 30-minute interval:
+its kWh times 2 is its average kW. Three tariffs state no interval. Paths are under `knowledge/documents/`
+unless they start with `knowledge/`.
+
+| DNSP | What the source says | Entry | `measurement_method` |
+|---|---|---|---|
+| Ausgrid | Monthly maximum demand in any half-hour interval | `ausgrid/2026-12-23-es7-network-price-guide-2026-27.md`, section 3.7.2 and Appendix E | `30min_avg` |
+| Endeavour Energy | kW is 2 times the kWh of a 30-minute interval | `endeavour-energy/2026-10-21-network-price-list-2026-27.pdf`, section 5.3.2 | `30min_avg` |
+| Essential Energy | The maximum half-hour kVA, 30-minute clocked | `essential-energy/2026-10-21-price-list-explanatory-notes-2026-27.md`, section 6 | `30min_avg` |
+| Energex | The average of a 30-minute period, not an instantaneous reading | `energex/2026-10-21-network-tariff-guide-2026-27.md` | `30min_avg` |
+| Ergon Energy | The average of a 30-minute period, not the highest instantaneous demand | `ergon-energy/2027-01-01-network-tariff-guide-2026-27.md`, section 4.1, footnote 7 | `30min_avg` |
+| Evoenergy | The highest demand calculated over a clocked 30-minute interval | `evoenergy/2026-10-21-schedule-of-charges-2026-27.md`; `evoenergy/2027-01-02-statement-of-tariff-classes-2023-24.md` | `30min_avg` |
+| Jemena | The kWh of a 30-minute interval times 2, or of a 15-minute interval times 4 on a meter that records those | `jemena/2027-01-02-contract-demand-reset-policy-2021.md` | `30min_avg` |
+| SA Power Networks, MBTOUD | The highest 30-minute interval. How demand within it is calculated is not stated | `knowledge/web/2027-01-02-sapn-small-medium-business-tariff-information.md` | `30min_avg` |
+| SA Power Networks, LBAD | Peak: the highest daily average demand in the window. Anytime: the highest 30-minute interval | `knowledge/web/2027-01-02-sapn-business-tariff-information.md` | `daily_window_avg`, and `30min_avg` for the anytime charge |
+| AusNet Services, NASN12 | $/kW/month. No interval is stated | `ausnet/2026-10-21-network-tariff-schedule-2026-27.md` | `monthly_peak` |
+| Power and Water, T5 and T6 | The month's peak demand. No interval is stated | `power-and-water/2026-10-21-network-tariffs-2026-27.md` | `monthly_peak` |
+
 ## Notes
 
-- Rates are network charges only (NUOS, the bundled network total that retailers pass through), not retail prices. Whether a daily charge includes metering differs between DNSPs and is open in #113.
+- Rates are network charges only (NUOS, the bundled network total that retailers pass through), not retail prices. `daily_supply_charge` never includes metering: see Metering.
 - Energy rates are in $/kWh and daily charges in $/day, the API's units. Demand charges are in $/kW/month, or $/kVA/month where `unit` is `kVA`.
 - A name marked closed is closed to new customers and still served to existing ones.

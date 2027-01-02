@@ -28,10 +28,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.6553,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0.0262,
       "source_url": "https://www.sapowernetworks.com.au/public/download.jsp?id=338674",
       "last_verified": "2026-11-09T00:00:00+10:30",
       "verified_by": "official_price_list",
+      "notes": "Metering: 0.0262 $/day, knowledge/documents/sa-power-networks/2026-10-21-tariff-price-list-2026-27 (Table 1, column Meter Charge).",
       "demand_charges": [],
       "rates": [
         {
@@ -84,10 +85,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.6553,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0.0262,
       "source_url": "https://www.sapowernetworks.com.au/public/download.jsp?id=338674",
       "last_verified": "2026-11-09T00:00:00+10:30",
       "verified_by": "official_price_list",
+      "notes": "Metering: 0.0262 $/day, knowledge/documents/sa-power-networks/2026-10-21-tariff-price-list-2026-27 (Table 1, column Meter Charge).",
       "demand_charges": [],
       "rates": [
         {
@@ -170,10 +172,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.6553,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0.0262,
       "source_url": "https://www.sapowernetworks.com.au/public/download.jsp?id=338674",
       "last_verified": "2026-11-09T00:00:00+10:30",
       "verified_by": "official_price_list",
+      "notes": "Metering: 0.0262 $/day, knowledge/documents/sa-power-networks/2026-10-21-tariff-price-list-2026-27 (Table 1, column Meter Charge).",
       "demand_charges": [],
       "rates": [
         {
@@ -271,16 +274,16 @@
       "tariff_class": "business",
       "tariff_type": "flat",
       "time_basis": "standard",
-      "notes": "time_basis standard: Table 4 of knowledge/documents/sa-power-networks/2026-10-21-customer-overview-2026-27.pdf states \"Accumulation meter tariff structures are based on ACST.\" BSR is accumulation-metered, so the 11 kWh/day free export allowance runs 00:00-24:00 ACST (01:00 ACDT to 01:00 ACDT in daylight saving).",
       "version": 1,
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.6645,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0.0262,
       "source_url": "https://www.sapowernetworks.com.au/public/download.jsp?id=338674",
       "last_verified": "2026-11-10T00:00:00+10:30",
       "verified_by": "official_price_list",
+      "notes": "time_basis standard: Table 4 of knowledge/documents/sa-power-networks/2026-10-21-customer-overview-2026-27.pdf states \"Accumulation meter tariff structures are based on ACST.\" BSR is accumulation-metered, so the 11 kWh/day free export allowance runs 00:00-24:00 ACST (01:00 ACDT to 01:00 ACDT in daylight saving). Metering: 0.0262 $/day, knowledge/documents/sa-power-networks/2026-10-21-tariff-price-list-2026-27 (Table 1, column Meter Charge).",
       "demand_charges": [],
       "rates": [
         {
@@ -333,10 +336,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.6645,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0.0262,
       "source_url": "https://www.sapowernetworks.com.au/public/download.jsp?id=338674",
       "last_verified": "2026-11-09T00:00:00+10:30",
       "verified_by": "official_price_list",
+      "notes": "Metering: 0.0262 $/day, knowledge/documents/sa-power-networks/2026-10-21-tariff-price-list-2026-27 (Table 1, column Meter Charge).",
       "demand_charges": [],
       "rates": [
         {
@@ -446,10 +450,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.6645,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0.0262,
       "source_url": "https://www.sapowernetworks.com.au/public/download.jsp?id=338674",
       "last_verified": "2026-11-09T00:00:00+10:30",
       "verified_by": "official_price_list",
+      "notes": "Metering: 0.0262 $/day, knowledge/documents/sa-power-networks/2026-10-21-tariff-price-list-2026-27 (Table 1, column Meter Charge).",
       "demand_charges": [],
       "rates": [
         {
@@ -559,11 +564,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 1.5082,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0.0262,
       "source_url": "https://www.sapowernetworks.com.au/public/download.jsp?id=338674",
       "last_verified": "2026-11-10T00:00:00+10:30",
       "verified_by": "official_price_list",
-      "notes": "Demand checked 2026-11-10 against knowledge/documents/sa-power-networks/2026-10-21-customer-overview-2026-27 (Table 4 and Table 9): annual demand 0.0861 $/kVA/day (x 30) on the highest 30-minute demand interval of the last 12 months, with no time window or season.",
+      "notes": "Demand checked 2026-11-10 against knowledge/documents/sa-power-networks/2026-10-21-customer-overview-2026-27 (Table 4 and Table 9): annual demand 0.0861 $/kVA/day (x 30) on the highest 30-minute demand interval of the last 12 months, with no time window or season. Metering: 0.0262 $/day, knowledge/documents/sa-power-networks/2026-10-21-tariff-price-list-2026-27 (Table 1, column Meter Charge).",
       "demand_charges": [
         {
           "period": "anytime",
@@ -693,11 +698,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 8.6002,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0,
       "source_url": "https://www.sapowernetworks.com.au/public/download.jsp?id=338674",
       "last_verified": "2026-11-10T00:00:00+10:30",
       "verified_by": "official_price_list",
-      "notes": "Demand checked 2026-11-10 against knowledge/documents/sa-power-networks/2026-10-21-customer-overview-2026-27 (Table 5 and Table 9): peak annual demand 0.3408 $/kVA/day (x 30) on the highest daily average demand of the last 12 months in 17:00-21:00 all days, November to March (non-CBD), billed all year; anytime annual demand 0.0630 $/kVA/day (x 30) on the highest 30-minute demand interval of the last 12 months. Checked 2026-12-23 against the same entry (Table 5): the peak charge is measured November to March as the highest daily average (measurement_method daily_window_avg) and billed all year (billed_months 1 to 12). CBD sites (LBADCBD) use an 11:00-17:00 workday peak window instead.",
+      "notes": "Demand checked 2026-11-10 against knowledge/documents/sa-power-networks/2026-10-21-customer-overview-2026-27 (Table 5 and Table 9): peak annual demand 0.3408 $/kVA/day (x 30) on the highest daily average demand of the last 12 months in 17:00-21:00 all days, November to March (non-CBD), billed all year; anytime annual demand 0.0630 $/kVA/day (x 30) on the highest 30-minute demand interval of the last 12 months. Checked 2026-12-23 against the same entry (Table 5): the peak charge is measured November to March as the highest daily average (measurement_method daily_window_avg) and billed all year (billed_months 1 to 12). CBD sites (LBADCBD) use an 11:00-17:00 workday peak window instead. Metering: 0, none for this tariff in knowledge/documents/sa-power-networks/2026-10-21-tariff-price-list-2026-27.",
       "demand_charges": [
         {
           "period": "peak",
@@ -804,11 +809,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.6553,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0.0262,
       "source_url": "https://www.sapowernetworks.com.au/public/download.jsp?id=338674",
       "last_verified": "2027-01-01T00:00:00+10:30",
       "verified_by": "official_price_list",
-      "notes": "For sites with more than 30 kW of export capacity: the RSR import charges and no export tariff. Checked 2027-01-01 against knowledge/documents/sa-power-networks/2026-10-21-tariff-price-list-2026-27 (Table 1) and knowledge/documents/sa-power-networks/2026-10-21-customer-overview-2026-27 (Table 2).",
+      "notes": "For sites with more than 30 kW of export capacity: the RSR import charges and no export tariff. Checked 2027-01-01 against knowledge/documents/sa-power-networks/2026-10-21-tariff-price-list-2026-27 (Table 1) and knowledge/documents/sa-power-networks/2026-10-21-customer-overview-2026-27 (Table 2). Metering: 0.0262 $/day, knowledge/documents/sa-power-networks/2026-10-21-tariff-price-list-2026-27 (Table 1, column Meter Charge).",
       "demand_charges": [],
       "rates": [
         {
@@ -842,11 +847,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.6553,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0.0262,
       "source_url": "https://www.sapowernetworks.com.au/public/download.jsp?id=338674",
       "last_verified": "2027-01-01T00:00:00+10:30",
       "verified_by": "official_price_list",
-      "notes": "For sites with more than 30 kW of export capacity: the RTOU import charges and no export tariff. Checked 2027-01-01 against knowledge/documents/sa-power-networks/2026-10-21-tariff-price-list-2026-27 (Table 1) and knowledge/documents/sa-power-networks/2026-10-21-customer-overview-2026-27 (Table 2).",
+      "notes": "For sites with more than 30 kW of export capacity: the RTOU import charges and no export tariff. Checked 2027-01-01 against knowledge/documents/sa-power-networks/2026-10-21-tariff-price-list-2026-27 (Table 1) and knowledge/documents/sa-power-networks/2026-10-21-customer-overview-2026-27 (Table 2). Metering: 0.0262 $/day, knowledge/documents/sa-power-networks/2026-10-21-tariff-price-list-2026-27 (Table 1, column Meter Charge).",
       "demand_charges": [],
       "rates": [
         {
@@ -910,11 +915,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.6553,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0.0262,
       "source_url": "https://www.sapowernetworks.com.au/public/download.jsp?id=338674",
       "last_verified": "2027-01-01T00:00:00+10:30",
       "verified_by": "official_price_list",
-      "notes": "For sites with more than 30 kW of export capacity: the RESELE import charges and no export tariff. Checked 2027-01-01 against knowledge/documents/sa-power-networks/2026-10-21-tariff-price-list-2026-27 (Table 1) and knowledge/documents/sa-power-networks/2026-10-21-customer-overview-2026-27 (Table 2).",
+      "notes": "For sites with more than 30 kW of export capacity: the RESELE import charges and no export tariff. Checked 2027-01-01 against knowledge/documents/sa-power-networks/2026-10-21-tariff-price-list-2026-27 (Table 1) and knowledge/documents/sa-power-networks/2026-10-21-customer-overview-2026-27 (Table 2). Metering: 0.0262 $/day, knowledge/documents/sa-power-networks/2026-10-21-tariff-price-list-2026-27 (Table 1, column Meter Charge).",
       "demand_charges": [],
       "rates": [
         {
@@ -978,11 +983,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.0,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0,
       "source_url": "https://www.sapowernetworks.com.au/public/download.jsp?id=338674",
       "last_verified": "2027-01-01T00:00:00+10:30",
       "verified_by": "official_price_list",
-      "notes": "Beside an accumulation-metered tariff such as RSR. Rate checked 2027-01-01 against knowledge/documents/sa-power-networks/2026-10-21-tariff-price-list-2026-27 (Table 1), the CL Single Rate column. knowledge/documents/sa-power-networks/2026-10-21-customer-overview-2026-27 (Table 3, times in ACST): SA Power Networks sets the time clock, typically 23:00-07:00 and 10:00-15:00, so the one rate is seeded at all times.",
+      "notes": "Beside an accumulation-metered tariff such as RSR. Rate checked 2027-01-01 against knowledge/documents/sa-power-networks/2026-10-21-tariff-price-list-2026-27 (Table 1), the CL Single Rate column. knowledge/documents/sa-power-networks/2026-10-21-customer-overview-2026-27 (Table 3, times in ACST): SA Power Networks sets the time clock, typically 23:00-07:00 and 10:00-15:00, so the one rate is seeded at all times. Metering: 0, none for this tariff in knowledge/documents/sa-power-networks/2026-10-21-tariff-price-list-2026-27.",
       "demand_charges": [],
       "rates": [
         {
@@ -1016,11 +1021,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.0,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0,
       "source_url": "https://www.sapowernetworks.com.au/public/download.jsp?id=338674",
       "last_verified": "2027-01-01T00:00:00+10:30",
       "verified_by": "official_price_list",
-      "notes": "Beside an interval-metered residential tariff (RTOU, RESELE, RTOUNE, RESELENE). Rates checked 2027-01-01 against knowledge/documents/sa-power-networks/2026-10-21-tariff-price-list-2026-27 (Table 1), the CL Time of Use columns; windows against knowledge/documents/sa-power-networks/2026-10-21-customer-overview-2026-27 (Table 3, times in ACST).",
+      "notes": "Beside an interval-metered residential tariff (RTOU, RESELE, RTOUNE, RESELENE). Rates checked 2027-01-01 against knowledge/documents/sa-power-networks/2026-10-21-tariff-price-list-2026-27 (Table 1), the CL Time of Use columns; windows against knowledge/documents/sa-power-networks/2026-10-21-customer-overview-2026-27 (Table 3, times in ACST). Metering: 0, none for this tariff in knowledge/documents/sa-power-networks/2026-10-21-tariff-price-list-2026-27.",
       "demand_charges": [],
       "rates": [
         {

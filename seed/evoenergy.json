@@ -28,11 +28,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.39331,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0.1836,
       "source_url": "https://www.evoenergy.com.au/Your-Energy/Pricing-and-tariffs",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
-      "notes": "time_basis standard: the schedule heads every tariff table \"Charge applicability (times in AEST)\" in knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27 (checked 2026-11-10, #68).",
+      "notes": "time_basis standard: the schedule heads every tariff table \"Charge applicability (times in AEST)\" in knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27 (checked 2026-11-10, #68). Metering: 0.1836 $/day, knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27 (column Metering charge).",
       "demand_charges": [],
       "rates": [
         {
@@ -103,11 +103,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.39391,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0.1836,
       "source_url": "https://www.evoenergy.com.au/Your-Energy/Pricing-and-tariffs",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
-      "notes": "Demand checked 2026-11-10 against knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27: Seasonal kW Demand (High) 21.808 c/kW/day, 17:00-21:00 every day in winter months; Seasonal kW Demand (Low) 13.083 c/kW/day, 17:00-21:00 every day in the other months; Off-peak kW Demand 2.076 c/kW/day, 21:00-09:00 every day; each x 30 / 100 on the highest clocked 30-minute interval. Winter months June to August per knowledge/documents/evoenergy/2026-10-23-revised-tss-2024-29. time_basis standard: the schedule heads every tariff table \"Charge applicability (times in AEST)\" in knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27 (checked 2026-11-10, #68).",
+      "notes": "Demand checked 2026-11-10 against knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27: Seasonal kW Demand (High) 21.808 c/kW/day, 17:00-21:00 every day in winter months; Seasonal kW Demand (Low) 13.083 c/kW/day, 17:00-21:00 every day in the other months; Off-peak kW Demand 2.076 c/kW/day, 21:00-09:00 every day; each x 30 / 100 on the highest clocked 30-minute interval. Winter months June to August per knowledge/documents/evoenergy/2026-10-23-revised-tss-2024-29. time_basis standard: the schedule heads every tariff table \"Charge applicability (times in AEST)\" in knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27 (checked 2026-11-10, #68). Metering: 0.1836 $/day, knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27 (column Metering charge).",
       "demand_charges": [
         {
           "period": "peak",
@@ -228,11 +228,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.0,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0,
       "source_url": "https://www.evoenergy.com.au/Your-Energy/Pricing-and-tariffs",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
-      "notes": "time_basis standard: the schedule heads every tariff table \"Charge applicability (times in AEST)\" in knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27 (checked 2026-11-10, #68). The seeded anytime rate has no window bound.",
+      "notes": "time_basis standard: the schedule heads every tariff table \"Charge applicability (times in AEST)\" in knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27 (checked 2026-11-10, #68). The seeded anytime rate has no window bound. Metering: 0, none for this code in knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27.",
       "demand_charges": [],
       "rates": [
         {
@@ -266,11 +266,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.73453,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0.1836,
       "source_url": "https://www.evoenergy.com.au/Your-Energy/Pricing-and-tariffs",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
-      "notes": "time_basis standard: the schedule heads every tariff table \"Charge applicability (times in AEST)\" in knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27 (checked 2026-11-10, #68).",
+      "notes": "time_basis standard: the schedule heads every tariff table \"Charge applicability (times in AEST)\" in knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27 (checked 2026-11-10, #68). Metering: 0.1836 $/day, knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27 (column Metering charge).",
       "demand_charges": [],
       "rates": [
         {
@@ -334,11 +334,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.82761,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0.1836,
       "source_url": "https://www.evoenergy.com.au/Your-Energy/Pricing-and-tariffs",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
-      "notes": "Demand checked 2026-11-10 against knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27: Peak kVA Demand 44.217 c/kVA/day (x 30 / 100), 07:00-17:00 weekdays, on the highest clocked 30-minute interval. The schedule states no public holiday treatment; included is kept as seeded. time_basis standard: the schedule heads every tariff table \"Charge applicability (times in AEST)\" in knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27 (checked 2026-11-10, #68).",
+      "notes": "Demand checked 2026-11-10 against knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27: Peak kVA Demand 44.217 c/kVA/day (x 30 / 100), 07:00-17:00 weekdays, on the highest clocked 30-minute interval. The schedule states no public holiday treatment; included is kept as seeded. time_basis standard: the schedule heads every tariff table \"Charge applicability (times in AEST)\" in knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27 (checked 2026-11-10, #68). Metering: 0.1836 $/day, knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27 (column Metering charge).",
       "demand_charges": [
         {
           "period": "peak",
@@ -422,11 +422,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.39331,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0.1836,
       "source_url": "https://www.evoenergy.com.au/Your-Energy/Pricing-and-tariffs",
       "last_verified": "2027-01-01T00:00:00+11:00",
       "verified_by": "official_price_list",
-      "notes": "Checked 2027-01-01 against knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27 (times in AEST, so time_basis standard). The daily charge excludes metering.",
+      "notes": "Checked 2027-01-01 against knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27 (times in AEST, so time_basis standard). Metering: 0.1836 $/day, knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27 (column Metering charge).",
       "demand_charges": [],
       "rates": [
         {
@@ -460,11 +460,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.39331,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0.1836,
       "source_url": "https://www.evoenergy.com.au/Your-Energy/Pricing-and-tariffs",
       "last_verified": "2027-01-01T00:00:00+11:00",
       "verified_by": "official_price_list",
-      "notes": "Checked 2027-01-01 against knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27 (times in AEST, so time_basis standard). The daily charge excludes metering.",
+      "notes": "Checked 2027-01-01 against knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27 (times in AEST, so time_basis standard). Metering: 0.1836 $/day, knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27 (column Metering charge).",
       "demand_charges": [],
       "rates": [
         {
@@ -542,11 +542,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.72573,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0.1836,
       "source_url": "https://www.evoenergy.com.au/Your-Energy/Pricing-and-tariffs",
       "last_verified": "2027-01-01T00:00:00+11:00",
       "verified_by": "official_price_list",
-      "notes": "Checked 2027-01-01 against knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27 (times in AEST, so time_basis standard). The daily charge excludes metering. Block 1 is the first 60 kWh a day.",
+      "notes": "Checked 2027-01-01 against knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27 (times in AEST, so time_basis standard). Block 1 is the first 60 kWh a day. Metering: 0.1836 $/day, knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27 (column Metering charge).",
       "demand_charges": [],
       "rates": [
         {
@@ -603,11 +603,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.39391,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0.1836,
       "source_url": "https://www.evoenergy.com.au/Your-Energy/Pricing-and-tariffs",
       "last_verified": "2027-01-01T00:00:00+11:00",
       "verified_by": "official_price_list",
-      "notes": "Checked 2027-01-01 against knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27 (times in AEST, so time_basis standard). The daily charge excludes metering. Peak demand 18.879 c/kW/day, x 30 / 100, on the highest clocked 30-minute interval, 17:00-20:00 every day.",
+      "notes": "Checked 2027-01-01 against knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27 (times in AEST, so time_basis standard). Peak demand 18.879 c/kW/day, x 30 / 100, on the highest clocked 30-minute interval, 17:00-20:00 every day. Metering: 0.1836 $/day, knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27 (column Metering charge).",
       "demand_charges": [
         {
           "period": "peak",
@@ -661,11 +661,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 1.3952,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0.1836,
       "source_url": "https://www.evoenergy.com.au/Your-Energy/Pricing-and-tariffs",
       "last_verified": "2027-01-01T00:00:00+11:00",
       "verified_by": "official_price_list",
-      "notes": "Checked 2027-01-01 against knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27 (times in AEST, so time_basis standard). The daily charge excludes metering. Block 1 is the first 165 kWh a day.",
+      "notes": "Checked 2027-01-01 against knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27 (times in AEST, so time_basis standard). Block 1 is the first 165 kWh a day. Metering: 0.1836 $/day, knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27 (column Metering charge).",
       "demand_charges": [],
       "rates": [
         {
@@ -722,11 +722,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.0,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0,
       "source_url": "https://www.evoenergy.com.au/Your-Energy/Pricing-and-tariffs",
       "last_verified": "2027-01-01T00:00:00+11:00",
       "verified_by": "official_price_list",
-      "notes": "Secondary tariff for a controlled load. Checked 2027-01-01 against knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27 (p 5, times in AEST, so time_basis standard): off-peak 6.195 c/kWh, any duration between 22:00-07:00 and 09:00-17:00 every day. The network sets the hours, so the one rate is seeded at all times, as 060.",
+      "notes": "Secondary tariff for a controlled load. Checked 2027-01-01 against knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27 (p 5, times in AEST, so time_basis standard): off-peak 6.195 c/kWh, any duration between 22:00-07:00 and 09:00-17:00 every day. The network sets the hours, so the one rate is seeded at all times, as 060. Metering: 0, none for this code in knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27.",
       "demand_charges": [],
       "rates": [
         {
@@ -760,11 +760,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.0,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0,
       "source_url": "https://www.evoenergy.com.au/Your-Energy/Pricing-and-tariffs",
       "last_verified": "2027-01-01T00:00:00+11:00",
       "verified_by": "official_price_list",
-      "notes": "Secondary tariff for a controlled load. Checked 2027-01-01 against knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27 (p 5, times in AEST, so time_basis standard): off-peak 6.195 c/kWh, 8 hours between 22:00-07:00 and 5 hours between 09:00-17:00 every day. The network sets the hours, so the one rate is seeded at all times, as 060.",
+      "notes": "Secondary tariff for a controlled load. Checked 2027-01-01 against knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27 (p 5, times in AEST, so time_basis standard): off-peak 6.195 c/kWh, 8 hours between 22:00-07:00 and 5 hours between 09:00-17:00 every day. The network sets the hours, so the one rate is seeded at all times, as 060. Metering: 0, none for this code in knowledge/documents/evoenergy/2026-10-21-schedule-of-charges-2026-27.",
       "demand_charges": [],
       "rates": [
         {

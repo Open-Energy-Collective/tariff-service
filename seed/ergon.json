@@ -27,12 +27,12 @@
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 2.204,
-      "daily_metering_charge": null,
+      "daily_supply_charge": 2.088,
+      "daily_metering_charge": 0.116,
       "source_url": "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs",
       "last_verified": "2027-01-01T00:00:00+10:00",
       "verified_by": "official_price_list",
-      "notes": "Rates checked 2027-01-01 against knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, NUOS). The daily charge includes metering of 0.116 $/day. Closed to new customers: the price list's footnote.",
+      "notes": "Rates checked 2027-01-01 against knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, NUOS). Closed to new customers: the price list's footnote. Metering: 0.116 $/day, knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, Metering table). The price list's daily charge includes it, and daily_supply_charge leaves it out.",
       "demand_charges": [],
       "rates": [
         {
@@ -65,12 +65,12 @@
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 9.268,
-      "daily_metering_charge": null,
+      "daily_supply_charge": 9.152,
+      "daily_metering_charge": 0.116,
       "source_url": "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs",
       "last_verified": "2027-01-01T00:00:00+10:00",
       "verified_by": "official_price_list",
-      "notes": "Rates checked 2027-01-01 against knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, NUOS). The daily charge includes metering of 0.116 $/day. Closed to new customers: the price list's footnote.",
+      "notes": "Rates checked 2027-01-01 against knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, NUOS). Closed to new customers: the price list's footnote. Metering: 0.116 $/day, knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, Metering table). The price list's daily charge includes it, and daily_supply_charge leaves it out.",
       "demand_charges": [],
       "rates": [
         {
@@ -103,12 +103,12 @@
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 2.263,
-      "daily_metering_charge": null,
+      "daily_supply_charge": 2.147,
+      "daily_metering_charge": 0.116,
       "source_url": "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs",
       "last_verified": "2027-01-01T00:00:00+10:00",
       "verified_by": "official_price_list",
-      "notes": "Rates checked 2027-01-01 against knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, NUOS). The daily charge includes metering of 0.116 $/day. Closed to new customers: the price list's footnote.",
+      "notes": "Rates checked 2027-01-01 against knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, NUOS). Closed to new customers: the price list's footnote. Metering: 0.116 $/day, knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, Metering table). The price list's daily charge includes it, and daily_supply_charge leaves it out.",
       "demand_charges": [],
       "rates": [
         {
@@ -141,12 +141,12 @@
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 1.846,
-      "daily_metering_charge": null,
+      "daily_supply_charge": 1.73,
+      "daily_metering_charge": 0.116,
       "source_url": "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs",
       "last_verified": "2027-01-01T00:00:00+10:00",
       "verified_by": "official_price_list",
-      "notes": "Rates checked 2027-01-01 against knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, NUOS). The daily charge includes metering of 0.116 $/day. Windows: knowledge/documents/ergon-energy/2027-01-01-network-tariff-guide-2026-27 (Table 6, weekdays and weekends, public holidays included).",
+      "notes": "Rates checked 2027-01-01 against knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, NUOS). Windows: knowledge/documents/ergon-energy/2027-01-01-network-tariff-guide-2026-27 (Table 6, weekdays and weekends, public holidays included). Metering: 0.116 $/day, knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, Metering table). The price list's daily charge includes it, and daily_supply_charge leaves it out.",
       "demand_charges": [],
       "rates": [
         {
@@ -209,12 +209,12 @@
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 7.58,
-      "daily_metering_charge": null,
+      "daily_supply_charge": 7.464,
+      "daily_metering_charge": 0.116,
       "source_url": "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs",
       "last_verified": "2027-01-01T00:00:00+10:00",
       "verified_by": "official_price_list",
-      "notes": "Rates checked 2027-01-01 against knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, NUOS). The daily charge includes metering of 0.116 $/day. Windows: knowledge/documents/ergon-energy/2027-01-01-network-tariff-guide-2026-27 (Table 6, weekdays and weekends, public holidays included).",
+      "notes": "Rates checked 2027-01-01 against knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, NUOS). Windows: knowledge/documents/ergon-energy/2027-01-01-network-tariff-guide-2026-27 (Table 6, weekdays and weekends, public holidays included). Metering: 0.116 $/day, knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, Metering table). The price list's daily charge includes it, and daily_supply_charge leaves it out.",
       "demand_charges": [],
       "rates": [
         {
@@ -277,12 +277,12 @@
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 1.859,
-      "daily_metering_charge": null,
+      "daily_supply_charge": 1.743,
+      "daily_metering_charge": 0.116,
       "source_url": "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs",
       "last_verified": "2027-01-01T00:00:00+10:00",
       "verified_by": "official_price_list",
-      "notes": "Rates checked 2027-01-01 against knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, NUOS). The daily charge includes metering of 0.116 $/day. Windows: knowledge/documents/ergon-energy/2027-01-01-network-tariff-guide-2026-27 (Table 6, weekdays and weekends, public holidays included).",
+      "notes": "Rates checked 2027-01-01 against knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, NUOS). Windows: knowledge/documents/ergon-energy/2027-01-01-network-tariff-guide-2026-27 (Table 6, weekdays and weekends, public holidays included). Metering: 0.116 $/day, knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, Metering table). The price list's daily charge includes it, and daily_supply_charge leaves it out.",
       "demand_charges": [],
       "rates": [
         {
@@ -345,12 +345,12 @@
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 1.719,
-      "daily_metering_charge": null,
+      "daily_supply_charge": 1.603,
+      "daily_metering_charge": 0.116,
       "source_url": "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs",
       "last_verified": "2027-01-01T00:00:00+10:00",
       "verified_by": "official_price_list",
-      "notes": "Rates checked 2027-01-01 against knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, NUOS). The daily charge includes metering of 0.116 $/day. Windows and demand: knowledge/documents/ergon-energy/2027-01-01-network-tariff-guide-2026-27 (Tables 6 and 11, weekdays and weekends, public holidays included; a single 30-minute kW peak in the month between 16:00 and 21:00, each the average of its 30 minutes).",
+      "notes": "Rates checked 2027-01-01 against knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, NUOS). Windows and demand: knowledge/documents/ergon-energy/2027-01-01-network-tariff-guide-2026-27 (Tables 6 and 11, weekdays and weekends, public holidays included; a single 30-minute kW peak in the month between 16:00 and 21:00, each the average of its 30 minutes). Metering: 0.116 $/day, knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, Metering table). The price list's daily charge includes it, and daily_supply_charge leaves it out.",
       "demand_charges": [
         {
           "period": "peak",
@@ -433,12 +433,12 @@
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 6.884,
-      "daily_metering_charge": null,
+      "daily_supply_charge": 6.768,
+      "daily_metering_charge": 0.116,
       "source_url": "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs",
       "last_verified": "2027-01-01T00:00:00+10:00",
       "verified_by": "official_price_list",
-      "notes": "Rates checked 2027-01-01 against knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, NUOS). The daily charge includes metering of 0.116 $/day. Windows and demand: knowledge/documents/ergon-energy/2027-01-01-network-tariff-guide-2026-27 (Tables 6 and 11, weekdays and weekends, public holidays included; a single 30-minute kW peak in the month between 16:00 and 21:00, each the average of its 30 minutes).",
+      "notes": "Rates checked 2027-01-01 against knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, NUOS). Windows and demand: knowledge/documents/ergon-energy/2027-01-01-network-tariff-guide-2026-27 (Tables 6 and 11, weekdays and weekends, public holidays included; a single 30-minute kW peak in the month between 16:00 and 21:00, each the average of its 30 minutes). Metering: 0.116 $/day, knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, Metering table). The price list's daily charge includes it, and daily_supply_charge leaves it out.",
       "demand_charges": [
         {
           "period": "peak",
@@ -521,12 +521,12 @@
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 1.677,
-      "daily_metering_charge": null,
+      "daily_supply_charge": 1.561,
+      "daily_metering_charge": 0.116,
       "source_url": "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs",
       "last_verified": "2027-01-01T00:00:00+10:00",
       "verified_by": "official_price_list",
-      "notes": "Rates checked 2027-01-01 against knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, NUOS). The daily charge includes metering of 0.116 $/day. Windows and demand: knowledge/documents/ergon-energy/2027-01-01-network-tariff-guide-2026-27 (Tables 6 and 11, weekdays and weekends, public holidays included; a single 30-minute kW peak in the month between 16:00 and 21:00, each the average of its 30 minutes).",
+      "notes": "Rates checked 2027-01-01 against knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, NUOS). Windows and demand: knowledge/documents/ergon-energy/2027-01-01-network-tariff-guide-2026-27 (Tables 6 and 11, weekdays and weekends, public holidays included; a single 30-minute kW peak in the month between 16:00 and 21:00, each the average of its 30 minutes). Metering: 0.116 $/day, knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, Metering table). The price list's daily charge includes it, and daily_supply_charge leaves it out.",
       "demand_charges": [
         {
           "period": "peak",
@@ -610,11 +610,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.0,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0,
       "source_url": "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs",
       "last_verified": "2027-01-01T00:00:00+10:00",
       "verified_by": "official_price_list",
-      "notes": "Rates checked 2027-01-01 against knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, NUOS). Secondary tariff on a load the network controls, whose daily charge is 0 in the price list. knowledge/documents/ergon-energy/2027-01-01-network-tariff-guide-2026-27 (Table 14): one rate whenever supply is made available, usually at least 8 hours in any 24.",
+      "notes": "Rates checked 2027-01-01 against knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, NUOS). Secondary tariff on a load the network controls, whose daily charge is 0 in the price list. knowledge/documents/ergon-energy/2027-01-01-network-tariff-guide-2026-27 (Table 14): one rate whenever supply is made available, usually at least 8 hours in any 24. Metering: 0, none for this code in the Metering tables of knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27.",
       "demand_charges": [],
       "rates": [
         {
@@ -648,11 +648,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.0,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0,
       "source_url": "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs",
       "last_verified": "2027-01-01T00:00:00+10:00",
       "verified_by": "official_price_list",
-      "notes": "Rates checked 2027-01-01 against knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, NUOS). Secondary tariff on a load the network controls, whose daily charge is 0 in the price list. knowledge/documents/ergon-energy/2027-01-01-network-tariff-guide-2026-27 (Table 14): one rate whenever supply is made available, usually at least 8 hours in any 24.",
+      "notes": "Rates checked 2027-01-01 against knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, NUOS). Secondary tariff on a load the network controls, whose daily charge is 0 in the price list. knowledge/documents/ergon-energy/2027-01-01-network-tariff-guide-2026-27 (Table 14): one rate whenever supply is made available, usually at least 8 hours in any 24. Metering: 0, none for this code in the Metering tables of knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27.",
       "demand_charges": [],
       "rates": [
         {
@@ -686,11 +686,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.0,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0,
       "source_url": "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs",
       "last_verified": "2027-01-01T00:00:00+10:00",
       "verified_by": "official_price_list",
-      "notes": "Rates checked 2027-01-01 against knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, NUOS). Secondary tariff on a load the network controls, whose daily charge is 0 in the price list. knowledge/documents/ergon-energy/2027-01-01-network-tariff-guide-2026-27 (Table 14): one rate whenever supply is made available, usually at least 8 hours in any 24.",
+      "notes": "Rates checked 2027-01-01 against knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, NUOS). Secondary tariff on a load the network controls, whose daily charge is 0 in the price list. knowledge/documents/ergon-energy/2027-01-01-network-tariff-guide-2026-27 (Table 14): one rate whenever supply is made available, usually at least 8 hours in any 24. Metering: 0, none for this code in the Metering tables of knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27.",
       "demand_charges": [],
       "rates": [
         {
@@ -724,11 +724,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.0,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0,
       "source_url": "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs",
       "last_verified": "2027-01-01T00:00:00+10:00",
       "verified_by": "official_price_list",
-      "notes": "Rates checked 2027-01-01 against knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, NUOS). Secondary tariff on a load the network controls, whose daily charge is 0 in the price list. knowledge/documents/ergon-energy/2027-01-01-network-tariff-guide-2026-27 (Table 14): one rate whenever supply is made available, usually at least 16 hours in any 24.",
+      "notes": "Rates checked 2027-01-01 against knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, NUOS). Secondary tariff on a load the network controls, whose daily charge is 0 in the price list. knowledge/documents/ergon-energy/2027-01-01-network-tariff-guide-2026-27 (Table 14): one rate whenever supply is made available, usually at least 16 hours in any 24. Metering: 0, none for this code in the Metering tables of knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27.",
       "demand_charges": [],
       "rates": [
         {
@@ -762,11 +762,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.0,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0,
       "source_url": "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs",
       "last_verified": "2027-01-01T00:00:00+10:00",
       "verified_by": "official_price_list",
-      "notes": "Rates checked 2027-01-01 against knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, NUOS). Secondary tariff on a load the network controls, whose daily charge is 0 in the price list. knowledge/documents/ergon-energy/2027-01-01-network-tariff-guide-2026-27 (Table 14): one rate whenever supply is made available, usually at least 16 hours in any 24.",
+      "notes": "Rates checked 2027-01-01 against knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, NUOS). Secondary tariff on a load the network controls, whose daily charge is 0 in the price list. knowledge/documents/ergon-energy/2027-01-01-network-tariff-guide-2026-27 (Table 14): one rate whenever supply is made available, usually at least 16 hours in any 24. Metering: 0, none for this code in the Metering tables of knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27.",
       "demand_charges": [],
       "rates": [
         {
@@ -800,11 +800,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.0,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0,
       "source_url": "https://www.ergon.com.au/network/our-network/network-pricing-and-tariffs",
       "last_verified": "2027-01-01T00:00:00+10:00",
       "verified_by": "official_price_list",
-      "notes": "Rates checked 2027-01-01 against knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, NUOS). Secondary tariff on a load the network controls, whose daily charge is 0 in the price list. knowledge/documents/ergon-energy/2027-01-01-network-tariff-guide-2026-27 (Table 14): one rate whenever supply is made available, usually at least 16 hours in any 24.",
+      "notes": "Rates checked 2027-01-01 against knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27 (sheet SACS Residential, NUOS). Secondary tariff on a load the network controls, whose daily charge is 0 in the price list. knowledge/documents/ergon-energy/2027-01-01-network-tariff-guide-2026-27 (Table 14): one rate whenever supply is made available, usually at least 16 hours in any 24. Metering: 0, none for this code in the Metering tables of knowledge/documents/ergon-energy/2027-01-01-network-price-list-2026-27.",
       "demand_charges": [],
       "rates": [
         {

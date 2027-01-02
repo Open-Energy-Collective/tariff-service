@@ -45,6 +45,11 @@ def exports(*rows: dict) -> dict:
     return tariff(exports=list(rows))
 
 
+def blocks(*sizes, window=ALL_DAY, period="anytime") -> list[dict]:
+    """A rate for each block, at one window."""
+    return [rate(window, period, block=block(*size)) for size in sizes]
+
+
 def without(row: dict, key: str) -> dict:
     return {k: v for k, v in row.items() if k != key}
 
@@ -66,6 +71,13 @@ ACCEPTED = {
     "all day on two circuits": tariff(rates=[rate(), rate(circuit="controlled_load")]),
     "blocks at the same hours": tariff(rates=[
         rate(block=block(0, 60)), rate(block=block(60, None))]),
+    "blocks in any order": tariff(rates=blocks((90, None), (0, 60), (60, 90))),
+    "one block that is open": tariff(rates=blocks((0, None))),
+    "blocks in two timed windows, each from zero": rates(
+        *blocks((0, 10), (10, None), window=PEAK, period="peak"),
+        *blocks((0, 60), (60, None), window=NIGHT, period="off_peak")),
+    "timed blocks over an all-day rate": rates(
+        *blocks((0, 10), (10, None), window=PEAK, period="peak"), rate(ALL_DAY, "off_peak")),
     "a timed and an all-day window in one rate": rates(
         rate([ALL_DAY, at("10:00", "14:00")], "off_peak"), rate(PEAK, "peak")),
     "a credit and a charge at other hours": exports(
@@ -176,6 +188,33 @@ REFUSED = {
     "one block twice": (
         tariff(rates=[rate(block=block(0, None)), rate(block=block(0, None))]), "rates.2",
         "overlaps"),
+    # The blocks at one time run from zero, each from where the last ends, and the last is open.
+    "a gap between blocks": (
+        tariff(rates=blocks((0, 60), (70, None))), "rates.2.block.from_kwh", "60"),
+    "blocks that overlap": (
+        tariff(rates=blocks((0, 60), (50, None))), "rates.2.block.from_kwh", "60"),
+    "a gap, listed out of order": (
+        tariff(rates=blocks((70, None), (0, 60))), "rates.1.block.from_kwh", "60"),
+    "a first block not from zero": (
+        tariff(rates=blocks((10, 60), (60, None))), "rates.1.block.from_kwh", "0"),
+    "no open last block": (
+        tariff(rates=blocks((0, 60), (60, 90))), "rates.2.block.to_kwh", "null"),
+    "an open block that is not the last": (
+        tariff(rates=blocks((0, None), (60, None))), "rates.1.block.to_kwh", "60"),
+    "blocks counted over two periods": (
+        tariff(rates=blocks((0, 60), (60, None, "quarter"))), "rates.2.block.per", "day"),
+    "a block that ends where it starts": (
+        tariff(rates=blocks((0, 60), (60, 60), (60, None))), "rates.2.block.to_kwh", "above"),
+    "a block that ends before it starts": (
+        tariff(rates=blocks((0, 60), (60, 50), (50, None))), "rates.2.block.to_kwh", "above"),
+    "a block beside a rate with none": (
+        tariff(rates=[*blocks((0, None)), rate()]), "rates.2", "overlaps"),
+    "blocks that share only some hours": (
+        rates(*blocks((0, 60), (60, None), window=PEAK, period="peak"),
+              *blocks((0, 30), (30, None), window=at("20:00", "22:00"), period="shoulder")),
+        "rates.3", "overlaps"),
+    "a negative metering charge": (
+        tariff(daily_metering_charge=-0.1), "daily_metering_charge", "greater than or equal to 0"),
     "a price that overlaps itself": (
         rates(rate([PEAK, at("20:00", "22:00")], "peak"), rate()), "rates.1.windows.2", "overlaps"),
     # Exports.

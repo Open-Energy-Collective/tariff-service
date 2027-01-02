@@ -56,8 +56,6 @@ def test_the_contracts_example_is_the_live_answer(client, path):
     in_path = [name for name in asked if f"{{{name}}}" in path]
     url = path.format(**{name: asked.pop(name) for name in in_path})
     found, expected = get(client, url, **asked), example(path)
-    if "metering" in str(expected):
-        expected = expected | {"daily_metering_charge": None}  # Seeded with #113.
     assert found == expected
 
 

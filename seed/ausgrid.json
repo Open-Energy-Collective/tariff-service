@@ -28,10 +28,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.50855,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0.078192,
       "source_url": "https://aopt-p-001.sitecorecontenthub.cloud/api/public/content/a6b7b18dc0e84cda9ab067f61a6bbab7?v=21f13674",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
+      "notes": "Metering: 0.078192 $/day, knowledge/documents/ausgrid/2026-10-21-network-price-list-2026-27 (column Metering Service Charge).",
       "demand_charges": [],
       "rates": [
         {
@@ -65,10 +66,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.63233,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0.078192,
       "source_url": "https://aopt-p-001.sitecorecontenthub.cloud/api/public/content/a6b7b18dc0e84cda9ab067f61a6bbab7?v=21f13674",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
+      "notes": "Metering: 0.078192 $/day, knowledge/documents/ausgrid/2026-10-21-network-price-list-2026-27 (column Metering Service Charge).",
       "demand_charges": [],
       "rates": [
         {
@@ -126,10 +128,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.57295,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0.078192,
       "source_url": "https://aopt-p-001.sitecorecontenthub.cloud/api/public/content/a6b7b18dc0e84cda9ab067f61a6bbab7?v=21f13674",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
+      "notes": "Demand checked 2026-11-10 against knowledge/documents/ausgrid/2026-10-21-network-price-list-2026-27 (1.4584 c/kW/day high season, x 30 / 100) and knowledge/documents/ausgrid/2026-10-21-revised-tss-explanatory-statement-2024-29 (Table 11: 15:00-21:00 all days, November to March and June to August, no demand charge in April, May, September and October). The sources state no measurement interval; 30min_max is kept as seeded. Metering: 0.078192 $/day, knowledge/documents/ausgrid/2026-10-21-network-price-list-2026-27 (column Metering Service Charge).",
       "demand_charges": [
         {
           "period": "peak",
@@ -201,8 +204,7 @@
           ]
         }
       ],
-      "exports": [],
-      "notes": "Demand checked 2026-11-10 against knowledge/documents/ausgrid/2026-10-21-network-price-list-2026-27 (1.4584 c/kW/day high season, x 30 / 100) and knowledge/documents/ausgrid/2026-10-21-revised-tss-explanatory-statement-2024-29 (Table 11: 15:00-21:00 all days, November to March and June to August, no demand charge in April, May, September and October). The sources state no measurement interval; 30min_max is kept as seeded."
+      "exports": []
     },
     {
       "dnsp": "ausgrid",
@@ -217,10 +219,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.67005,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0.078192,
       "source_url": "https://aopt-p-001.sitecorecontenthub.cloud/api/public/content/a6b7b18dc0e84cda9ab067f61a6bbab7?v=21f13674",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
+      "notes": "Demand checked 2026-11-10 against knowledge/documents/ausgrid/2026-10-21-network-price-list-2026-27 (39.4850 c/kW/day high season, x 30 / 100) and knowledge/documents/ausgrid/2026-10-21-revised-tss-explanatory-statement-2024-29 (Table 11: 15:00-21:00 all days, November to March and June to August, no demand charge in April, May, September and October). The sources state no measurement interval; 30min_max is kept as seeded. Metering: 0.078192 $/day, knowledge/documents/ausgrid/2026-10-21-network-price-list-2026-27 (column Metering Service Charge).",
       "demand_charges": [
         {
           "period": "peak",
@@ -292,8 +295,7 @@
           ]
         }
       ],
-      "exports": [],
-      "notes": "Demand checked 2026-11-10 against knowledge/documents/ausgrid/2026-10-21-network-price-list-2026-27 (39.4850 c/kW/day high season, x 30 / 100) and knowledge/documents/ausgrid/2026-10-21-revised-tss-explanatory-statement-2024-29 (Table 11: 15:00-21:00 all days, November to March and June to August, no demand charge in April, May, September and October). The sources state no measurement interval; 30min_max is kept as seeded."
+      "exports": []
     },
     {
       "dnsp": "ausgrid",
@@ -308,10 +310,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0.036055,
       "source_url": "https://aopt-p-001.sitecorecontenthub.cloud/api/public/content/a6b7b18dc0e84cda9ab067f61a6bbab7?v=21f13674",
       "last_verified": "2026-12-23T00:00:00+11:00",
       "verified_by": "official_price_list",
+      "notes": "Export rates checked 2026-12-23 against knowledge/documents/ausgrid/2026-10-21-network-price-list-2026-27 (charge 1.2320 c/kWh, reward 3.8551 c/kWh, ex GST; it states no windows). Windows from knowledge/documents/ausgrid/2026-12-23-es7-network-price-guide-2026-27, section 3.6: the charge applies 10:00-15:00 and the reward 16:00-21:00 every day, with no months and no separate days for small business. Basic export level 6.85 kWh per day times the days in the billing period, so unused allowance pools across the billing period (ES7 section 3.6; knowledge/documents/ausgrid/2026-10-21-revised-tss-explanatory-statement-2024-29, section 4.1, footnote 10). Metering: 0.036055 $/day, knowledge/documents/ausgrid/2026-10-21-network-price-list-2026-27 (column Metering Service Charge).",
       "demand_charges": [],
       "rates": [],
       "exports": [
@@ -347,8 +350,7 @@
             }
           ]
         }
-      ],
-      "notes": "Export rates checked 2026-12-23 against knowledge/documents/ausgrid/2026-10-21-network-price-list-2026-27 (charge 1.2320 c/kWh, reward 3.8551 c/kWh, ex GST; it states no windows). Windows from knowledge/documents/ausgrid/2026-12-23-es7-network-price-guide-2026-27, section 3.6: the charge applies 10:00-15:00 and the reward 16:00-21:00 every day, with no months and no separate days for small business. Basic export level 6.85 kWh per day times the days in the billing period, so unused allowance pools across the billing period (ES7 section 3.6; knowledge/documents/ausgrid/2026-10-21-revised-tss-explanatory-statement-2024-29, section 4.1, footnote 10)."
+      ]
     },
     {
       "dnsp": "ausgrid",
@@ -363,10 +365,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.01484,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0.025589,
       "source_url": "https://aopt-p-001.sitecorecontenthub.cloud/api/public/content/a6b7b18dc0e84cda9ab067f61a6bbab7?v=21f13674",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
+      "notes": "Metering: 0.025589 $/day, knowledge/documents/ausgrid/2026-10-21-network-price-list-2026-27 (column Metering Service Charge).",
       "demand_charges": [],
       "rates": [
         {
@@ -400,10 +403,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.05028,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0.025589,
       "source_url": "https://aopt-p-001.sitecorecontenthub.cloud/api/public/content/a6b7b18dc0e84cda9ab067f61a6bbab7?v=21f13674",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
+      "notes": "Metering: 0.025589 $/day, knowledge/documents/ausgrid/2026-10-21-network-price-list-2026-27 (column Metering Service Charge).",
       "demand_charges": [],
       "rates": [
         {
@@ -437,10 +441,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 2.02314,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0.108329,
       "source_url": "https://aopt-p-001.sitecorecontenthub.cloud/api/public/content/a6b7b18dc0e84cda9ab067f61a6bbab7?v=21f13674",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
+      "notes": "Metering: 0.108329 $/day, knowledge/documents/ausgrid/2026-10-21-network-price-list-2026-27 (column Metering Service Charge).",
       "demand_charges": [],
       "rates": [
         {
@@ -474,10 +479,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 2.18647,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0.108329,
       "source_url": "https://aopt-p-001.sitecorecontenthub.cloud/api/public/content/a6b7b18dc0e84cda9ab067f61a6bbab7?v=21f13674",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
+      "notes": "Metering: 0.108329 $/day, knowledge/documents/ausgrid/2026-10-21-network-price-list-2026-27 (column Metering Service Charge).",
       "demand_charges": [],
       "rates": [
         {
@@ -535,10 +541,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 2.02108,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0.108329,
       "source_url": "https://aopt-p-001.sitecorecontenthub.cloud/api/public/content/a6b7b18dc0e84cda9ab067f61a6bbab7?v=21f13674",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
+      "notes": "Demand checked 2026-11-10 against knowledge/documents/ausgrid/2026-10-21-network-price-list-2026-27 (1.3817 c/kW/day high season, x 30 / 100) and knowledge/documents/ausgrid/2026-10-21-revised-tss-explanatory-statement-2024-29 (Table 11: 15:00-21:00 working weekdays, November to March and June to August, no demand charge in April, May, September and October). The sources state no measurement interval; 30min_max is kept as seeded. Metering: 0.108329 $/day, knowledge/documents/ausgrid/2026-10-21-network-price-list-2026-27 (column Metering Service Charge).",
       "demand_charges": [
         {
           "period": "peak",
@@ -610,8 +617,7 @@
           ]
         }
       ],
-      "exports": [],
-      "notes": "Demand checked 2026-11-10 against knowledge/documents/ausgrid/2026-10-21-network-price-list-2026-27 (1.3817 c/kW/day high season, x 30 / 100) and knowledge/documents/ausgrid/2026-10-21-revised-tss-explanatory-statement-2024-29 (Table 11: 15:00-21:00 working weekdays, November to March and June to August, no demand charge in April, May, September and October). The sources state no measurement interval; 30min_max is kept as seeded."
+      "exports": []
     },
     {
       "dnsp": "ausgrid",
@@ -626,10 +632,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 2.42179,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0.108329,
       "source_url": "https://aopt-p-001.sitecorecontenthub.cloud/api/public/content/a6b7b18dc0e84cda9ab067f61a6bbab7?v=21f13674",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
+      "notes": "Demand checked 2026-11-10 against knowledge/documents/ausgrid/2026-10-21-network-price-list-2026-27 (44.5311 c/kW/day high season, x 30 / 100) and knowledge/documents/ausgrid/2026-10-21-revised-tss-explanatory-statement-2024-29 (Table 11: 15:00-21:00 working weekdays, November to March and June to August, no demand charge in April, May, September and October). The sources state no measurement interval; 30min_max is kept as seeded. Metering: 0.108329 $/day, knowledge/documents/ausgrid/2026-10-21-network-price-list-2026-27 (column Metering Service Charge).",
       "demand_charges": [
         {
           "period": "peak",
@@ -701,8 +708,7 @@
           ]
         }
       ],
-      "exports": [],
-      "notes": "Demand checked 2026-11-10 against knowledge/documents/ausgrid/2026-10-21-network-price-list-2026-27 (44.5311 c/kW/day high season, x 30 / 100) and knowledge/documents/ausgrid/2026-10-21-revised-tss-explanatory-statement-2024-29 (Table 11: 15:00-21:00 working weekdays, November to March and June to August, no demand charge in April, May, September and October). The sources state no measurement interval; 30min_max is kept as seeded."
+      "exports": []
     },
     {
       "dnsp": "ausgrid",
@@ -717,11 +723,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 6.5337,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0.15726,
       "source_url": "https://aopt-p-001.sitecorecontenthub.cloud/api/public/content/a6b7b18dc0e84cda9ab067f61a6bbab7?v=21f13674",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
-      "notes": "Capacity checked 2026-11-10 against knowledge/documents/ausgrid/2026-10-21-network-price-list-2026-27 (48.3397 c/kW/day, x 30 / 100) and knowledge/documents/ausgrid/2026-10-21-revised-tss-explanatory-statement-2024-29 (Table 11 note and the capacity charge section: 15:00-21:00 working weekdays all year, on the highest peak-window demand of the prior 12 months). The sources state no measurement interval; 30min_max is kept as seeded.",
+      "notes": "Capacity checked 2026-11-10 against knowledge/documents/ausgrid/2026-10-21-network-price-list-2026-27 (48.3397 c/kW/day, x 30 / 100) and knowledge/documents/ausgrid/2026-10-21-revised-tss-explanatory-statement-2024-29 (Table 11 note and the capacity charge section: 15:00-21:00 working weekdays all year, on the highest peak-window demand of the prior 12 months). The sources state no measurement interval; 30min_max is kept as seeded. Metering: 0.15726 $/day, knowledge/documents/ausgrid/2026-10-21-network-price-list-2026-27 (column Metering Service Charge).",
       "demand_charges": [
         {
           "period": "peak",
@@ -799,11 +805,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 25.46537,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0,
       "source_url": "https://aopt-p-001.sitecorecontenthub.cloud/api/public/content/a6b7b18dc0e84cda9ab067f61a6bbab7?v=21f13674",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
-      "notes": "Capacity checked 2026-11-10 against knowledge/documents/ausgrid/2026-10-21-network-price-list-2026-27 (57.7962 c/kVA/day, x 30 / 100) and knowledge/documents/ausgrid/2026-10-21-revised-tss-explanatory-statement-2024-29 (Table 11 note and the capacity charge section: 15:00-21:00 working weekdays all year, on the highest peak-window demand of the prior 12 months). The sources state no measurement interval; 30min_max is kept as seeded.",
+      "notes": "Capacity checked 2026-11-10 against knowledge/documents/ausgrid/2026-10-21-network-price-list-2026-27 (57.7962 c/kVA/day, x 30 / 100) and knowledge/documents/ausgrid/2026-10-21-revised-tss-explanatory-statement-2024-29 (Table 11 note and the capacity charge section: 15:00-21:00 working weekdays all year, on the highest peak-window demand of the prior 12 months). The sources state no measurement interval; 30min_max is kept as seeded. Metering: 0, none for this code in knowledge/documents/ausgrid/2026-10-21-network-price-list-2026-27.",
       "demand_charges": [
         {
           "period": "peak",
@@ -881,11 +887,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 51.18167,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0,
       "source_url": "https://aopt-p-001.sitecorecontenthub.cloud/api/public/content/a6b7b18dc0e84cda9ab067f61a6bbab7?v=21f13674",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
-      "notes": "Capacity checked 2026-11-10 against knowledge/documents/ausgrid/2026-10-21-network-price-list-2026-27 (59.5298 c/kVA/day, x 30 / 100) and knowledge/documents/ausgrid/2026-10-21-revised-tss-explanatory-statement-2024-29 (Table 11 note and the capacity charge section: 15:00-21:00 working weekdays all year, on the highest peak-window demand of the prior 12 months). The sources state no measurement interval; 30min_max is kept as seeded.",
+      "notes": "Capacity checked 2026-11-10 against knowledge/documents/ausgrid/2026-10-21-network-price-list-2026-27 (59.5298 c/kVA/day, x 30 / 100) and knowledge/documents/ausgrid/2026-10-21-revised-tss-explanatory-statement-2024-29 (Table 11 note and the capacity charge section: 15:00-21:00 working weekdays all year, on the highest peak-window demand of the prior 12 months). The sources state no measurement interval; 30min_max is kept as seeded. Metering: 0, none for this code in knowledge/documents/ausgrid/2026-10-21-network-price-list-2026-27.",
       "demand_charges": [
         {
           "period": "peak",
@@ -963,11 +969,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 79.79265,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0,
       "source_url": "https://aopt-p-001.sitecorecontenthub.cloud/api/public/content/a6b7b18dc0e84cda9ab067f61a6bbab7?v=21f13674",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
-      "notes": "Capacity checked 2026-11-10 against knowledge/documents/ausgrid/2026-10-21-network-price-list-2026-27 (34.6232 c/kVA/day, x 30 / 100) and knowledge/documents/ausgrid/2026-10-21-revised-tss-explanatory-statement-2024-29 (Table 11 note and the capacity charge section: 15:00-21:00 working weekdays all year, on the highest peak-window demand of the prior 12 months). The sources state no measurement interval; 30min_max is kept as seeded.",
+      "notes": "Capacity checked 2026-11-10 against knowledge/documents/ausgrid/2026-10-21-network-price-list-2026-27 (34.6232 c/kVA/day, x 30 / 100) and knowledge/documents/ausgrid/2026-10-21-revised-tss-explanatory-statement-2024-29 (Table 11 note and the capacity charge section: 15:00-21:00 working weekdays all year, on the highest peak-window demand of the prior 12 months). The sources state no measurement interval; 30min_max is kept as seeded. Metering: 0, none for this code in knowledge/documents/ausgrid/2026-10-21-network-price-list-2026-27.",
       "demand_charges": [
         {
           "period": "peak",
@@ -1045,11 +1051,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 71.89654,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0,
       "source_url": "https://aopt-p-001.sitecorecontenthub.cloud/api/public/content/a6b7b18dc0e84cda9ab067f61a6bbab7?v=21f13674",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
-      "notes": "Capacity checked 2026-11-10 against knowledge/documents/ausgrid/2026-10-21-network-price-list-2026-27 (9.7115 c/kVA/day, x 30 / 100) and knowledge/documents/ausgrid/2026-10-21-revised-tss-explanatory-statement-2024-29 (Table 11 note and the capacity charge section: 15:00-21:00 working weekdays all year, on the highest peak-window demand of the prior 12 months). The sources state no measurement interval; 30min_max is kept as seeded.",
+      "notes": "Capacity checked 2026-11-10 against knowledge/documents/ausgrid/2026-10-21-network-price-list-2026-27 (9.7115 c/kVA/day, x 30 / 100) and knowledge/documents/ausgrid/2026-10-21-revised-tss-explanatory-statement-2024-29 (Table 11 note and the capacity charge section: 15:00-21:00 working weekdays all year, on the highest peak-window demand of the prior 12 months). The sources state no measurement interval; 30min_max is kept as seeded. Metering: 0, none for this code in knowledge/documents/ausgrid/2026-10-21-network-price-list-2026-27.",
       "demand_charges": [
         {
           "period": "peak",

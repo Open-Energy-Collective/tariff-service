@@ -20,6 +20,7 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 
 from app.v2.clock import runs_on, times
 from app.v2.generated.models import (
+    Block,
     Circuit,
     Days,
     DemandCharge,
@@ -179,11 +180,40 @@ def _meet(a: Rate, b: Rate) -> bool:
     return any(_alike(v, w) and overlap(v, w) for v, w in product(a.windows, b.windows))
 
 
+def _set(rate: Rate) -> tuple:
+    """What the blocks of one set share: a circuit and the same windows."""
+    return rate.circuit, tuple(sorted(map(repr, rate.windows)))
+
+
 def _rate_problems(tariff: Tariff) -> Iterator[Problem]:
     for (i, a), (j, b) in combinations(enumerate(tariff.rates, start=1), 2):
-        blocks = a.block and b.block and a.block != b.block
+        blocks = a.block and b.block and a.block != b.block and _set(a) == _set(b)
         if a.circuit == b.circuit and not blocks and _meet(a, b):
             yield f"rates.{j}", f"overlaps rates.{i}, on the same circuit"
+    sets: dict[tuple, list[tuple[int, Block]]] = defaultdict(list)
+    for i, rate in enumerate(tariff.rates, start=1):
+        if rate.block:
+            sets[_set(rate)].append((i, rate.block))
+    for found in sets.values():
+        yield from _block_problems(sorted(found, key=lambda pair: pair[1].from_kwh))
+
+
+def _block_problems(blocks: list[tuple[int, Block]]) -> Iterator[Problem]:
+    """Blocks in order run from 0, each from where the last ends, and only the last is open."""
+    per, reached = blocks[0][1].per, 0.0
+    for (i, block), following in zip(blocks, [*(b for _, b in blocks[1:]), None]):
+        name = f"rates.{i}.block"
+        if block.per != per:
+            yield f"{name}.per", f"is {block.per.value}, and the first block's is {per.value}"
+        if block.from_kwh != reached:
+            yield f"{name}.from_kwh", f"is {block.from_kwh:g}, and must be {reached:g}"
+        if block.to_kwh is not None and block.to_kwh <= block.from_kwh:
+            yield f"{name}.to_kwh", "must be above from_kwh"
+        if following is None and block.to_kwh is not None:
+            yield f"{name}.to_kwh", "must be null: the last block has no end"
+        if following is not None and block.to_kwh is None:
+            yield f"{name}.to_kwh", f"is null, and a block starts at {following.from_kwh:g}"
+        reached = following.from_kwh if block.to_kwh is None and following else block.to_kwh
 
 
 def _export_problems(tariff: Tariff) -> Iterator[Problem]:

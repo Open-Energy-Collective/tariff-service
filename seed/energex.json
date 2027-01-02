@@ -27,11 +27,12 @@
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 0.774,
-      "daily_metering_charge": null,
+      "daily_supply_charge": 0.651,
+      "daily_metering_charge": 0.123,
       "source_url": "https://www.energex.com.au/__data/assets/excel_doc/0010/1985968/Energex-2026-27-Network-Price-List-Updated-for-Sch-8.xlsx",
       "last_verified": "2026-10-21T00:00:00+11:00",
       "verified_by": "official_price_list",
+      "notes": "Metering: 0.123 $/day, knowledge/documents/energex/2026-10-21-network-price-list-2026-27 (the Metering table of its sheet). The price list's daily charge includes it, and daily_supply_charge leaves it out.",
       "demand_charges": [],
       "rates": [
         {
@@ -94,12 +95,12 @@
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 0.574,
-      "daily_metering_charge": null,
+      "daily_supply_charge": 0.451,
+      "daily_metering_charge": 0.123,
       "source_url": "https://www.energex.com.au/__data/assets/excel_doc/0010/1985968/Energex-2026-27-Network-Price-List-Updated-for-Sch-8.xlsx",
       "last_verified": "2026-11-10T00:00:00+10:00",
       "verified_by": "official_price_list",
-      "notes": "Demand checked 2026-11-10 against knowledge/documents/energex/2026-10-21-network-price-list-2026-27 (peak demand 7 $/kW/month) and knowledge/documents/energex/2026-10-21-network-tariff-guide-2026-27 (s 3.3: the single highest 30-minute average kW in 16:00-21:00, weekdays and weekends).",
+      "notes": "Demand checked 2026-11-10 against knowledge/documents/energex/2026-10-21-network-price-list-2026-27 (peak demand 7 $/kW/month) and knowledge/documents/energex/2026-10-21-network-tariff-guide-2026-27 (s 3.3: the single highest 30-minute average kW in 16:00-21:00, weekdays and weekends). Metering: 0.123 $/day, knowledge/documents/energex/2026-10-21-network-price-list-2026-27 (the Metering table of its sheet). The price list's daily charge includes it, and daily_supply_charge leaves it out.",
       "demand_charges": [
         {
           "period": "peak",
@@ -182,11 +183,12 @@
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 0.994,
-      "daily_metering_charge": null,
+      "daily_supply_charge": 0.871,
+      "daily_metering_charge": 0.123,
       "source_url": "https://www.energex.com.au/__data/assets/excel_doc/0010/1985968/Energex-2026-27-Network-Price-List-Updated-for-Sch-8.xlsx",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
+      "notes": "Metering: 0.123 $/day, knowledge/documents/energex/2026-10-21-network-price-list-2026-27 (the Metering table of its sheet). The price list's daily charge includes it, and daily_supply_charge leaves it out.",
       "demand_charges": [],
       "rates": [
         {
@@ -220,10 +222,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.0,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0,
       "source_url": "https://www.energex.com.au/__data/assets/excel_doc/0010/1985968/Energex-2026-27-Network-Price-List-Updated-for-Sch-8.xlsx",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
+      "notes": "Metering: 0, none for this code in the Metering tables of knowledge/documents/energex/2026-10-21-network-price-list-2026-27.",
       "demand_charges": [],
       "rates": [
         {
@@ -257,10 +260,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.0,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0,
       "source_url": "https://www.energex.com.au/__data/assets/excel_doc/0010/1985968/Energex-2026-27-Network-Price-List-Updated-for-Sch-8.xlsx",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
+      "notes": "Metering: 0, none for this code in the Metering tables of knowledge/documents/energex/2026-10-21-network-price-list-2026-27.",
       "demand_charges": [],
       "rates": [
         {
@@ -293,11 +297,12 @@
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 1.344,
-      "daily_metering_charge": null,
+      "daily_supply_charge": 1.221,
+      "daily_metering_charge": 0.123,
       "source_url": "https://www.energex.com.au/__data/assets/excel_doc/0010/1985968/Energex-2026-27-Network-Price-List-Updated-for-Sch-8.xlsx",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
+      "notes": "Metering: 0.123 $/day, knowledge/documents/energex/2026-10-21-network-price-list-2026-27 (the Metering table of its sheet). The price list's daily charge includes it, and daily_supply_charge leaves it out.",
       "demand_charges": [],
       "rates": [
         {
@@ -360,12 +365,12 @@
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 0.986,
-      "daily_metering_charge": null,
+      "daily_supply_charge": 0.863,
+      "daily_metering_charge": 0.123,
       "source_url": "https://www.energex.com.au/__data/assets/excel_doc/0010/1985968/Energex-2026-27-Network-Price-List-Updated-for-Sch-8.xlsx",
       "last_verified": "2026-11-10T00:00:00+10:00",
       "verified_by": "official_price_list",
-      "notes": "Demand checked 2026-11-10 against knowledge/documents/energex/2026-10-21-network-price-list-2026-27 (peak demand 7 $/kW/month) and knowledge/documents/energex/2026-10-21-network-tariff-guide-2026-27 (s 3.3 and Table 6: the single highest 30-minute average kW in 17:00-20:00 weekdays; weekdays include public holidays).",
+      "notes": "Demand checked 2026-11-10 against knowledge/documents/energex/2026-10-21-network-price-list-2026-27 (peak demand 7 $/kW/month) and knowledge/documents/energex/2026-10-21-network-tariff-guide-2026-27 (s 3.3 and Table 6: the single highest 30-minute average kW in 17:00-20:00 weekdays; weekdays include public holidays). Metering: 0.123 $/day, knowledge/documents/energex/2026-10-21-network-price-list-2026-27 (the Metering table of its sheet). The price list's daily charge includes it, and daily_supply_charge leaves it out.",
       "demand_charges": [
         {
           "period": "peak",
@@ -448,11 +453,12 @@
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 1.347,
-      "daily_metering_charge": null,
+      "daily_supply_charge": 1.224,
+      "daily_metering_charge": 0.123,
       "source_url": "https://www.energex.com.au/__data/assets/excel_doc/0010/1985968/Energex-2026-27-Network-Price-List-Updated-for-Sch-8.xlsx",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
+      "notes": "Metering: 0.123 $/day, knowledge/documents/energex/2026-10-21-network-price-list-2026-27 (the Metering table of its sheet). The price list's daily charge includes it, and daily_supply_charge leaves it out.",
       "demand_charges": [],
       "rates": [
         {
@@ -485,11 +491,12 @@
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 0.986,
-      "daily_metering_charge": null,
+      "daily_supply_charge": 0.863,
+      "daily_metering_charge": 0.123,
       "source_url": "https://www.energex.com.au/__data/assets/excel_doc/0010/1985968/Energex-2026-27-Network-Price-List-Updated-for-Sch-8.xlsx",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
+      "notes": "Metering: 0.123 $/day, knowledge/documents/energex/2026-10-21-network-price-list-2026-27 (the Metering table of its sheet). The price list's daily charge includes it, and daily_supply_charge leaves it out.",
       "demand_charges": [],
       "rates": [
         {
@@ -522,12 +529,12 @@
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 9.257,
-      "daily_metering_charge": null,
+      "daily_supply_charge": 9.134,
+      "daily_metering_charge": 0.123,
       "source_url": "https://www.energex.com.au/__data/assets/excel_doc/0010/1985968/Energex-2026-27-Network-Price-List-Updated-for-Sch-8.xlsx",
       "last_verified": "2026-11-10T00:00:00+10:00",
       "verified_by": "official_price_list",
-      "notes": "Demand checked 2026-11-10 against knowledge/documents/energex/2026-10-21-network-price-list-2026-27 (peak demand 13.913 $/kVA/month or 15.459 $/kW/month, shoulder demand 3.672 $/kVA/month or 4.08 $/kW/month, off-peak demand 0) and knowledge/documents/energex/2026-10-21-network-tariff-guide-2026-27 (s 3.3 and Table 6: kVA by default, the kW variant when the meter cannot publish kVA; single highest 30-minute average; peak 17:00-20:00 weekdays, weekdays include public holidays; shoulder 13:00-17:00 and 20:00-11:00 weekdays and 13:00-11:00 weekends; off-peak 11:00-13:00 every day). Seeded as the kW variant's peak charge on purpose: OEC measures and plans in kW (decided 2026-11-10). Checked 2026-12-23 against the same two entries: the shoulder charge 4.08 $/kW/month is held as three rows of one charge (13:00-17:00 weekdays, 20:00-11:00 weekdays, 13:00-11:00 weekends), public_holidays calendar, since the guide (s 3.3) counts public holidays in both weekdays and weekends. The off-peak demand charge is 0.",
+      "notes": "Demand checked 2026-11-10 against knowledge/documents/energex/2026-10-21-network-price-list-2026-27 (peak demand 13.913 $/kVA/month or 15.459 $/kW/month, shoulder demand 3.672 $/kVA/month or 4.08 $/kW/month, off-peak demand 0) and knowledge/documents/energex/2026-10-21-network-tariff-guide-2026-27 (s 3.3 and Table 6: kVA by default, the kW variant when the meter cannot publish kVA; single highest 30-minute average; peak 17:00-20:00 weekdays, weekdays include public holidays; shoulder 13:00-17:00 and 20:00-11:00 weekdays and 13:00-11:00 weekends; off-peak 11:00-13:00 every day). Seeded as the kW variant's peak charge on purpose: OEC measures and plans in kW (decided 2026-11-10). Checked 2026-12-23 against the same two entries: the shoulder charge 4.08 $/kW/month is held as three rows of one charge (13:00-17:00 weekdays, 20:00-11:00 weekdays, 13:00-11:00 weekends), public_holidays calendar, since the guide (s 3.3) counts public holidays in both weekdays and weekends. The off-peak demand charge is 0. Metering: 0.123 $/day, knowledge/documents/energex/2026-10-21-network-price-list-2026-27 (the Metering table of its sheet). The price list's daily charge includes it, and daily_supply_charge leaves it out.",
       "demand_charges": [
         {
           "period": "peak",
@@ -643,12 +650,12 @@
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 10.44,
-      "daily_metering_charge": null,
+      "daily_supply_charge": 10.317,
+      "daily_metering_charge": 0.123,
       "source_url": "https://www.energex.com.au/__data/assets/excel_doc/0010/1985968/Energex-2026-27-Network-Price-List-Updated-for-Sch-8.xlsx",
       "last_verified": "2026-11-10T00:00:00+10:00",
       "verified_by": "official_price_list",
-      "notes": "Demand checked 2026-11-10 against knowledge/documents/energex/2026-10-21-network-price-list-2026-27 (anytime demand 13.913 $/kVA/month) and knowledge/documents/energex/2026-10-21-network-tariff-guide-2026-27 (s 3.3: the single highest 30-minute kVA in the month; no kW version).",
+      "notes": "Demand checked 2026-11-10 against knowledge/documents/energex/2026-10-21-network-price-list-2026-27 (anytime demand 13.913 $/kVA/month) and knowledge/documents/energex/2026-10-21-network-tariff-guide-2026-27 (s 3.3: the single highest 30-minute kVA in the month; no kW version). Metering: 0.123 $/day, knowledge/documents/energex/2026-10-21-network-price-list-2026-27 (the Metering table of its sheet). The price list's daily charge includes it, and daily_supply_charge leaves it out.",
       "demand_charges": [
         {
           "period": "anytime",
@@ -701,11 +708,12 @@
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 8.882,
-      "daily_metering_charge": null,
+      "daily_supply_charge": 8.759,
+      "daily_metering_charge": 0.123,
       "source_url": "https://www.energex.com.au/__data/assets/excel_doc/0010/1985968/Energex-2026-27-Network-Price-List-Updated-for-Sch-8.xlsx",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
+      "notes": "Metering: 0.123 $/day, knowledge/documents/energex/2026-10-21-network-price-list-2026-27 (the Metering table of its sheet). The price list's daily charge includes it, and daily_supply_charge leaves it out.",
       "demand_charges": [],
       "rates": [
         {
@@ -738,11 +746,12 @@
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 7.9,
-      "daily_metering_charge": null,
+      "daily_supply_charge": 7.777,
+      "daily_metering_charge": 0.123,
       "source_url": "https://www.energex.com.au/__data/assets/excel_doc/0010/1985968/Energex-2026-27-Network-Price-List-Updated-for-Sch-8.xlsx",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
+      "notes": "Metering: 0.123 $/day, knowledge/documents/energex/2026-10-21-network-price-list-2026-27 (the Metering table of its sheet). The price list's daily charge includes it, and daily_supply_charge leaves it out.",
       "demand_charges": [],
       "rates": [
         {
@@ -805,11 +814,12 @@
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 9.257,
-      "daily_metering_charge": null,
+      "daily_supply_charge": 9.134,
+      "daily_metering_charge": 0.123,
       "source_url": "https://www.energex.com.au/__data/assets/excel_doc/0010/1985968/Energex-2026-27-Network-Price-List-Updated-for-Sch-8.xlsx",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
+      "notes": "Metering: 0.123 $/day, knowledge/documents/energex/2026-10-21-network-price-list-2026-27 (the Metering table of its sheet). The price list's daily charge includes it, and daily_supply_charge leaves it out.",
       "demand_charges": [],
       "rates": [
         {
@@ -843,10 +853,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.0,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0,
       "source_url": "https://www.energex.com.au/__data/assets/excel_doc/0010/1985968/Energex-2026-27-Network-Price-List-Updated-for-Sch-8.xlsx",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
+      "notes": "Metering: 0, none for this code in the Metering tables of knowledge/documents/energex/2026-10-21-network-price-list-2026-27.",
       "demand_charges": [],
       "rates": [
         {
@@ -880,10 +891,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.651,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0,
       "source_url": "https://www.energex.com.au/__data/assets/excel_doc/0010/1985968/Energex-2026-27-Network-Price-List-Updated-for-Sch-8.xlsx",
       "last_verified": "2026-12-24T00:00:00+10:00",
       "verified_by": "official_price_list",
+      "notes": "Rates checked against knowledge/documents/energex/2026-10-21-network-price-list-2026-27 (it states no windows). Windows from knowledge/documents/energex/2026-12-23-residential-two-way-tariff-trial-eoi-2026-27, matching knowledge/documents/energex/2026-12-23-tariff-trial-notification-2026-27: summer November to March; peak 17:00-20:00 in summer; off-peak 09:00-15:00 all year; shoulder at all other times; export reward 17:00-20:00 in summer; export charge 10:00-13:00 in April to October with exports between 10:00 and 11:00 exempt, held as the charge window 11:00-13:00. The trial runs 1 July 2026 to 30 June 2027 for homes with solar and a battery. Metering: 0, knowledge/documents/energex/2026-10-21-network-price-list-2026-27 (sheet Tariff Trials, Metering table, 0).",
       "demand_charges": [],
       "rates": [
         {
@@ -1015,8 +1027,7 @@
             }
           ]
         }
-      ],
-      "notes": "Rates checked against knowledge/documents/energex/2026-10-21-network-price-list-2026-27 (it states no windows). Windows from knowledge/documents/energex/2026-12-23-residential-two-way-tariff-trial-eoi-2026-27, matching knowledge/documents/energex/2026-12-23-tariff-trial-notification-2026-27: summer November to March; peak 17:00-20:00 in summer; off-peak 09:00-15:00 all year; shoulder at all other times; export reward 17:00-20:00 in summer; export charge 10:00-13:00 in April to October with exports between 10:00 and 11:00 exempt, held as the charge window 11:00-13:00. The trial runs 1 July 2026 to 30 June 2027 for homes with solar and a battery."
+      ]
     }
   ]
 }

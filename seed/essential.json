@@ -27,11 +27,12 @@
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 1.4704,
-      "daily_metering_charge": null,
+      "daily_supply_charge": 1.29687,
+      "daily_metering_charge": 0.17353,
       "source_url": "https://www.essentialenergy.com.au/-/media/Project/EssentialEnergy/Website/Files/Our-Network/PriceListAndExplanatoryNotes2026-27.ashx",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
+      "notes": "Metering: 0.17353 $/day, knowledge/documents/aer/2026-12-23-consolidated-stakeholder-report-2026-27 (sheet Metering, 63.338477 $/year / 365). The price list's daily charge includes it, and daily_supply_charge leaves it out.",
       "demand_charges": [],
       "rates": [
         {
@@ -86,12 +87,12 @@
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 1.4704,
-      "daily_metering_charge": null,
+      "daily_supply_charge": 1.29687,
+      "daily_metering_charge": 0.17353,
       "source_url": "https://www.essentialenergy.com.au/-/media/Project/EssentialEnergy/Website/Files/Our-Network/PriceListAndExplanatoryNotes2026-27.ashx",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
-      "notes": "Demand checked 2026-11-10 against knowledge/documents/essential-energy/2026-10-21-price-list-explanatory-notes-2026-27 (p 1: peak 5.1925 $/kVA/month; s 4: peak 17:00-20:00 weekdays, times unchanged on a weekday public holiday; s 6: monthly maximum 30-minute clocked kVA).",
+      "notes": "Demand checked 2026-11-10 against knowledge/documents/essential-energy/2026-10-21-price-list-explanatory-notes-2026-27 (p 1: peak 5.1925 $/kVA/month; s 4: peak 17:00-20:00 weekdays, times unchanged on a weekday public holiday; s 6: monthly maximum 30-minute clocked kVA). Metering: 0.17353 $/day, knowledge/documents/aer/2026-12-23-consolidated-stakeholder-report-2026-27 (sheet Metering, 63.338477 $/year / 365). The price list's daily charge includes it, and daily_supply_charge leaves it out.",
       "demand_charges": [
         {
           "period": "peak",
@@ -182,10 +183,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.1338,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0,
       "source_url": "https://www.essentialenergy.com.au/-/media/Project/EssentialEnergy/Website/Files/Our-Network/PriceListAndExplanatoryNotes2026-27.ashx",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
+      "notes": "Metering: 0, the daily charge has no ^ footnote in knowledge/documents/essential-energy/2026-10-21-price-list-explanatory-notes-2026-27.",
       "demand_charges": [],
       "rates": [
         {
@@ -219,10 +221,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.1338,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0,
       "source_url": "https://www.essentialenergy.com.au/-/media/Project/EssentialEnergy/Website/Files/Our-Network/PriceListAndExplanatoryNotes2026-27.ashx",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
+      "notes": "Metering: 0, the daily charge has no ^ footnote in knowledge/documents/essential-energy/2026-10-21-price-list-explanatory-notes-2026-27.",
       "demand_charges": [],
       "rates": [
         {
@@ -255,11 +258,12 @@
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 2.3784,
-      "daily_metering_charge": null,
+      "daily_supply_charge": 2.20487,
+      "daily_metering_charge": 0.17353,
       "source_url": "https://www.essentialenergy.com.au/-/media/Project/EssentialEnergy/Website/Files/Our-Network/PriceListAndExplanatoryNotes2026-27.ashx",
       "last_verified": "2026-07-20T00:00:00+10:00",
       "verified_by": "official_price_list",
+      "notes": "Metering: 0.17353 $/day, knowledge/documents/aer/2026-12-23-consolidated-stakeholder-report-2026-27 (sheet Metering, 63.338477 $/year / 365). The price list's daily charge includes it, and daily_supply_charge leaves it out.",
       "demand_charges": [],
       "rates": [
         {
@@ -314,12 +318,12 @@
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 2.3784,
-      "daily_metering_charge": null,
+      "daily_supply_charge": 2.20487,
+      "daily_metering_charge": 0.17353,
       "source_url": "https://www.essentialenergy.com.au/-/media/Project/EssentialEnergy/Website/Files/Our-Network/PriceListAndExplanatoryNotes2026-27.ashx",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
-      "notes": "Demand checked 2026-11-10 against knowledge/documents/essential-energy/2026-10-21-price-list-explanatory-notes-2026-27 (p 1: peak 9.7035 $/kVA/month; s 4: peak 17:00-20:00 weekdays, times unchanged on a weekday public holiday; s 6: monthly maximum 30-minute clocked kVA).",
+      "notes": "Demand checked 2026-11-10 against knowledge/documents/essential-energy/2026-10-21-price-list-explanatory-notes-2026-27 (p 1: peak 9.7035 $/kVA/month; s 4: peak 17:00-20:00 weekdays, times unchanged on a weekday public holiday; s 6: monthly maximum 30-minute clocked kVA). Metering: 0.17353 $/day, knowledge/documents/aer/2026-12-23-consolidated-stakeholder-report-2026-27 (sheet Metering, 63.338477 $/year / 365). The price list's daily charge includes it, and daily_supply_charge leaves it out.",
       "demand_charges": [
         {
           "period": "peak",
@@ -409,12 +413,12 @@
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 22.3346,
-      "daily_metering_charge": null,
+      "daily_supply_charge": 22.16107,
+      "daily_metering_charge": 0.17353,
       "source_url": "https://www.essentialenergy.com.au/-/media/Project/EssentialEnergy/Website/Files/Our-Network/PriceListAndExplanatoryNotes2026-27.ashx",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
-      "notes": "Demand checked 2026-11-10 against knowledge/documents/essential-energy/2026-10-21-price-list-explanatory-notes-2026-27 (p 1: peak 12.0390 $/kVA/month; s 4: peak 17:00-20:00 weekdays, times unchanged on a weekday public holiday; s 6: monthly maximum 30-minute clocked kVA). Checked 2026-12-23 against the same entry (p 1 rates; s 4 windows; s 6: the maximum half-hour kVA in the month within each period): shoulder 10.8924 $/kVA/month (07:00-17:00 and 20:00-22:00 weekdays) and off-peak 2.8541 $/kVA/month (22:00-07:00 weekdays and all weekend), each one charge held as two rows. Their public_holidays is calendar: the times follow the day of the week, and are unchanged when a public holiday falls on a weekday.",
+      "notes": "Demand checked 2026-11-10 against knowledge/documents/essential-energy/2026-10-21-price-list-explanatory-notes-2026-27 (p 1: peak 12.0390 $/kVA/month; s 4: peak 17:00-20:00 weekdays, times unchanged on a weekday public holiday; s 6: monthly maximum 30-minute clocked kVA). Checked 2026-12-23 against the same entry (p 1 rates; s 4 windows; s 6: the maximum half-hour kVA in the month within each period): shoulder 10.8924 $/kVA/month (07:00-17:00 and 20:00-22:00 weekdays) and off-peak 2.8541 $/kVA/month (22:00-07:00 weekdays and all weekend), each one charge held as two rows. Their public_holidays is calendar: the times follow the day of the week, and are unchanged when a public holiday falls on a weekday. Metering: 0.17353 $/day, knowledge/documents/aer/2026-12-23-consolidated-stakeholder-report-2026-27 (sheet Metering, 63.338477 $/year / 365). The price list's daily charge includes it, and daily_supply_charge leaves it out.",
       "demand_charges": [
         {
           "period": "peak",
@@ -557,11 +561,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 27.4319,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0,
       "source_url": "https://www.essentialenergy.com.au/-/media/Project/EssentialEnergy/Website/Files/Our-Network/PriceListAndExplanatoryNotes2026-27.ashx",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
-      "notes": "Demand checked 2026-11-10 against knowledge/documents/essential-energy/2026-10-21-price-list-explanatory-notes-2026-27 (p 1: peak 11.5026 $/kVA/month; s 4: peak 17:00-20:00 weekdays, times unchanged on a weekday public holiday; s 6: monthly maximum 30-minute clocked kVA). Checked 2026-12-23 against the same entry (p 1 rates; s 4 windows; s 6: the maximum half-hour kVA in the month within each period): shoulder 10.4071 $/kVA/month (07:00-17:00 and 20:00-22:00 weekdays) and off-peak 3.1143 $/kVA/month (22:00-07:00 weekdays and all weekend), each one charge held as two rows. Their public_holidays is calendar: the times follow the day of the week, and are unchanged when a public holiday falls on a weekday.",
+      "notes": "Demand checked 2026-11-10 against knowledge/documents/essential-energy/2026-10-21-price-list-explanatory-notes-2026-27 (p 1: peak 11.5026 $/kVA/month; s 4: peak 17:00-20:00 weekdays, times unchanged on a weekday public holiday; s 6: monthly maximum 30-minute clocked kVA). Checked 2026-12-23 against the same entry (p 1 rates; s 4 windows; s 6: the maximum half-hour kVA in the month within each period): shoulder 10.4071 $/kVA/month (07:00-17:00 and 20:00-22:00 weekdays) and off-peak 3.1143 $/kVA/month (22:00-07:00 weekdays and all weekend), each one charge held as two rows. Their public_holidays is calendar: the times follow the day of the week, and are unchanged when a public holiday falls on a weekday. Metering: 0, the daily charge has no ^ footnote in knowledge/documents/essential-energy/2026-10-21-price-list-explanatory-notes-2026-27.",
       "demand_charges": [
         {
           "period": "peak",
@@ -704,11 +708,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 27.2302,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0,
       "source_url": "https://www.essentialenergy.com.au/-/media/Project/EssentialEnergy/Website/Files/Our-Network/PriceListAndExplanatoryNotes2026-27.ashx",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
-      "notes": "Demand checked 2026-11-10 against knowledge/documents/essential-energy/2026-10-21-price-list-explanatory-notes-2026-27 (p 1: peak 4.4388 $/kVA/month; s 4: peak 17:00-20:00 weekdays, times unchanged on a weekday public holiday; s 6: monthly maximum 30-minute clocked kVA). Checked 2026-12-23 against the same entry (p 1 rates; s 4 windows; s 6: the maximum half-hour kVA in the month within each period): shoulder 3.1645 $/kVA/month (07:00-17:00 and 20:00-22:00 weekdays) and off-peak 1.2614 $/kVA/month (22:00-07:00 weekdays and all weekend), each one charge held as two rows. Their public_holidays is calendar: the times follow the day of the week, and are unchanged when a public holiday falls on a weekday.",
+      "notes": "Demand checked 2026-11-10 against knowledge/documents/essential-energy/2026-10-21-price-list-explanatory-notes-2026-27 (p 1: peak 4.4388 $/kVA/month; s 4: peak 17:00-20:00 weekdays, times unchanged on a weekday public holiday; s 6: monthly maximum 30-minute clocked kVA). Checked 2026-12-23 against the same entry (p 1 rates; s 4 windows; s 6: the maximum half-hour kVA in the month within each period): shoulder 3.1645 $/kVA/month (07:00-17:00 and 20:00-22:00 weekdays) and off-peak 1.2614 $/kVA/month (22:00-07:00 weekdays and all weekend), each one charge held as two rows. Their public_holidays is calendar: the times follow the day of the week, and are unchanged when a public holiday falls on a weekday. Metering: 0, the daily charge has no ^ footnote in knowledge/documents/essential-energy/2026-10-21-price-list-explanatory-notes-2026-27.",
       "demand_charges": [
         {
           "period": "peak",
@@ -850,12 +854,12 @@
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 1.4704,
-      "daily_metering_charge": null,
+      "daily_supply_charge": 1.29687,
+      "daily_metering_charge": 0.17353,
       "source_url": "https://www.essentialenergy.com.au/-/media/Project/EssentialEnergy/Website/Files/Our-Network/PriceListAndExplanatoryNotes2026-27.ashx",
       "last_verified": "2027-01-01T00:00:00+11:00",
       "verified_by": "official_price_list",
-      "notes": "Checked 2027-01-01 against knowledge/documents/essential-energy/2026-10-21-price-list-explanatory-notes-2026-27 (p 2, obsolete tariffs). The daily charge includes metering (p 2, the ^ footnote); the AER consolidated report excludes it.",
+      "notes": "Checked 2027-01-01 against knowledge/documents/essential-energy/2026-10-21-price-list-explanatory-notes-2026-27 (p 2, obsolete tariffs). Metering: 0.17353 $/day, knowledge/documents/aer/2026-12-23-consolidated-stakeholder-report-2026-27 (sheet Metering, 63.338477 $/year / 365). The price list's daily charge includes it, and daily_supply_charge leaves it out.",
       "demand_charges": [],
       "rates": [
         {
@@ -888,12 +892,12 @@
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 1.4704,
-      "daily_metering_charge": null,
+      "daily_supply_charge": 1.29687,
+      "daily_metering_charge": 0.17353,
       "source_url": "https://www.essentialenergy.com.au/-/media/Project/EssentialEnergy/Website/Files/Our-Network/PriceListAndExplanatoryNotes2026-27.ashx",
       "last_verified": "2027-01-01T00:00:00+11:00",
       "verified_by": "official_price_list",
-      "notes": "Checked 2027-01-01 against knowledge/documents/essential-energy/2026-10-21-price-list-explanatory-notes-2026-27 (p 2, obsolete tariffs; s 4, PSO-Int: times unchanged on a weekday public holiday). The daily charge includes metering (p 2, the ^ footnote); the AER consolidated report excludes it.",
+      "notes": "Checked 2027-01-01 against knowledge/documents/essential-energy/2026-10-21-price-list-explanatory-notes-2026-27 (p 2, obsolete tariffs; s 4, PSO-Int: times unchanged on a weekday public holiday). Metering: 0.17353 $/day, knowledge/documents/aer/2026-12-23-consolidated-stakeholder-report-2026-27 (sheet Metering, 63.338477 $/year / 365). The price list's daily charge includes it, and daily_supply_charge leaves it out.",
       "demand_charges": [],
       "rates": [
         {
@@ -964,11 +968,11 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.0,
-      "daily_metering_charge": null,
+      "daily_metering_charge": 0,
       "source_url": "https://www.essentialenergy.com.au/-/media/Project/EssentialEnergy/Website/Files/Our-Network/PriceListAndExplanatoryNotes2026-27.ashx",
       "last_verified": "2027-01-01T00:00:00+11:00",
       "verified_by": "official_price_list",
-      "notes": "Secondary export tariff, compulsory beside BLNRSS2 where the site has an export meter. Checked 2027-01-01 against knowledge/documents/essential-energy/2026-10-21-price-list-explanatory-notes-2026-27: p 1, rebate 11.7212 c/kWh and charge 0.8277 c/kWh above 7.5 kWh times the days in the billing period; s 4, EXP, charge 10:00-15:00 and rebate 17:00-20:00 every day.",
+      "notes": "Secondary export tariff, compulsory beside BLNRSS2 where the site has an export meter. Checked 2027-01-01 against knowledge/documents/essential-energy/2026-10-21-price-list-explanatory-notes-2026-27: p 1, rebate 11.7212 c/kWh and charge 0.8277 c/kWh above 7.5 kWh times the days in the billing period; s 4, EXP, charge 10:00-15:00 and rebate 17:00-20:00 every day. Metering: 0, the daily charge has no ^ footnote in knowledge/documents/essential-energy/2026-10-21-price-list-explanatory-notes-2026-27.",
       "demand_charges": [],
       "rates": [],
       "exports": [
