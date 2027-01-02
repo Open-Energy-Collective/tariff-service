@@ -3,6 +3,7 @@
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
+from functools import cache
 from zoneinfo import ZoneInfo
 
 from app.v2.generated.models import Days, PriceWindow, PublicHolidays, TimeBasis
@@ -10,6 +11,7 @@ from app.v2.holidays import is_public_holiday
 
 SATURDAY = 5
 MIDNIGHT = time(0)
+SUMMER_TIME_CHANGES = time(2)
 # Wider than any UTC offset, so it bounds the instants a wall time can fall on.
 _OFFSET_BOUND = timedelta(hours=15)
 
@@ -26,6 +28,26 @@ def _standard_offset(moment: datetime) -> timedelta:
     return moment.utcoffset() - moment.dst()
 
 
+@cache
+def _last_sunday(year: int, month: int) -> date:
+    """Of a month with 31 days, as March and October are."""
+    last = date(year, month, 31)
+    return last - timedelta(days=last.isoweekday() % 7)
+
+
+def _is_summer_time(standard: datetime) -> bool:
+    """Whether a meter on Summer Time is an hour ahead, at a naive standard time.
+
+    From 2 am on the last Sunday in October to 2 am, which it reads as 3 am, on the last Sunday in
+    March. Daylight saving starts earlier and ends later.
+    """
+    starts, ends = (
+        datetime.combine(_last_sunday(standard.year, month), SUMMER_TIME_CHANGES)
+        for month in (10, 3)
+    )
+    return standard < ends or standard >= starts
+
+
 @dataclass(frozen=True)
 class Clock:
     """The clock a tariff's times, days, months and holidays are read on."""
@@ -37,7 +59,14 @@ class Clock:
     def offset(self, instant: datetime) -> timedelta:
         """How far this clock runs ahead of UTC at `instant`, which must be aware."""
         zoned = instant.astimezone(self.zone)
-        return zoned.utcoffset() if self.basis == TimeBasis.local else _standard_offset(zoned)
+        if self.basis == TimeBasis.local:
+            return zoned.utcoffset()
+        offset = _standard_offset(zoned)
+        if self.basis == TimeBasis.summer_time:
+            standard = (instant.astimezone(UTC) + offset).replace(tzinfo=None)
+            if _is_summer_time(standard):
+                offset += timedelta(hours=1)
+        return offset
 
     def wall(self, instant: datetime) -> datetime:
         """The naive time this clock shows at `instant`, which must be aware."""
