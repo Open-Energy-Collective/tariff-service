@@ -35,6 +35,8 @@ from app.v2.store import Distributor
 SEED_DIR = Path(__file__).resolve().parent
 FILE_KEYS = {"metadata", "dnsps", "tariffs"}
 ALL_MONTHS = frozenset(range(1, 13))
+
+
 class SeedDemandCharge(DemandCharge):
     """A demand charge as a seed file holds it. `active` is for a moment, so never seeded."""
 
@@ -300,12 +302,19 @@ def _read_dnsps(data: dict, seed: Seed, declared: set[str]) -> None:
 
 
 def _check_versions(rows: list[tuple[str, SeedTariff]], errors: list[SeedError]) -> None:
-    """Fill each omitted end, and report a version that does not meet the next one."""
+    """Fill each omitted end, and report a version misnumbered or that does not meet the next."""
     versions: dict[tuple[str, str], list[tuple[str, SeedTariff]]] = defaultdict(list)
     for file, tariff in rows:
         versions[tariff.dnsp, tariff.code].append((file, tariff))
     for (dnsp, code), found in versions.items():
         found.sort(key=lambda pair: pair[1].effective_from)
+        for number, (file, tariff) in enumerate(found, start=1):
+            if tariff.version != number:
+                message = (
+                    f"is {tariff.version}, and must be {number}: versions count from 1 by "
+                    "effective_from"
+                )
+                errors.append(SeedError(file, dnsp, code, "version", message))
         for (file, tariff), following in zip(found, [*(t for _, t in found[1:]), None]):
             start, end = tariff.effective_from, tariff.effective_to
             if following is None:

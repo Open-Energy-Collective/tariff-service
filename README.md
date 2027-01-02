@@ -32,6 +32,7 @@ To move a client to v2:
 | `tariff_type` `tou_export` | `tou` or `export` |
 | `peak_period` | `billed_peak` |
 | `period` `block_1`, `block_2` | `period` `anytime`, with the size of the block in `block` |
+| Not given | `version`, the number of a tariff's version, counted from 1 |
 | `daily_supply_charge`, with metering for some tariffs | `daily_supply_charge` never includes metering. `daily_metering_charge` holds it, null when not known |
 | `/calculate/current-rate` | `/calculate/applied-tariff` |
 | `tariff`, in the query and responses of `/calculate` endpoints | `code` |
@@ -135,8 +136,8 @@ See `DATA_SOURCES.md` for authoritative tariff data sources and methodology note
    beginning `[Rehearsal]`, so a rehearsal never touches the real issues (#128). `--as-of`
    and `--year-back` are refused without `--rehearsal` or `--dry-run` (#142).
 2. Capture the price list and add each tariff's new version to `seed/<dnsp>.json` with its
-   `effective_from` and `prices_expected_until`. The version before it needs no
-   `effective_to`: the build sets it to the new start.
+   `version`, one more than the last, `effective_from` and `prices_expected_until`. The
+   version before it needs no `effective_to`: the build sets it to the new start.
 3. Run `python seed/build_db.py --check` locally, or open a PR: CI lists every seed error
    with its file, tariff and field.
 4. Merge. The deploy serves the new version from local midnight on its start date in the

@@ -44,7 +44,7 @@ def tariff(**changes) -> dict:
     return {
         "dnsp": "acme", "code": "T1", "name": "Flat", "tariff_type": "flat",
         "tariff_class": "residential", "closed_to_new_customers": False,
-        "effective_from": "2026-07-01", "prices_expected_until": "2027-07-01",
+        "version": 1, "effective_from": "2026-07-01", "prices_expected_until": "2027-07-01",
         "time_basis": "local", "daily_supply_charge": 0.5,
         "daily_metering_charge": None, "rates": [rate()],
         "demand_charges": [], "exports": [], "source_url": "https://example.org/prices",

@@ -25,7 +25,7 @@ def store(tmp_path):
         tmp_path,
         tariff(code="B"),
         tariff(code="A", name="First"),
-        tariff(code="A", name="Second", effective_from="2027-07-01"),
+        tariff(code="A", name="Second", version=2, effective_from="2027-07-01"),
         tariff(code="C", effective_from="2027-07-01"),
         dnsps=[DNSP, DNSP | {"code": "aaa", "name": "Zed"}],
     )

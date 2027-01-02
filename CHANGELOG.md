@@ -20,6 +20,8 @@ that date (see `tariff-service@2486cff:.agent/status.md`'s 2026-08-11 entry).
 - Three tariffs, on v2 only: Endeavour Energy N61 (Prosumer), with two seasonal export credits and
   an export charge, and AusNet Services NEE19 and NAST17, which price a household circuit and a
   dedicated circuit under one code.
+- `version` on every v2 tariff, in the list and the detail. It starts at 1, and each new version of a
+  tariff adds 1.
 - `applied-tariff` gives both blocks of a tariff priced by consumption block: Endeavour Energy
   N90 and Evoenergy 020 and 030. v1's `current-rate` gives `none`.
 

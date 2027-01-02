@@ -101,6 +101,9 @@ REFUSED = {
         exports(export("charge", PEAK, allowance=FREE | {"kw": 1})), "exports.1.allowance.kw",
         "not permitted"),
     "missing tariff key": (without(tariff(), "source_url"), "source_url", "required"),
+    "missing version": (without(tariff(), "version"), "version", "required"),
+    "version 0": (tariff(version=0), "version", "greater than or equal to 1"),
+    "a version that is not whole": (tariff(version=1.5), "version", "integer"),
     "missing rate key": (tariff(rates=[without(rate(), "windows")]), "rates.1.windows", "required"),
     "no window": (tariff(rates=[rate([])]), "rates.1.windows", "at least 1"),
     "tariff_type": (tariff(tariff_type="tou_export"), "tariff_type", "'tou'"),
@@ -249,7 +252,7 @@ def test_a_second_circuit_does_not_change_the_type():
     assert errors(rates(PEAK_RATE, OFF, CL)) == []
 
 
-NEXT = {"effective_from": "2027-07-01"}
+NEXT = {"version": 2, "effective_from": "2027-07-01"}
 
 
 def test_an_omitted_end_is_the_next_versions_start():
@@ -260,6 +263,21 @@ def test_an_omitted_end_is_the_next_versions_start():
 @pytest.mark.parametrize("end", ["2027-06-30", "2026-07-01", "2026-01-01"])
 def test_a_version_that_does_not_meet_the_next_is_refused(end):
     refused(errors(tariff(effective_to=end), tariff(**NEXT)), "effective_to", "2026-07-01")
+
+
+@pytest.mark.parametrize("numbers", [(2, 3), (1, 1), (1, 3), (2, 1)], ids=str)
+def test_versions_count_from_1_in_date_order(numbers):
+    first, second = numbers
+    found = errors(tariff(version=first), tariff(**NEXT | {"version": second}))
+    wrong = [(given, n) for n, given in enumerate(numbers, start=1) if given != n]
+    assert [(e.field, e.message) for e in found] == [
+        ("version", f"is {given}, and must be {n}: versions count from 1 by effective_from")
+        for given, n in wrong
+    ]
+
+
+def test_the_order_of_versions_in_the_file_does_not_matter():
+    assert errors(tariff(**NEXT), tariff()) == []
 
 
 def test_two_versions_from_one_day_are_refused():

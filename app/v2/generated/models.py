@@ -339,6 +339,13 @@ class TariffSummary(BaseModel):
     """
     True when only customers already on the tariff can stay on it.
     """
+    version: Annotated[int, Field(ge=1)]
+    """
+    The number of this version. The first this service holds is 1, and each that replaces it
+    adds 1. It is this service's count, not the distributor's. A correction to a version
+    keeps its number.
+
+    """
     effective_from: date_aliased
     """
     The version's first day, on the distributor's local date.
