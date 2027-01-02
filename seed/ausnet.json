@@ -1,7 +1,7 @@
 {
   "metadata": {
     "source": "AusNet Services Network Tariff Schedule 2026-27",
-    "source_url": "https://cdn.prod.website-files.com/6b2858e34106368f1b507709/6b2a033c0062de4eebfc5b67_AusNet%20-%20Network%20Tariff%20Schedule%202026-27%20-%2020260515.xlsx",
+    "source_url": "https://www.ausnetservices.com.au/electricity/tariffs-and-charges/network-tariffs",
     "effective_from": "2026-07-01",
     "extracted_date": "2026-07-21",
     "notes": "Prices exclude GST. Residential ToU: Peak 4pm-9pm every day, Solar soak 11am-4pm (1c/kWh), Off-peak all other times. Standing charges $/year converted to $/day. Demand: $/kW/month."
@@ -20,27 +20,25 @@
       "code": "NEE11",
       "name": "Residential Single Rate",
       "tariff_class": "residential",
-      "closed_to_new_customers": false,
       "tariff_type": "flat",
       "time_basis": "local",
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.3981,
-      "source_url": "https://cdn.prod.website-files.com/6b2858e34106368f1b507709/6b2a033c0062de4eebfc5b67_AusNet%20-%20Network%20Tariff%20Schedule%202026-27%20-%2020260515.xlsx",
+      "source_url": "https://www.ausnetservices.com.au/electricity/tariffs-and-charges/network-tariffs",
       "last_verified": "2026-07-21T00:00:00+10:00",
       "verified_by": "official_price_list",
       "demand_charges": [],
       "rates": [
         {
-          "circuit": "general",
-          "period": "anytime",
+          "period_name": "anytime",
           "rate": 0.1343,
-          "start": null,
-          "end": null,
+          "start_time": "00:00",
+          "end_time": "00:00",
           "days": "all",
-          "public_holidays": null,
-          "months": null
+          "season": "all",
+          "season_months": null
         }
       ],
       "exports": []
@@ -50,149 +48,43 @@
       "code": "NASS11",
       "name": "Residential Time of Use",
       "tariff_class": "residential",
-      "closed_to_new_customers": false,
       "tariff_type": "tou",
       "time_basis": "local",
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.3981,
-      "source_url": "https://cdn.prod.website-files.com/6b2858e34106368f1b507709/6b2a033c0062de4eebfc5b67_AusNet%20-%20Network%20Tariff%20Schedule%202026-27%20-%2020260515.xlsx",
+      "source_url": "https://www.ausnetservices.com.au/electricity/tariffs-and-charges/network-tariffs",
       "last_verified": "2026-07-21T00:00:00+10:00",
       "verified_by": "official_price_list",
       "demand_charges": [],
       "rates": [
         {
-          "circuit": "general",
-          "period": "peak",
+          "period_name": "peak",
           "rate": 0.26956,
-          "start": "16:00",
-          "end": "21:00",
+          "start_time": "16:00",
+          "end_time": "21:00",
           "days": "all",
-          "public_holidays": null,
-          "months": null
+          "season": "all",
+          "season_months": null
         },
         {
-          "circuit": "general",
-          "period": "solar_soak",
+          "period_name": "solar_soak",
           "rate": 0.01,
-          "start": "11:00",
-          "end": "16:00",
+          "start_time": "11:00",
+          "end_time": "16:00",
           "days": "all",
-          "public_holidays": null,
-          "months": null
+          "season": "all",
+          "season_months": null
         },
         {
-          "circuit": "general",
-          "period": "off_peak",
+          "period_name": "off_peak",
           "rate": 0.0533,
-          "start": null,
-          "end": null,
+          "start_time": "00:00",
+          "end_time": "00:00",
           "days": "all",
-          "public_holidays": null,
-          "months": null
-        }
-      ],
-      "exports": []
-    },
-    {
-      "dnsp": "ausnet",
-      "code": "NEE19",
-      "name": "Residential Single Rate & Dedicated Circuit 24hr",
-      "tariff_class": "residential",
-      "closed_to_new_customers": false,
-      "tariff_type": "flat",
-      "time_basis": "local",
-      "effective_from": "2026-07-01",
-      "effective_to": null,
-      "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 0.3981,
-      "source_url": "https://cdn.prod.website-files.com/6b2858e34106368f1b507709/6b2a033c0062de4eebfc5b67_AusNet%20-%20Network%20Tariff%20Schedule%202026-27%20-%2020260515.xlsx",
-      "last_verified": "2027-01-01T00:00:00+11:00",
-      "verified_by": "official_price_list",
-      "notes": "Structures 1 and 19: NEE11's rate on the household circuit and NEE33's on the dedicated circuit. Blocks 1 and 2 have the same rate. Checked against knowledge/documents/ausnet/2026-12-24-network-tariff-schedule-2026-27.md, sheet Network 2026-27.",
-      "demand_charges": [],
-      "rates": [
-        {
-          "circuit": "general",
-          "period": "anytime",
-          "rate": 0.1343,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
-        },
-        {
-          "circuit": "controlled_load",
-          "period": "anytime",
-          "rate": 0.049,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
-        }
-      ],
-      "exports": []
-    },
-    {
-      "dnsp": "ausnet",
-      "code": "NAST17",
-      "name": "Residential Time of Use & Dedicated Circuit 24hr",
-      "tariff_class": "residential",
-      "closed_to_new_customers": false,
-      "tariff_type": "tou",
-      "time_basis": "local",
-      "effective_from": "2026-07-01",
-      "effective_to": null,
-      "prices_expected_until": "2027-07-01",
-      "daily_supply_charge": 0.3981,
-      "source_url": "https://cdn.prod.website-files.com/6b2858e34106368f1b507709/6b2a033c0062de4eebfc5b67_AusNet%20-%20Network%20Tariff%20Schedule%202026-27%20-%2020260515.xlsx",
-      "last_verified": "2027-01-01T00:00:00+11:00",
-      "verified_by": "official_price_list",
-      "notes": "Structures 21 and 19: NASS11's rates on the household circuit and NEE33's on the dedicated circuit. Checked against knowledge/documents/ausnet/2026-12-24-network-tariff-schedule-2026-27.md, sheet Network 2026-27.",
-      "demand_charges": [],
-      "rates": [
-        {
-          "circuit": "general",
-          "period": "peak",
-          "rate": 0.26956,
-          "start": "16:00",
-          "end": "21:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
-        },
-        {
-          "circuit": "general",
-          "period": "solar_soak",
-          "rate": 0.01,
-          "start": "11:00",
-          "end": "16:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
-        },
-        {
-          "circuit": "general",
-          "period": "off_peak",
-          "rate": 0.0533,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
-        },
-        {
-          "circuit": "controlled_load",
-          "period": "anytime",
-          "rate": 0.049,
-          "start": null,
-          "end": null,
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "season": "all",
+          "season_months": null
         }
       ],
       "exports": []
@@ -202,73 +94,59 @@
       "code": "RCER11",
       "name": "Residential CER (Export)",
       "tariff_class": "residential",
-      "closed_to_new_customers": false,
-      "tariff_type": "tou",
+      "tariff_type": "tou_export",
       "time_basis": "local",
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.3981,
-      "source_url": "https://cdn.prod.website-files.com/6b2858e34106368f1b507709/6b2a033c0062de4eebfc5b67_AusNet%20-%20Network%20Tariff%20Schedule%202026-27%20-%2020260515.xlsx",
+      "source_url": "https://www.ausnetservices.com.au/electricity/tariffs-and-charges/network-tariffs",
       "last_verified": "2026-11-09T00:00:00+11:00",
       "verified_by": "official_price_list",
       "demand_charges": [],
       "rates": [
         {
-          "circuit": "general",
-          "period": "peak",
+          "period_name": "peak",
           "rate": 0.26956,
-          "start": "16:00",
-          "end": "21:00",
+          "start_time": "16:00",
+          "end_time": "21:00",
           "days": "all",
-          "public_holidays": null,
-          "months": null
+          "season": "all",
+          "season_months": null
         },
         {
-          "circuit": "general",
-          "period": "solar_soak",
+          "period_name": "solar_soak",
           "rate": 0.01,
-          "start": "11:00",
-          "end": "16:00",
+          "start_time": "11:00",
+          "end_time": "16:00",
           "days": "all",
-          "public_holidays": null,
-          "months": null
+          "season": "all",
+          "season_months": null
         },
         {
-          "circuit": "general",
-          "period": "off_peak",
+          "period_name": "off_peak",
           "rate": 0.0533,
-          "start": null,
-          "end": null,
+          "start_time": "00:00",
+          "end_time": "00:00",
           "days": "all",
-          "public_holidays": null,
-          "months": null
+          "season": "all",
+          "season_months": null
         }
       ],
       "exports": [
         {
-          "kind": "credit",
-          "rate": 0.1,
-          "allowance": null,
-          "start": "16:00",
-          "end": "21:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
-        },
-        {
-          "kind": "charge",
-          "rate": 0.01,
-          "allowance": {
-            "kwh": 1.0,
-            "per": "day",
-            "rollover": "none"
-          },
-          "start": "11:00",
-          "end": "16:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": null
+          "credit_rate": 0.1,
+          "credit_window_start": "16:00",
+          "credit_window_end": "21:00",
+          "credit_season_months": null,
+          "charge_rate": 0.01,
+          "charge_window_start": "11:00",
+          "charge_window_end": "16:00",
+          "charge_season_months": null,
+          "free_threshold_kwh": 1.0,
+          "free_threshold_period": "day",
+          "free_threshold_rollover": "none",
+          "days": "all"
         }
       ]
     },
@@ -284,20 +162,19 @@
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.0,
-      "source_url": "https://cdn.prod.website-files.com/6b2858e34106368f1b507709/6b2a033c0062de4eebfc5b67_AusNet%20-%20Network%20Tariff%20Schedule%202026-27%20-%2020260515.xlsx",
+      "source_url": "https://www.ausnetservices.com.au/electricity/tariffs-and-charges/network-tariffs",
       "last_verified": "2026-07-21T00:00:00+10:00",
       "verified_by": "official_price_list",
       "demand_charges": [],
       "rates": [
         {
-          "circuit": "controlled_load",
-          "period": "anytime",
+          "period_name": "anytime",
           "rate": 0.049,
-          "start": null,
-          "end": null,
+          "start_time": "00:00",
+          "end_time": "00:00",
           "days": "all",
-          "public_holidays": null,
-          "months": null
+          "season": "all",
+          "season_months": null
         }
       ],
       "exports": []
@@ -307,38 +184,36 @@
       "code": "NAST12",
       "name": "Small Business Time of Use",
       "tariff_class": "business",
-      "closed_to_new_customers": false,
       "tariff_type": "tou",
       "time_basis": "local",
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.40805,
-      "source_url": "https://cdn.prod.website-files.com/6b2858e34106368f1b507709/6b2a033c0062de4eebfc5b67_AusNet%20-%20Network%20Tariff%20Schedule%202026-27%20-%2020260515.xlsx",
+      "source_url": "https://www.ausnetservices.com.au/electricity/tariffs-and-charges/network-tariffs",
       "last_verified": "2026-11-18T00:00:00+11:00",
       "verified_by": "official_price_list",
       "notes": "Peak window from knowledge/documents/ausnet/2026-10-21-network-tariff-schedule-2026-27 (sheet Tariff structures E83, structure 17): 9:00 AM to 9:00 PM Monday to Friday, local time. Rates from sheet Network 2026-27 row 32: G standing $/year, K peak and P off-peak c/kWh.",
       "demand_charges": [],
       "rates": [
         {
-          "circuit": "general",
-          "period": "peak",
+          "period_name": "peak",
           "rate": 0.20773,
-          "start": "09:00",
-          "end": "21:00",
+          "start_time": "09:00",
+          "end_time": "21:00",
           "days": "weekdays",
           "public_holidays": "included",
-          "months": null
+          "season": "all",
+          "season_months": null
         },
         {
-          "circuit": "general",
-          "period": "off_peak",
+          "period_name": "off_peak",
           "rate": 0.04879,
-          "start": null,
-          "end": null,
+          "start_time": "00:00",
+          "end_time": "00:00",
           "days": "all",
-          "public_holidays": null,
-          "months": null
+          "season": "all",
+          "season_months": null
         }
       ],
       "exports": []
@@ -348,14 +223,13 @@
       "code": "NASN12",
       "name": "Small Business Single Rate Demand",
       "tariff_class": "business",
-      "closed_to_new_customers": false,
       "tariff_type": "demand",
       "time_basis": "local",
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.40805,
-      "source_url": "https://cdn.prod.website-files.com/6b2858e34106368f1b507709/6b2a033c0062de4eebfc5b67_AusNet%20-%20Network%20Tariff%20Schedule%202026-27%20-%2020260515.xlsx",
+      "source_url": "https://www.ausnetservices.com.au/electricity/tariffs-and-charges/network-tariffs",
       "last_verified": "2026-11-10T00:00:00+11:00",
       "verified_by": "official_price_list",
       "notes": "Demand rates from knowledge/documents/ausnet/2026-10-21-network-tariff-schedule-2026-27 (structure 15): 11.4725 $/kW/month peak season (December to March), 2.8622 $/kW/month off-peak season, seeded to 3 dp as 2.862 (April to November), both 15:00-21:00 weekdays. Checked again 2026-11-10 against the workbook (11.472531553639083 and 2.8621947250797297 $/kW/mth). The workbook states no public holiday treatment for the Monday to Friday window; included is kept as seeded.",
@@ -364,9 +238,6 @@
           "period": "peak",
           "rate": 11.473,
           "unit": "kW",
-          "measurement_method": "monthly_peak",
-          "peak_measured_over": "month",
-          "billed_months": null,
           "start": "15:00",
           "end": "21:00",
           "days": "weekdays",
@@ -376,15 +247,14 @@
             2,
             3,
             12
-          ]
+          ],
+          "measurement_method": "monthly_peak",
+          "peak_period": "month"
         },
         {
           "period": "peak",
           "rate": 2.862,
           "unit": "kW",
-          "measurement_method": "monthly_peak",
-          "peak_measured_over": "month",
-          "billed_months": null,
           "start": "15:00",
           "end": "21:00",
           "days": "weekdays",
@@ -398,19 +268,20 @@
             9,
             10,
             11
-          ]
+          ],
+          "measurement_method": "monthly_peak",
+          "peak_period": "month"
         }
       ],
       "rates": [
         {
-          "circuit": "general",
-          "period": "anytime",
+          "period_name": "anytime",
           "rate": 0.16796,
-          "start": null,
-          "end": null,
+          "start_time": "00:00",
+          "end_time": "00:00",
           "days": "all",
-          "public_holidays": null,
-          "months": null
+          "season": "all",
+          "season_months": null
         }
       ],
       "exports": []
@@ -420,28 +291,26 @@
       "code": "NEE11S",
       "name": "Residential Single Rate (Standard Feed-in)",
       "tariff_class": "residential",
-      "closed_to_new_customers": false,
       "tariff_type": "flat",
       "time_basis": "local",
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.3981,
-      "source_url": "https://cdn.prod.website-files.com/6b2858e34106368f1b507709/6b2a033c0062de4eebfc5b67_AusNet%20-%20Network%20Tariff%20Schedule%202026-27%20-%2020260515.xlsx",
+      "source_url": "https://www.ausnetservices.com.au/electricity/tariffs-and-charges/network-tariffs",
       "last_verified": "2027-01-01T00:00:00+11:00",
       "verified_by": "official_price_list",
       "notes": "Checked 2027-01-01 against knowledge/documents/ausnet/2026-10-21-network-tariff-schedule-2026-27 (sheets Network 2026-27 and Tariff structures, structure 1). The schedule's blocks 1 and 2 (1,020 kWh a quarter) have one rate, seeded as anytime, as NEE11.",
       "demand_charges": [],
       "rates": [
         {
-          "circuit": "general",
-          "period": "anytime",
+          "period_name": "anytime",
           "rate": 0.1343,
-          "start": null,
-          "end": null,
+          "start_time": "00:00",
+          "end_time": "00:00",
           "days": "all",
-          "public_holidays": null,
-          "months": null
+          "season": "all",
+          "season_months": null
         }
       ],
       "exports": []
@@ -451,48 +320,44 @@
       "code": "NASS11S",
       "name": "Residential Time of Use (Standard Feed-in)",
       "tariff_class": "residential",
-      "closed_to_new_customers": false,
       "tariff_type": "tou",
       "time_basis": "local",
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.3981,
-      "source_url": "https://cdn.prod.website-files.com/6b2858e34106368f1b507709/6b2a033c0062de4eebfc5b67_AusNet%20-%20Network%20Tariff%20Schedule%202026-27%20-%2020260515.xlsx",
+      "source_url": "https://www.ausnetservices.com.au/electricity/tariffs-and-charges/network-tariffs",
       "last_verified": "2027-01-01T00:00:00+11:00",
       "verified_by": "official_price_list",
       "notes": "Checked 2027-01-01 against knowledge/documents/ausnet/2026-10-21-network-tariff-schedule-2026-27 (sheets Network 2026-27 and Tariff structures, structure 21).",
       "demand_charges": [],
       "rates": [
         {
-          "circuit": "general",
-          "period": "peak",
+          "period_name": "peak",
           "rate": 0.26956,
-          "start": "16:00",
-          "end": "21:00",
+          "start_time": "16:00",
+          "end_time": "21:00",
           "days": "all",
-          "public_holidays": null,
-          "months": null
+          "season": "all",
+          "season_months": null
         },
         {
-          "circuit": "general",
-          "period": "solar_soak",
+          "period_name": "solar_soak",
           "rate": 0.01,
-          "start": "11:00",
-          "end": "16:00",
+          "start_time": "11:00",
+          "end_time": "16:00",
           "days": "all",
-          "public_holidays": null,
-          "months": null
+          "season": "all",
+          "season_months": null
         },
         {
-          "circuit": "general",
-          "period": "off_peak",
+          "period_name": "off_peak",
           "rate": 0.0533,
-          "start": null,
-          "end": null,
+          "start_time": "00:00",
+          "end_time": "00:00",
           "days": "all",
-          "public_holidays": null,
-          "months": null
+          "season": "all",
+          "season_months": null
         }
       ],
       "exports": []
@@ -502,38 +367,37 @@
       "code": "NEE24",
       "name": "Residential Two Rate 8:00 to 8:00",
       "tariff_class": "residential",
-      "closed_to_new_customers": true,
       "tariff_type": "tou",
       "time_basis": "local",
+      "closed_to_new_customers": true,
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.3981,
-      "source_url": "https://cdn.prod.website-files.com/6b2858e34106368f1b507709/6b2a033c0062de4eebfc5b67_AusNet%20-%20Network%20Tariff%20Schedule%202026-27%20-%2020260515.xlsx",
+      "source_url": "https://www.ausnetservices.com.au/electricity/tariffs-and-charges/network-tariffs",
       "last_verified": "2027-01-01T00:00:00+11:00",
       "verified_by": "official_price_list",
       "notes": "Checked 2027-01-01 against knowledge/documents/ausnet/2026-10-21-network-tariff-schedule-2026-27 (sheets Network 2026-27 and Tariff structures, structure 4). For rural areas with a heating requirement. The source names no clock and no public holiday rule: local time and included, as NAST12.",
       "demand_charges": [],
       "rates": [
         {
-          "circuit": "general",
-          "period": "peak",
+          "period_name": "peak",
           "rate": 0.12053,
-          "start": "08:00",
-          "end": "20:00",
+          "start_time": "08:00",
+          "end_time": "20:00",
           "days": "weekdays",
           "public_holidays": "included",
-          "months": null
+          "season": "all",
+          "season_months": null
         },
         {
-          "circuit": "general",
-          "period": "off_peak",
+          "period_name": "off_peak",
           "rate": 0.04681,
-          "start": null,
-          "end": null,
+          "start_time": "00:00",
+          "end_time": "00:00",
           "days": "all",
-          "public_holidays": null,
-          "months": null
+          "season": "all",
+          "season_months": null
         }
       ],
       "exports": []
@@ -543,28 +407,28 @@
       "code": "NSP20",
       "name": "Residential Interval Meter Time of Use",
       "tariff_class": "residential",
-      "closed_to_new_customers": true,
       "tariff_type": "tou",
       "time_basis": "local",
+      "closed_to_new_customers": true,
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.3981,
-      "source_url": "https://cdn.prod.website-files.com/6b2858e34106368f1b507709/6b2a033c0062de4eebfc5b67_AusNet%20-%20Network%20Tariff%20Schedule%202026-27%20-%2020260515.xlsx",
+      "source_url": "https://www.ausnetservices.com.au/electricity/tariffs-and-charges/network-tariffs",
       "last_verified": "2027-01-01T00:00:00+11:00",
       "verified_by": "official_price_list",
       "notes": "Checked 2027-01-01 against knowledge/documents/ausnet/2026-10-21-network-tariff-schedule-2026-27 (sheets Network 2026-27 and Tariff structures, structure 7). Summer is December to March, winter June to August; each has its own peak rate, and both are season high. The source names no clock and no public holiday rule: local time and included, as NAST12.",
       "demand_charges": [],
       "rates": [
         {
-          "circuit": "general",
-          "period": "peak",
+          "period_name": "peak",
           "rate": 0.47803,
-          "start": "14:00",
-          "end": "18:00",
+          "start_time": "14:00",
+          "end_time": "18:00",
           "days": "weekdays",
           "public_holidays": "included",
-          "months": [
+          "season": "high",
+          "season_months": [
             1,
             2,
             3,
@@ -572,14 +436,14 @@
           ]
         },
         {
-          "circuit": "general",
-          "period": "shoulder",
+          "period_name": "shoulder",
           "rate": 0.4226,
-          "start": "12:00",
-          "end": "14:00",
+          "start_time": "12:00",
+          "end_time": "14:00",
           "days": "weekdays",
           "public_holidays": "included",
-          "months": [
+          "season": "high",
+          "season_months": [
             1,
             2,
             3,
@@ -587,14 +451,14 @@
           ]
         },
         {
-          "circuit": "general",
-          "period": "shoulder",
+          "period_name": "shoulder",
           "rate": 0.4226,
-          "start": "18:00",
-          "end": "20:00",
+          "start_time": "18:00",
+          "end_time": "20:00",
           "days": "weekdays",
           "public_holidays": "included",
-          "months": [
+          "season": "high",
+          "season_months": [
             1,
             2,
             3,
@@ -602,28 +466,27 @@
           ]
         },
         {
-          "circuit": "general",
-          "period": "peak",
+          "period_name": "peak",
           "rate": 0.37415,
-          "start": "16:00",
-          "end": "20:00",
+          "start_time": "16:00",
+          "end_time": "20:00",
           "days": "weekdays",
           "public_holidays": "included",
-          "months": [
+          "season": "high",
+          "season_months": [
             6,
             7,
             8
           ]
         },
         {
-          "circuit": "general",
-          "period": "off_peak",
+          "period_name": "off_peak",
           "rate": 0.04838,
-          "start": null,
-          "end": null,
+          "start_time": "00:00",
+          "end_time": "00:00",
           "days": "all",
-          "public_holidays": null,
-          "months": null
+          "season": "all",
+          "season_months": null
         }
       ],
       "exports": []
@@ -633,28 +496,28 @@
       "code": "NSP23",
       "name": "Residential Interval Meter Time of Use (Solar, Standard Feed-in)",
       "tariff_class": "residential",
-      "closed_to_new_customers": true,
       "tariff_type": "tou",
       "time_basis": "local",
+      "closed_to_new_customers": true,
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.3981,
-      "source_url": "https://cdn.prod.website-files.com/6b2858e34106368f1b507709/6b2a033c0062de4eebfc5b67_AusNet%20-%20Network%20Tariff%20Schedule%202026-27%20-%2020260515.xlsx",
+      "source_url": "https://www.ausnetservices.com.au/electricity/tariffs-and-charges/network-tariffs",
       "last_verified": "2027-01-01T00:00:00+11:00",
       "verified_by": "official_price_list",
       "notes": "Checked 2027-01-01 against knowledge/documents/ausnet/2026-10-21-network-tariff-schedule-2026-27 (sheets Network 2026-27 and Tariff structures, structure 7). Summer is December to March, winter June to August; each has its own peak rate, and both are season high. The source names no clock and no public holiday rule: local time and included, as NAST12.",
       "demand_charges": [],
       "rates": [
         {
-          "circuit": "general",
-          "period": "peak",
+          "period_name": "peak",
           "rate": 0.47803,
-          "start": "14:00",
-          "end": "18:00",
+          "start_time": "14:00",
+          "end_time": "18:00",
           "days": "weekdays",
           "public_holidays": "included",
-          "months": [
+          "season": "high",
+          "season_months": [
             1,
             2,
             3,
@@ -662,14 +525,14 @@
           ]
         },
         {
-          "circuit": "general",
-          "period": "shoulder",
+          "period_name": "shoulder",
           "rate": 0.4226,
-          "start": "12:00",
-          "end": "14:00",
+          "start_time": "12:00",
+          "end_time": "14:00",
           "days": "weekdays",
           "public_holidays": "included",
-          "months": [
+          "season": "high",
+          "season_months": [
             1,
             2,
             3,
@@ -677,14 +540,14 @@
           ]
         },
         {
-          "circuit": "general",
-          "period": "shoulder",
+          "period_name": "shoulder",
           "rate": 0.4226,
-          "start": "18:00",
-          "end": "20:00",
+          "start_time": "18:00",
+          "end_time": "20:00",
           "days": "weekdays",
           "public_holidays": "included",
-          "months": [
+          "season": "high",
+          "season_months": [
             1,
             2,
             3,
@@ -692,28 +555,27 @@
           ]
         },
         {
-          "circuit": "general",
-          "period": "peak",
+          "period_name": "peak",
           "rate": 0.37415,
-          "start": "16:00",
-          "end": "20:00",
+          "start_time": "16:00",
+          "end_time": "20:00",
           "days": "weekdays",
           "public_holidays": "included",
-          "months": [
+          "season": "high",
+          "season_months": [
             6,
             7,
             8
           ]
         },
         {
-          "circuit": "general",
-          "period": "off_peak",
+          "period_name": "off_peak",
           "rate": 0.04838,
-          "start": null,
-          "end": null,
+          "start_time": "00:00",
+          "end_time": "00:00",
           "days": "all",
-          "public_holidays": null,
-          "months": null
+          "season": "all",
+          "season_months": null
         }
       ],
       "exports": []
@@ -723,28 +585,27 @@
       "code": "NEE30",
       "name": "Dedicated Circuit",
       "tariff_class": "residential",
-      "closed_to_new_customers": true,
       "tariff_type": "controlled_load",
       "time_basis": "local",
+      "closed_to_new_customers": true,
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.0,
-      "source_url": "https://cdn.prod.website-files.com/6b2858e34106368f1b507709/6b2a033c0062de4eebfc5b67_AusNet%20-%20Network%20Tariff%20Schedule%202026-27%20-%2020260515.xlsx",
+      "source_url": "https://www.ausnetservices.com.au/electricity/tariffs-and-charges/network-tariffs",
       "last_verified": "2027-01-01T00:00:00+11:00",
       "verified_by": "official_price_list",
       "notes": "Checked 2027-01-01 against knowledge/documents/ausnet/2026-10-21-network-tariff-schedule-2026-27 (sheets Network 2026-27 and Tariff structures, structure 9). Supplied only in its windows, so no rate applies outside them. The source names no clock: local time.",
       "demand_charges": [],
       "rates": [
         {
-          "circuit": "controlled_load",
-          "period": "anytime",
+          "period_name": "controlled_load",
           "rate": 0.049,
-          "start": "23:00",
-          "end": "07:00",
+          "start_time": "23:00",
+          "end_time": "07:00",
           "days": "all",
-          "public_holidays": null,
-          "months": null
+          "season": "all",
+          "season_months": null
         }
       ],
       "exports": []
@@ -754,38 +615,36 @@
       "code": "NEE31",
       "name": "Dedicated Circuit with Afternoon Boost",
       "tariff_class": "residential",
-      "closed_to_new_customers": true,
       "tariff_type": "controlled_load",
       "time_basis": "local",
+      "closed_to_new_customers": true,
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.0,
-      "source_url": "https://cdn.prod.website-files.com/6b2858e34106368f1b507709/6b2a033c0062de4eebfc5b67_AusNet%20-%20Network%20Tariff%20Schedule%202026-27%20-%2020260515.xlsx",
+      "source_url": "https://www.ausnetservices.com.au/electricity/tariffs-and-charges/network-tariffs",
       "last_verified": "2027-01-01T00:00:00+11:00",
       "verified_by": "official_price_list",
       "notes": "Checked 2027-01-01 against knowledge/documents/ausnet/2026-10-21-network-tariff-schedule-2026-27 (sheets Network 2026-27 and Tariff structures, structure 10). Supplied only in its windows, so no rate applies outside them. The source names no clock: local time.",
       "demand_charges": [],
       "rates": [
         {
-          "circuit": "controlled_load",
-          "period": "anytime",
+          "period_name": "controlled_load",
           "rate": 0.049,
-          "start": "23:00",
-          "end": "07:00",
+          "start_time": "23:00",
+          "end_time": "07:00",
           "days": "all",
-          "public_holidays": null,
-          "months": null
+          "season": "all",
+          "season_months": null
         },
         {
-          "circuit": "controlled_load",
-          "period": "anytime",
+          "period_name": "controlled_load",
           "rate": 0.049,
-          "start": "13:00",
-          "end": "16:00",
+          "start_time": "13:00",
+          "end_time": "16:00",
           "days": "all",
-          "public_holidays": null,
-          "months": null
+          "season": "all",
+          "season_months": null
         }
       ],
       "exports": []
@@ -795,28 +654,27 @@
       "code": "NEE32",
       "name": "Dedicated Circuit 8:00 to 8:00",
       "tariff_class": "residential",
-      "closed_to_new_customers": true,
       "tariff_type": "controlled_load",
       "time_basis": "local",
+      "closed_to_new_customers": true,
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
       "daily_supply_charge": 0.0,
-      "source_url": "https://cdn.prod.website-files.com/6b2858e34106368f1b507709/6b2a033c0062de4eebfc5b67_AusNet%20-%20Network%20Tariff%20Schedule%202026-27%20-%2020260515.xlsx",
+      "source_url": "https://www.ausnetservices.com.au/electricity/tariffs-and-charges/network-tariffs",
       "last_verified": "2027-01-01T00:00:00+11:00",
       "verified_by": "official_price_list",
       "notes": "Checked 2027-01-01 against knowledge/documents/ausnet/2026-10-21-network-tariff-schedule-2026-27 (sheets Network 2026-27 and Tariff structures, structure 11). The circuit runs 6 or 8 hours between 20:00 and 08:00; the seeded window is that whole span. Supplied only in its windows, so no rate applies outside them. The source names no clock: local time.",
       "demand_charges": [],
       "rates": [
         {
-          "circuit": "controlled_load",
-          "period": "anytime",
+          "period_name": "controlled_load",
           "rate": 0.049,
-          "start": "20:00",
-          "end": "08:00",
+          "start_time": "20:00",
+          "end_time": "08:00",
           "days": "all",
-          "public_holidays": null,
-          "months": null
+          "season": "all",
+          "season_months": null
         }
       ],
       "exports": []

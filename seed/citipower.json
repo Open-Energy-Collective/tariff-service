@@ -20,7 +20,6 @@
       "code": "C1R",
       "name": "Residential Single Rate",
       "tariff_class": "residential",
-      "closed_to_new_customers": false,
       "tariff_type": "flat",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -34,14 +33,13 @@
       "demand_charges": [],
       "rates": [
         {
-          "circuit": "general",
-          "period": "anytime",
+          "period_name": "anytime",
           "rate": 0.0909,
-          "start": null,
-          "end": null,
+          "start_time": "00:00",
+          "end_time": "00:00",
           "days": "all",
-          "public_holidays": null,
-          "months": null
+          "season": "all",
+          "season_months": null
         }
       ],
       "exports": []
@@ -51,8 +49,7 @@
       "code": "CRCER",
       "name": "Residential CER",
       "tariff_class": "residential",
-      "closed_to_new_customers": false,
-      "tariff_type": "tou",
+      "tariff_type": "tou_export",
       "time_basis": "local",
       "effective_from": "2026-07-01",
       "effective_to": null,
@@ -65,14 +62,13 @@
       "demand_charges": [],
       "rates": [
         {
-          "circuit": "general",
-          "period": "peak",
+          "period_name": "peak",
           "rate": 0.2781,
-          "start": "16:00",
-          "end": "21:00",
+          "start_time": "16:00",
+          "end_time": "21:00",
           "days": "all",
-          "public_holidays": null,
-          "months": [
+          "season": "high",
+          "season_months": [
             1,
             2,
             6,
@@ -82,14 +78,13 @@
           ]
         },
         {
-          "circuit": "general",
-          "period": "peak",
+          "period_name": "peak",
           "rate": 0.1933,
-          "start": "16:00",
-          "end": "21:00",
+          "start_time": "16:00",
+          "end_time": "21:00",
           "days": "all",
-          "public_holidays": null,
-          "months": [
+          "season": "low",
+          "season_months": [
             3,
             4,
             5,
@@ -99,57 +94,41 @@
           ]
         },
         {
-          "circuit": "general",
-          "period": "solar_soak",
+          "period_name": "saver",
           "rate": 0.01,
-          "start": "11:00",
-          "end": "16:00",
+          "start_time": "11:00",
+          "end_time": "16:00",
           "days": "all",
-          "public_holidays": null,
-          "months": null
+          "season": "all",
+          "season_months": null
         },
         {
-          "circuit": "general",
-          "period": "off_peak",
+          "period_name": "off_peak",
           "rate": 0.0327,
-          "start": "21:00",
-          "end": "11:00",
+          "start_time": "21:00",
+          "end_time": "11:00",
           "days": "all",
-          "public_holidays": null,
-          "months": null
+          "season": "all",
+          "season_months": null
         }
       ],
       "exports": [
         {
-          "kind": "credit",
-          "rate": 0.07,
-          "allowance": null,
-          "start": "16:00",
-          "end": "21:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": [
+          "credit_rate": 0.07,
+          "credit_window_start": "16:00",
+          "credit_window_end": "21:00",
+          "credit_season_months": [
             1,
             2,
             6,
             7,
             8,
             12
-          ]
-        },
-        {
-          "kind": "charge",
-          "rate": 0.01,
-          "allowance": {
-            "kwh": 1.0,
-            "per": "day",
-            "rollover": "billing_period"
-          },
-          "start": "11:00",
-          "end": "16:00",
-          "days": "all",
-          "public_holidays": null,
-          "months": [
+          ],
+          "charge_rate": 0.01,
+          "charge_window_start": "11:00",
+          "charge_window_end": "16:00",
+          "charge_season_months": [
             1,
             2,
             3,
@@ -159,7 +138,11 @@
             10,
             11,
             12
-          ]
+          ],
+          "free_threshold_kwh": 1.0,
+          "free_threshold_period": "day",
+          "free_threshold_rollover": "billing_period",
+          "days": "all"
         }
       ]
     },
@@ -168,7 +151,6 @@
       "code": "CRSTOU",
       "name": "Residential ToU",
       "tariff_class": "residential",
-      "closed_to_new_customers": false,
       "tariff_type": "tou",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -182,34 +164,31 @@
       "demand_charges": [],
       "rates": [
         {
-          "circuit": "general",
-          "period": "peak",
+          "period_name": "peak",
           "rate": 0.1976,
-          "start": "16:00",
-          "end": "21:00",
+          "start_time": "16:00",
+          "end_time": "21:00",
           "days": "all",
-          "public_holidays": null,
-          "months": null
+          "season": "all",
+          "season_months": null
         },
         {
-          "circuit": "general",
-          "period": "solar_soak",
+          "period_name": "saver",
           "rate": 0.01,
-          "start": "11:00",
-          "end": "16:00",
+          "start_time": "11:00",
+          "end_time": "16:00",
           "days": "all",
-          "public_holidays": null,
-          "months": null
+          "season": "all",
+          "season_months": null
         },
         {
-          "circuit": "general",
-          "period": "off_peak",
+          "period_name": "off_peak",
           "rate": 0.0495,
-          "start": "21:00",
-          "end": "11:00",
+          "start_time": "21:00",
+          "end_time": "11:00",
           "days": "all",
-          "public_holidays": null,
-          "months": null
+          "season": "all",
+          "season_months": null
         }
       ],
       "exports": []
@@ -219,7 +198,6 @@
       "code": "CDS",
       "name": "Dedicated Circuit",
       "tariff_class": "residential",
-      "closed_to_new_customers": false,
       "tariff_type": "controlled_load",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -233,14 +211,13 @@
       "demand_charges": [],
       "rates": [
         {
-          "circuit": "controlled_load",
-          "period": "anytime",
+          "period_name": "controlled_load",
           "rate": 0.01,
-          "start": null,
-          "end": null,
+          "start_time": "00:00",
+          "end_time": "00:00",
           "days": "all",
-          "public_holidays": null,
-          "months": null
+          "season": "all",
+          "season_months": null
         }
       ],
       "exports": []
@@ -250,7 +227,6 @@
       "code": "C1G",
       "name": "Small Business Single Rate",
       "tariff_class": "business",
-      "closed_to_new_customers": false,
       "tariff_type": "flat",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -264,14 +240,13 @@
       "demand_charges": [],
       "rates": [
         {
-          "circuit": "general",
-          "period": "anytime",
+          "period_name": "anytime",
           "rate": 0.101,
-          "start": null,
-          "end": null,
+          "start_time": "00:00",
+          "end_time": "00:00",
           "days": "all",
-          "public_holidays": null,
-          "months": null
+          "season": "all",
+          "season_months": null
         }
       ],
       "exports": []
@@ -281,7 +256,6 @@
       "code": "CGTOU",
       "name": "Small Business ToU",
       "tariff_class": "business",
-      "closed_to_new_customers": false,
       "tariff_type": "tou",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -295,24 +269,23 @@
       "demand_charges": [],
       "rates": [
         {
-          "circuit": "general",
-          "period": "peak",
+          "period_name": "peak",
           "rate": 0.1539,
-          "start": "09:00",
-          "end": "21:00",
+          "start_time": "09:00",
+          "end_time": "21:00",
           "days": "weekdays",
           "public_holidays": "excluded",
-          "months": null
+          "season": "all",
+          "season_months": null
         },
         {
-          "circuit": "general",
-          "period": "off_peak",
+          "period_name": "off_peak",
           "rate": 0.0384,
-          "start": null,
-          "end": null,
+          "start_time": "00:00",
+          "end_time": "00:00",
           "days": "all",
-          "public_holidays": null,
-          "months": null
+          "season": "all",
+          "season_months": null
         }
       ],
       "exports": []
