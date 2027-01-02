@@ -1,0 +1,343 @@
+"""Read the seed files and list every error in them.
+
+A seed tariff is a Tariff of the API contract, with two keys the API does not serve: `notes` and
+`verified_by`. The generated model checks its shape. The rules here check what a schema cannot:
+when prices overlap, which version follows which, and that labels agree with prices.
+"""
+
+import json
+import math
+from collections import defaultdict
+from collections.abc import Iterator
+from dataclasses import dataclass, field
+from datetime import date
+from itertools import combinations, product
+from pathlib import Path
+from typing import Any
+from zoneinfo import ZoneInfo
+
+from pydantic import BaseModel, ConfigDict, ValidationError
+
+from app.v2.clock import runs_on, times
+from app.v2.generated.models import (
+    Circuit,
+    Days,
+    ExportKind,
+    Period,
+    PriceWindow,
+    State,
+    Tariff,
+    TariffType,
+)
+from app.v2.store import Distributor
+
+SEED_DIR = Path(__file__).resolve().parent
+FILE_KEYS = {"metadata", "dnsps", "tariffs"}
+BLOCKS = {Period.block_1, Period.block_2}
+ALL_MONTHS = frozenset(range(1, 13))
+# What every entry of one demand charge (same period and months) must agree on.
+CHARGE_TERMS = ("rate", "unit", "measurement_method", "peak_measured_over", "billed_months")
+
+
+class SeedTariff(Tariff):
+    """A tariff as a seed file holds it. An omitted end is the next version's start."""
+
+    effective_to: date | None = None
+    notes: str | None = None
+    verified_by: str | None = None
+
+
+class SeedDnsp(BaseModel):
+    """A distributor as a seed file declares it."""
+
+    model_config = ConfigDict(extra="forbid")
+    code: str
+    name: str
+    state: State
+    timezone: str
+
+
+@dataclass(frozen=True)
+class SeedError:
+    """One seed problem: the file, tariff and field it is in, and what is wrong (#66).
+
+    An entry of a list is counted from 1, as in `rates.2.start`.
+    """
+
+    file: str
+    dnsp: str | None
+    code: str | None
+    field: str | None
+    message: str
+
+    def __str__(self) -> str:
+        tariff = f"{self.dnsp}/{self.code}" if self.code else self.dnsp
+        where = " ".join(part for part in (tariff, self.field) if part)
+        return f"{self.file}: {where}: {self.message}" if where else f"{self.file}: {self.message}"
+
+
+@dataclass
+class Seed:
+    """What the files hold that is usable, and every error."""
+
+    dnsps: dict[str, Distributor] = field(default_factory=dict)
+    tariffs: list[Tariff] = field(default_factory=list)
+    errors: list[SeedError] = field(default_factory=list)
+
+
+Problem = tuple[str | None, str]
+
+
+def load_seed_files(seed_dir: Path | None = None) -> list[dict]:
+    """Each JSON file of the folder, marked with its name in `_file`."""
+    files = []
+    for path in sorted((seed_dir or SEED_DIR).glob("*.json")):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except ValueError as error:
+            data = {"_error": f"not valid JSON: {error}"}
+        if not isinstance(data, dict):
+            data = {"_error": "not a JSON object"}
+        files.append(data | {"_file": path.name})
+    return files
+
+
+def _path(loc: tuple) -> str:
+    return ".".join(str(part + 1) if isinstance(part, int) else part for part in loc)
+
+
+def _leaves(value: Any, loc: tuple = ()) -> Iterator[tuple[tuple, Any]]:
+    if isinstance(value, dict):
+        for key, item in value.items():
+            yield from _leaves(item, (*loc, key))
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            yield from _leaves(item, (*loc, index))
+    else:
+        yield loc, value
+
+
+def _read(model: type[BaseModel], row: Any) -> tuple[Any, list[Problem]]:
+    """The row as `model`, read strictly as JSON, or what is wrong with it."""
+    leaves = list(_leaves(row))
+    infinite = [
+        (_path(loc), "must be a finite number") for loc, value in leaves
+        if isinstance(value, float) and not math.isfinite(value)
+    ]
+    if infinite:
+        return None, infinite
+    problems: list[Problem] = [
+        (_path(loc), "is empty") for loc, value in leaves if value == "" and loc
+    ]
+    try:
+        parsed = model.model_validate_json(json.dumps(row), strict=True)
+    except ValidationError as error:
+        problems += [(_path(e["loc"]) or None, e["msg"]) for e in error.errors()]
+        return None, problems
+    return (None if problems else parsed), problems
+
+
+def _window_problems(name: str, window: PriceWindow) -> Iterator[Problem]:
+    if (window.start is None) != (window.end is None):
+        given, missing = ("start", "end") if window.end is None else ("end", "start")
+        yield f"{name}.{missing}", f"has a {given} and no {missing}"
+    elif window.start is not None and window.start == window.end:
+        yield f"{name}.start", "equals end. All day is a null start and end"
+    if window.days == Days.all and window.public_holidays is not None:
+        yield f"{name}.public_holidays", "must be null when the price applies every day"
+    if window.days != Days.all and window.public_holidays is None:
+        yield f"{name}.public_holidays", f"a {window.days.value} price needs a holiday rule"
+    if window.months is not None and len(set(window.months)) != len(window.months):
+        yield f"{name}.months", "names a month twice"
+
+
+def overlap(a: PriceWindow, b: PriceWindow) -> bool:
+    """Whether both can apply at one moment: a shared month, kind of day and minute."""
+    if not set(a.months or ALL_MONTHS) & set(b.months or ALL_MONTHS):
+        return False
+    shared_day = any(
+        all(runs_on(w.days, w.public_holidays, weekend=weekend, holiday=holiday) for w in (a, b))
+        for weekend, holiday in product((False, True), repeat=2)
+    )
+    return shared_day and any(
+        (end_a is None or start_b < end_a) and (end_b is None or start_a < end_b)
+        for (start_a, end_a), (start_b, end_b) in product(times(a), times(b))
+    )
+
+
+def _rate_problems(tariff: Tariff) -> Iterator[Problem]:
+    for (i, a), (j, b) in combinations(enumerate(tariff.rates, start=1), 2):
+        # An all-day rate gives way to a timed one, so only like overlaps like.
+        alike = a.circuit == b.circuit and (a.start is None) == (b.start is None)
+        both_blocks = {a.period, b.period} == BLOCKS
+        if alike and not both_blocks and overlap(a, b):
+            yield f"rates.{j}", f"overlaps rates.{i}, on the same circuit"
+
+
+def _export_problems(tariff: Tariff) -> Iterator[Problem]:
+    kinds = {price.kind for price in tariff.exports}
+    for i, price in enumerate(tariff.exports, start=1):
+        if price.kind == ExportKind.credit and price.allowance is not None:
+            yield f"exports.{i}.allowance", "a credit has no allowance"
+        if price.start is None and len(kinds) > 1:
+            yield f"exports.{i}", "applies all day in a tariff that also prices the other way"
+    for (i, a), (j, b) in combinations(enumerate(tariff.exports, start=1), 2):
+        if a.kind == b.kind and overlap(a, b):
+            yield f"exports.{j}", f"overlaps exports.{i}, also a {a.kind.value}"
+
+
+def _demand_problems(tariff: Tariff) -> Iterator[Problem]:
+    units = sorted({charge.unit.value for charge in tariff.demand_charges})
+    if len(units) > 1:
+        yield "demand_charges", f"mix units {units}"
+    firsts: dict[tuple, Any] = {}
+    for i, charge in enumerate(tariff.demand_charges, start=1):
+        name = f"demand_charges.{i}"
+        measured = set(charge.months or ALL_MONTHS)
+        first = firsts.setdefault((charge.period, frozenset(measured)), charge)
+        for term in CHARGE_TERMS:
+            if getattr(charge, term) != getattr(first, term):
+                yield f"{name}.{term}", "differs from an entry with its period and months: " \
+                    "they are one charge"
+        if charge.billed_months is None:
+            continue
+        if len(set(charge.billed_months)) != len(charge.billed_months):
+            yield f"{name}.billed_months", "names a month twice"
+        unbilled = sorted(measured - set(charge.billed_months))
+        if unbilled:
+            months = ", ".join(map(str, unbilled))
+            yield f"{name}.billed_months", f"leaves out months that are measured: {months}"
+
+
+def expected_type(tariff: Tariff) -> TariffType:
+    """The type the tariff's own prices give."""
+    if not tariff.rates and not tariff.demand_charges:
+        return TariffType.export
+    if tariff.rates and all(rate.circuit == Circuit.controlled_load for rate in tariff.rates):
+        return TariffType.controlled_load
+    periods = {rate.period for rate in tariff.rates if rate.circuit == Circuit.general}
+    if tariff.demand_charges:
+        return TariffType.demand if len(periods) <= 1 else TariffType.tou_demand
+    return TariffType.flat if len(periods) == 1 or periods == BLOCKS else TariffType.tou
+
+
+def _tariff_problems(tariff: Tariff) -> Iterator[Problem]:
+    for section in ("rates", "demand_charges", "exports"):
+        for i, row in enumerate(getattr(tariff, section), start=1):
+            yield from _window_problems(f"{section}.{i}", row)
+    yield from _rate_problems(tariff)
+    yield from _export_problems(tariff)
+    yield from _demand_problems(tariff)
+    if (tariff.daily_supply_charge or 0) < 0:
+        yield "daily_supply_charge", "must be 0 or more"
+    if not (tariff.rates or tariff.demand_charges or tariff.exports):
+        yield None, "has no price"
+        return
+    expected = expected_type(tariff)
+    if tariff.tariff_type != expected:
+        yield "tariff_type", f"must be '{expected.value}', by its prices"
+
+
+def _rows(data: dict, section: str, errors: list[SeedError]) -> list[dict]:
+    """The objects of a file's section. Anything else is an error."""
+    rows = data.get(section, [])
+    if not isinstance(rows, list):
+        errors.append(SeedError(data["_file"], None, None, section, "must be a list"))
+        return []
+    for i, row in enumerate(rows, start=1):
+        if not isinstance(row, dict):
+            message = f"entry {i} is not an object"
+            errors.append(SeedError(data["_file"], None, None, section, message))
+    return [row for row in rows if isinstance(row, dict)]
+
+
+def _text(value: Any) -> str | None:
+    return value if isinstance(value, str) else None
+
+
+def _known_zone(name: str) -> bool:
+    try:
+        ZoneInfo(name)
+    except (KeyError, ValueError, OSError):  # unknown, malformed, or a folder
+        return False
+    return True
+
+
+def _read_dnsps(data: dict, seed: Seed, declared: set[str]) -> None:
+    for row in _rows(data, "dnsps", seed.errors):
+        code = _text(row.get("code"))
+        dnsp, problems = _read(SeedDnsp, row)
+        if not any(name == "timezone" for name, _ in problems):
+            zone = row.get("timezone")
+            if isinstance(zone, str) and not _known_zone(zone):
+                problems.append(("timezone", f"{zone!r} is not an IANA timezone"))
+        if code in declared:
+            problems.append(("code", "is declared twice"))
+        seed.errors += [SeedError(data["_file"], code, None, *problem) for problem in problems]
+        if code:
+            # Declared, even if wrong, so its tariffs are not reported as well.
+            declared.add(code)
+        if dnsp and not problems:
+            seed.dnsps[dnsp.code] = Distributor(dnsp.code, dnsp.name, dnsp.state, dnsp.timezone)
+
+
+def _check_versions(rows: list[tuple[str, SeedTariff]], errors: list[SeedError]) -> None:
+    """Fill each omitted end, and report a version that does not meet the next one."""
+    versions: dict[tuple[str, str], list[tuple[str, SeedTariff]]] = defaultdict(list)
+    for file, tariff in rows:
+        versions[tariff.dnsp, tariff.code].append((file, tariff))
+    for (dnsp, code), found in versions.items():
+        found.sort(key=lambda pair: pair[1].effective_from)
+        for (file, tariff), following in zip(found, [*(t for _, t in found[1:]), None]):
+            start, end = tariff.effective_from, tariff.effective_to
+            if following is None:
+                if end is not None:
+                    message = f"the last version, from {start}, has an end date"
+                    errors.append(SeedError(file, dnsp, code, "effective_to", message))
+            elif following.effective_from == start:
+                message = f"two versions start on {start}: a version is given twice"
+                errors.append(SeedError(file, dnsp, code, "effective_from", message))
+            elif end is None:
+                tariff.effective_to = following.effective_from
+            elif end != following.effective_from:
+                message = (
+                    f"the version from {start} ends on {end}, and the next starts on "
+                    f"{following.effective_from}"
+                )
+                errors.append(SeedError(file, dnsp, code, "effective_to", message))
+
+
+def read_seed(files: list[dict]) -> Seed:
+    """Everything usable in the files, and every error. It never raises for a wrong seed."""
+    seed = Seed()
+    declared: set[str] = set()
+    for data in files:
+        if "_error" in data:
+            seed.errors.append(SeedError(data["_file"], None, None, None, data["_error"]))
+            continue
+        for key in sorted(data.keys() - FILE_KEYS - {"_file"}):
+            seed.errors.append(SeedError(data["_file"], None, None, key, "is not a seed key"))
+        _read_dnsps(data, seed, declared)
+
+    rows: list[tuple[str, SeedTariff]] = []
+    for data in files:
+        if "_error" in data:
+            continue
+        for row in _rows(data, "tariffs", seed.errors):
+            dnsp, code = _text(row.get("dnsp")), _text(row.get("code"))
+            tariff, problems = _read(SeedTariff, row)
+            if dnsp and dnsp not in declared:
+                problems.append(("dnsp", f"{dnsp!r} is not declared in any file"))
+            if tariff:
+                problems += _tariff_problems(tariff)
+                rows.append((data["_file"], tariff))
+            seed.errors += [SeedError(data["_file"], dnsp, code, *problem) for problem in problems]
+    _check_versions(rows, seed.errors)
+    served = set(Tariff.model_fields)
+    seed.tariffs = [Tariff.model_validate(t.model_dump(include=served)) for _, t in rows]
+    return seed
+
+
+def check_seed(files: list[dict]) -> list[SeedError]:
+    """Every seed error."""
+    return read_seed(files).errors

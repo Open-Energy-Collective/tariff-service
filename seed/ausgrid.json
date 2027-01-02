@@ -20,12 +20,12 @@
       "code": "EA010",
       "name": "Residential Flat",
       "tariff_class": "residential",
+      "closed_to_new_customers": true,
       "tariff_type": "flat",
       "time_basis": "local",
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "closed_to_new_customers": true,
       "daily_supply_charge": 0.50855,
       "source_url": "https://aopt-p-001.sitecorecontenthub.cloud/api/public/content/a6b7b18dc0e84cda9ab067f61a6bbab7?v=21f13674",
       "last_verified": "2026-07-20T00:00:00+10:00",
@@ -33,13 +33,14 @@
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "anytime",
+          "circuit": "general",
+          "period": "anytime",
           "rate": 0.12703,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -49,6 +50,7 @@
       "code": "EA025",
       "name": "Residential ToU",
       "tariff_class": "residential",
+      "closed_to_new_customers": false,
       "tariff_type": "tou",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -61,13 +63,14 @@
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.32516,
-          "start_time": "15:00",
-          "end_time": "21:00",
+          "start": "15:00",
+          "end": "21:00",
           "days": "all",
-          "season": "high",
-          "season_months": [
+          "public_holidays": null,
+          "months": [
             1,
             2,
             3,
@@ -79,13 +82,14 @@
           ]
         },
         {
-          "period_name": "off_peak",
+          "circuit": "general",
+          "period": "off_peak",
           "rate": 0.05357,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -95,6 +99,7 @@
       "code": "EA111",
       "name": "Residential Demand (Introductory)",
       "tariff_class": "residential",
+      "closed_to_new_customers": false,
       "tariff_type": "tou_demand",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -109,9 +114,13 @@
           "period": "peak",
           "rate": 0.43752,
           "unit": "kW",
+          "measurement_method": "30min_max",
+          "peak_measured_over": "month",
+          "billed_months": null,
           "start": "15:00",
           "end": "21:00",
           "days": "all",
+          "public_holidays": null,
           "months": [
             1,
             2,
@@ -121,20 +130,19 @@
             8,
             11,
             12
-          ],
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          ]
         }
       ],
       "rates": [
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.11801,
-          "start_time": "15:00",
-          "end_time": "21:00",
+          "start": "15:00",
+          "end": "21:00",
           "days": "all",
-          "season": "high",
-          "season_months": [
+          "public_holidays": null,
+          "months": [
             1,
             2,
             3,
@@ -146,13 +154,14 @@
           ]
         },
         {
-          "period_name": "off_peak",
+          "circuit": "general",
+          "period": "off_peak",
           "rate": 0.11801,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": [],
@@ -163,6 +172,7 @@
       "code": "EA116",
       "name": "Residential Demand",
       "tariff_class": "residential",
+      "closed_to_new_customers": false,
       "tariff_type": "tou_demand",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -177,9 +187,13 @@
           "period": "peak",
           "rate": 11.8455,
           "unit": "kW",
+          "measurement_method": "30min_max",
+          "peak_measured_over": "month",
+          "billed_months": null,
           "start": "15:00",
           "end": "21:00",
           "days": "all",
+          "public_holidays": null,
           "months": [
             1,
             2,
@@ -189,20 +203,19 @@
             8,
             11,
             12
-          ],
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          ]
         }
       ],
       "rates": [
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.02806,
-          "start_time": "15:00",
-          "end_time": "21:00",
+          "start": "15:00",
+          "end": "21:00",
           "days": "all",
-          "season": "high",
-          "season_months": [
+          "public_holidays": null,
+          "months": [
             1,
             2,
             3,
@@ -214,13 +227,14 @@
           ]
         },
         {
-          "period_name": "off_peak",
+          "circuit": "general",
+          "period": "off_peak",
           "rate": 0.02806,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": [],
@@ -231,7 +245,8 @@
       "code": "EA029",
       "name": "Small Customer Export Tariff",
       "tariff_class": "residential",
-      "tariff_type": "tou_export",
+      "closed_to_new_customers": false,
+      "tariff_type": "export",
       "time_basis": "local",
       "effective_from": "2026-07-01",
       "effective_to": null,
@@ -244,17 +259,28 @@
       "rates": [],
       "exports": [
         {
-          "credit_rate": 0.03855,
-          "credit_window_start": "16:00",
-          "credit_window_end": "21:00",
-          "credit_season_months": null,
-          "charge_rate": 0.01232,
-          "charge_window_start": "10:00",
-          "charge_window_end": "15:00",
-          "free_threshold_kwh": 6.85,
-          "free_threshold_period": "day",
-          "free_threshold_rollover": "billing_period",
-          "days": "all"
+          "kind": "credit",
+          "rate": 0.03855,
+          "allowance": null,
+          "start": "16:00",
+          "end": "21:00",
+          "days": "all",
+          "public_holidays": null,
+          "months": null
+        },
+        {
+          "kind": "charge",
+          "rate": 0.01232,
+          "allowance": {
+            "kwh": 6.85,
+            "per": "day",
+            "rollover": "billing_period"
+          },
+          "start": "10:00",
+          "end": "15:00",
+          "days": "all",
+          "public_holidays": null,
+          "months": null
         }
       ],
       "notes": "Export rates checked 2026-12-23 against knowledge/documents/ausgrid/2026-10-21-network-price-list-2026-27 (charge 1.2320 c/kWh, reward 3.8551 c/kWh, ex GST; it states no windows). Windows from knowledge/documents/ausgrid/2026-12-23-es7-network-price-guide-2026-27, section 3.6: the charge applies 10:00-15:00 and the reward 16:00-21:00 every day, with no months and no separate days for small business. Basic export level 6.85 kWh per day times the days in the billing period, so unused allowance pools across the billing period (ES7 section 3.6; knowledge/documents/ausgrid/2026-10-21-revised-tss-explanatory-statement-2024-29, section 4.1, footnote 10)."
@@ -264,6 +290,7 @@
       "code": "EA030",
       "name": "Controlled Load 1",
       "tariff_class": "residential",
+      "closed_to_new_customers": false,
       "tariff_type": "controlled_load",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -276,13 +303,14 @@
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "anytime",
+          "circuit": "controlled_load",
+          "period": "anytime",
           "rate": 0.02966,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -292,6 +320,7 @@
       "code": "EA040",
       "name": "Controlled Load 2",
       "tariff_class": "residential",
+      "closed_to_new_customers": false,
       "tariff_type": "controlled_load",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -304,13 +333,14 @@
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "anytime",
+          "circuit": "controlled_load",
+          "period": "anytime",
           "rate": 0.05623,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -320,12 +350,12 @@
       "code": "EA050",
       "name": "Small Business Flat",
       "tariff_class": "business",
+      "closed_to_new_customers": true,
       "tariff_type": "flat",
       "time_basis": "local",
       "effective_from": "2026-07-01",
       "effective_to": null,
       "prices_expected_until": "2027-07-01",
-      "closed_to_new_customers": true,
       "daily_supply_charge": 2.02314,
       "source_url": "https://aopt-p-001.sitecorecontenthub.cloud/api/public/content/a6b7b18dc0e84cda9ab067f61a6bbab7?v=21f13674",
       "last_verified": "2026-07-20T00:00:00+10:00",
@@ -333,13 +363,14 @@
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "anytime",
+          "circuit": "general",
+          "period": "anytime",
           "rate": 0.1133,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -349,6 +380,7 @@
       "code": "EA225",
       "name": "Small Business ToU",
       "tariff_class": "business",
+      "closed_to_new_customers": false,
       "tariff_type": "tou",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -361,14 +393,14 @@
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.39757,
-          "start_time": "15:00",
-          "end_time": "21:00",
+          "start": "15:00",
+          "end": "21:00",
           "days": "weekdays",
           "public_holidays": "excluded",
-          "season": "high",
-          "season_months": [
+          "months": [
             1,
             2,
             3,
@@ -380,13 +412,14 @@
           ]
         },
         {
-          "period_name": "off_peak",
+          "circuit": "general",
+          "period": "off_peak",
           "rate": 0.059,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -396,6 +429,7 @@
       "code": "EA251",
       "name": "Small Business Demand (Introductory)",
       "tariff_class": "business",
+      "closed_to_new_customers": false,
       "tariff_type": "tou_demand",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -410,6 +444,9 @@
           "period": "peak",
           "rate": 0.41451,
           "unit": "kW",
+          "measurement_method": "30min_max",
+          "peak_measured_over": "month",
+          "billed_months": null,
           "start": "15:00",
           "end": "21:00",
           "days": "weekdays",
@@ -423,21 +460,19 @@
             8,
             11,
             12
-          ],
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          ]
         }
       ],
       "rates": [
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.10602,
-          "start_time": "15:00",
-          "end_time": "21:00",
+          "start": "15:00",
+          "end": "21:00",
           "days": "weekdays",
           "public_holidays": "excluded",
-          "season": "high",
-          "season_months": [
+          "months": [
             1,
             2,
             3,
@@ -449,13 +484,14 @@
           ]
         },
         {
-          "period_name": "off_peak",
+          "circuit": "general",
+          "period": "off_peak",
           "rate": 0.10602,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": [],
@@ -466,6 +502,7 @@
       "code": "EA256",
       "name": "Small Business Demand",
       "tariff_class": "business",
+      "closed_to_new_customers": false,
       "tariff_type": "tou_demand",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -480,6 +517,9 @@
           "period": "peak",
           "rate": 13.35933,
           "unit": "kW",
+          "measurement_method": "30min_max",
+          "peak_measured_over": "month",
+          "billed_months": null,
           "start": "15:00",
           "end": "21:00",
           "days": "weekdays",
@@ -493,21 +533,19 @@
             8,
             11,
             12
-          ],
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          ]
         }
       ],
       "rates": [
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.03072,
-          "start_time": "15:00",
-          "end_time": "21:00",
+          "start": "15:00",
+          "end": "21:00",
           "days": "weekdays",
           "public_holidays": "excluded",
-          "season": "high",
-          "season_months": [
+          "months": [
             1,
             2,
             3,
@@ -519,13 +557,14 @@
           ]
         },
         {
-          "period_name": "off_peak",
+          "circuit": "general",
+          "period": "off_peak",
           "rate": 0.03072,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": [],
@@ -536,6 +575,7 @@
       "code": "EA302",
       "name": "LV 100-160 MWh",
       "tariff_class": "business",
+      "closed_to_new_customers": false,
       "tariff_type": "tou_demand",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -551,25 +591,26 @@
           "period": "peak",
           "rate": 14.50191,
           "unit": "kW",
+          "measurement_method": "30min_max",
+          "peak_measured_over": "rolling_12_months",
+          "billed_months": null,
           "start": "15:00",
           "end": "21:00",
           "days": "weekdays",
           "public_holidays": "excluded",
-          "months": null,
-          "measurement_method": "30min_max",
-          "peak_period": "rolling_12_months"
+          "months": null
         }
       ],
       "rates": [
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.08823,
-          "start_time": "15:00",
-          "end_time": "21:00",
+          "start": "15:00",
+          "end": "21:00",
           "days": "weekdays",
           "public_holidays": "excluded",
-          "season": "high",
-          "season_months": [
+          "months": [
             1,
             2,
             3,
@@ -581,13 +622,14 @@
           ]
         },
         {
-          "period_name": "off_peak",
+          "circuit": "general",
+          "period": "off_peak",
           "rate": 0.01968,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -597,6 +639,7 @@
       "code": "EA305",
       "name": "LV 160-750 MWh (System)",
       "tariff_class": "business",
+      "closed_to_new_customers": false,
       "tariff_type": "tou_demand",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -612,25 +655,26 @@
           "period": "peak",
           "rate": 17.33886,
           "unit": "kVA",
+          "measurement_method": "30min_max",
+          "peak_measured_over": "rolling_12_months",
+          "billed_months": null,
           "start": "15:00",
           "end": "21:00",
           "days": "weekdays",
           "public_holidays": "excluded",
-          "months": null,
-          "measurement_method": "30min_max",
-          "peak_period": "rolling_12_months"
+          "months": null
         }
       ],
       "rates": [
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.08235,
-          "start_time": "15:00",
-          "end_time": "21:00",
+          "start": "15:00",
+          "end": "21:00",
           "days": "weekdays",
           "public_holidays": "excluded",
-          "season": "high",
-          "season_months": [
+          "months": [
             1,
             2,
             3,
@@ -642,13 +686,14 @@
           ]
         },
         {
-          "period_name": "off_peak",
+          "circuit": "general",
+          "period": "off_peak",
           "rate": 0.01846,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -658,6 +703,7 @@
       "code": "EA310",
       "name": "LV > 750 MWh (System)",
       "tariff_class": "business",
+      "closed_to_new_customers": false,
       "tariff_type": "tou_demand",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -673,25 +719,26 @@
           "period": "peak",
           "rate": 17.85894,
           "unit": "kVA",
+          "measurement_method": "30min_max",
+          "peak_measured_over": "rolling_12_months",
+          "billed_months": null,
           "start": "15:00",
           "end": "21:00",
           "days": "weekdays",
           "public_holidays": "excluded",
-          "months": null,
-          "measurement_method": "30min_max",
-          "peak_period": "rolling_12_months"
+          "months": null
         }
       ],
       "rates": [
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.06489,
-          "start_time": "15:00",
-          "end_time": "21:00",
+          "start": "15:00",
+          "end": "21:00",
           "days": "weekdays",
           "public_holidays": "excluded",
-          "season": "high",
-          "season_months": [
+          "months": [
             1,
             2,
             3,
@@ -703,13 +750,14 @@
           ]
         },
         {
-          "period_name": "off_peak",
+          "circuit": "general",
+          "period": "off_peak",
           "rate": 0.01691,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -719,6 +767,7 @@
       "code": "EA370",
       "name": "HV Connection (System)",
       "tariff_class": "business",
+      "closed_to_new_customers": false,
       "tariff_type": "tou_demand",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -734,25 +783,26 @@
           "period": "peak",
           "rate": 10.38696,
           "unit": "kVA",
+          "measurement_method": "30min_max",
+          "peak_measured_over": "rolling_12_months",
+          "billed_months": null,
           "start": "15:00",
           "end": "21:00",
           "days": "weekdays",
           "public_holidays": "excluded",
-          "months": null,
-          "measurement_method": "30min_max",
-          "peak_period": "rolling_12_months"
+          "months": null
         }
       ],
       "rates": [
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.04015,
-          "start_time": "15:00",
-          "end_time": "21:00",
+          "start": "15:00",
+          "end": "21:00",
           "days": "weekdays",
           "public_holidays": "excluded",
-          "season": "high",
-          "season_months": [
+          "months": [
             1,
             2,
             3,
@@ -764,13 +814,14 @@
           ]
         },
         {
-          "period_name": "off_peak",
+          "circuit": "general",
+          "period": "off_peak",
           "rate": 0.01979,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -780,6 +831,7 @@
       "code": "EA390",
       "name": "ST Connection (System)",
       "tariff_class": "business",
+      "closed_to_new_customers": false,
       "tariff_type": "tou_demand",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -795,25 +847,26 @@
           "period": "peak",
           "rate": 2.91345,
           "unit": "kVA",
+          "measurement_method": "30min_max",
+          "peak_measured_over": "rolling_12_months",
+          "billed_months": null,
           "start": "15:00",
           "end": "21:00",
           "days": "weekdays",
           "public_holidays": "excluded",
-          "months": null,
-          "measurement_method": "30min_max",
-          "peak_period": "rolling_12_months"
+          "months": null
         }
       ],
       "rates": [
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.02649,
-          "start_time": "15:00",
-          "end_time": "21:00",
+          "start": "15:00",
+          "end": "21:00",
           "days": "weekdays",
           "public_holidays": "excluded",
-          "season": "high",
-          "season_months": [
+          "months": [
             1,
             2,
             3,
@@ -825,13 +878,14 @@
           ]
         },
         {
-          "period_name": "off_peak",
+          "circuit": "general",
+          "period": "off_peak",
           "rate": 0.02167,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []

@@ -1,0 +1,782 @@
+{
+  "metadata": {
+    "source": "SA Power Networks Annual Pricing Proposal Overview 2026-27",
+    "source_url": "https://www.sapowernetworks.com.au/public/download.jsp?id=338674",
+    "effective_from": "2026-07-01",
+    "extracted_date": "2026-07-20",
+    "notes": "Prices exclude GST. Rates already in $/kWh and $/day. Windows per tariff: DATA_SOURCES.md. Demand: $/kVA/day."
+  },
+  "dnsps": [
+    {
+      "code": "sapn",
+      "name": "SA Power Networks",
+      "state": "SA",
+      "timezone": "Australia/Adelaide"
+    }
+  ],
+  "tariffs": [
+    {
+      "dnsp": "sapn",
+      "code": "RSR",
+      "closed_to_new_customers": true,
+      "name": "Residential Single Rate",
+      "tariff_class": "residential",
+      "tariff_type": "flat",
+      "time_basis": "local",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 0.6553,
+      "source_url": "https://www.sapowernetworks.com.au/public/download.jsp?id=338674",
+      "last_verified": "2026-11-09T00:00:00+10:30",
+      "verified_by": "official_price_list",
+      "demand_charges": [],
+      "rates": [
+        {
+          "period_name": "anytime",
+          "rate": 0.1634,
+          "start_time": "00:00",
+          "end_time": "00:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": [
+        {
+          "credit_rate": null,
+          "credit_window_start": null,
+          "credit_window_end": null,
+          "credit_season_months": null,
+          "charge_rate": 0.0075,
+          "charge_window_start": null,
+          "charge_window_end": null,
+          "charge_season_months": null,
+          "free_threshold_kwh": 11.0,
+          "free_threshold_period": "day",
+          "free_threshold_rollover": "billing_period",
+          "days": "all"
+        }
+      ]
+    },
+    {
+      "dnsp": "sapn",
+      "code": "RTOU",
+      "name": "Residential Time of Use",
+      "tariff_class": "residential",
+      "tariff_type": "tou",
+      "time_basis": "local",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 0.6553,
+      "source_url": "https://www.sapowernetworks.com.au/public/download.jsp?id=338674",
+      "last_verified": "2026-11-09T00:00:00+10:30",
+      "verified_by": "official_price_list",
+      "demand_charges": [],
+      "rates": [
+        {
+          "period_name": "off_peak",
+          "rate": 0.1067,
+          "start_time": "00:00",
+          "end_time": "06:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        },
+        {
+          "period_name": "solar_sponge",
+          "rate": 0.0535,
+          "start_time": "10:00",
+          "end_time": "16:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        },
+        {
+          "period_name": "peak",
+          "rate": 0.2133,
+          "start_time": "00:00",
+          "end_time": "00:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": [
+        {
+          "credit_rate": null,
+          "credit_window_start": null,
+          "credit_window_end": null,
+          "credit_season_months": null,
+          "charge_rate": 0.01,
+          "charge_window_start": "10:00",
+          "charge_window_end": "16:00",
+          "charge_season_months": null,
+          "free_threshold_kwh": 9.0,
+          "free_threshold_period": "day",
+          "free_threshold_rollover": "billing_period",
+          "days": "all"
+        }
+      ]
+    },
+    {
+      "dnsp": "sapn",
+      "code": "RESELE",
+      "name": "Residential Electrify",
+      "tariff_class": "residential",
+      "tariff_type": "tou",
+      "time_basis": "local",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 0.6553,
+      "source_url": "https://www.sapowernetworks.com.au/public/download.jsp?id=338674",
+      "last_verified": "2026-11-09T00:00:00+10:30",
+      "verified_by": "official_price_list",
+      "demand_charges": [],
+      "rates": [
+        {
+          "period_name": "peak",
+          "rate": 0.3601,
+          "start_time": "17:00",
+          "end_time": "21:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        },
+        {
+          "period_name": "solar_sponge",
+          "rate": 0.0321,
+          "start_time": "10:00",
+          "end_time": "16:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        },
+        {
+          "period_name": "shoulder",
+          "rate": 0.1068,
+          "start_time": "00:00",
+          "end_time": "00:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": [
+        {
+          "credit_rate": 0.1322,
+          "credit_window_start": "17:00",
+          "credit_window_end": "21:00",
+          "credit_season_months": [1, 2, 3, 11, 12],
+          "charge_rate": 0.01,
+          "charge_window_start": "10:00",
+          "charge_window_end": "16:00",
+          "charge_season_months": null,
+          "free_threshold_kwh": 9.0,
+          "free_threshold_period": "day",
+          "free_threshold_rollover": "billing_period",
+          "days": "all"
+        }
+      ]
+    },
+    {
+      "dnsp": "sapn",
+      "code": "BSR",
+      "closed_to_new_customers": true,
+      "name": "Business Single Rate",
+      "tariff_class": "business",
+      "tariff_type": "flat",
+      "time_basis": "standard",
+      "notes": "time_basis standard: Table 4 of knowledge/documents/sa-power-networks/2026-10-21-customer-overview-2026-27.pdf states \"Accumulation meter tariff structures are based on ACST.\" BSR is accumulation-metered, so the 11 kWh/day free export allowance runs 00:00-24:00 ACST (01:00 ACDT to 01:00 ACDT in daylight saving).",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 0.6645,
+      "source_url": "https://www.sapowernetworks.com.au/public/download.jsp?id=338674",
+      "last_verified": "2026-11-10T00:00:00+10:30",
+      "verified_by": "official_price_list",
+      "demand_charges": [],
+      "rates": [
+        {
+          "period_name": "anytime",
+          "rate": 0.1914,
+          "start_time": "00:00",
+          "end_time": "00:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": [
+        {
+          "credit_rate": null,
+          "credit_window_start": null,
+          "credit_window_end": null,
+          "credit_season_months": null,
+          "charge_rate": 0.0075,
+          "charge_window_start": null,
+          "charge_window_end": null,
+          "charge_season_months": null,
+          "free_threshold_kwh": 11.0,
+          "free_threshold_period": "day",
+          "free_threshold_rollover": "billing_period",
+          "days": "all"
+        }
+      ]
+    },
+    {
+      "dnsp": "sapn",
+      "code": "SBTOU",
+      "name": "Small Business Time of Use",
+      "tariff_class": "business",
+      "tariff_type": "tou",
+      "time_basis": "local",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 0.6645,
+      "source_url": "https://www.sapowernetworks.com.au/public/download.jsp?id=338674",
+      "last_verified": "2026-11-09T00:00:00+10:30",
+      "verified_by": "official_price_list",
+      "demand_charges": [],
+      "rates": [
+        {
+          "period_name": "peak",
+          "rate": 0.2872,
+          "start_time": "17:00",
+          "end_time": "21:00",
+          "days": "all",
+          "season": "high",
+          "season_months": [
+            11,
+            12,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "period_name": "shoulder",
+          "rate": 0.1998,
+          "start_time": "07:00",
+          "end_time": "17:00",
+          "days": "weekdays",
+          "public_holidays": "included",
+          "season": "high",
+          "season_months": [
+            11,
+            12,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "period_name": "shoulder",
+          "rate": 0.1998,
+          "start_time": "07:00",
+          "end_time": "21:00",
+          "days": "weekdays",
+          "public_holidays": "included",
+          "season": "low",
+          "season_months": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ]
+        },
+        {
+          "period_name": "off_peak",
+          "rate": 0.1079,
+          "start_time": "00:00",
+          "end_time": "00:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": [
+        {
+          "credit_rate": null,
+          "credit_window_start": null,
+          "credit_window_end": null,
+          "credit_season_months": null,
+          "charge_rate": 0.01,
+          "charge_window_start": "10:00",
+          "charge_window_end": "16:00",
+          "charge_season_months": null,
+          "free_threshold_kwh": 9.0,
+          "free_threshold_period": "day",
+          "free_threshold_rollover": "billing_period_like_days",
+          "days": "all"
+        }
+      ]
+    },
+    {
+      "dnsp": "sapn",
+      "code": "SBELE",
+      "name": "Small Business Electrify",
+      "tariff_class": "business",
+      "tariff_type": "tou",
+      "time_basis": "local",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 0.6645,
+      "source_url": "https://www.sapowernetworks.com.au/public/download.jsp?id=338674",
+      "last_verified": "2026-11-09T00:00:00+10:30",
+      "verified_by": "official_price_list",
+      "demand_charges": [],
+      "rates": [
+        {
+          "period_name": "peak",
+          "rate": 0.3636,
+          "start_time": "17:00",
+          "end_time": "21:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        },
+        {
+          "period_name": "shoulder",
+          "rate": 0.1875,
+          "start_time": "07:00",
+          "end_time": "10:00",
+          "days": "weekdays",
+          "public_holidays": "included",
+          "season": "all",
+          "season_months": null
+        },
+        {
+          "period_name": "shoulder",
+          "rate": 0.1875,
+          "start_time": "16:00",
+          "end_time": "17:00",
+          "days": "weekdays",
+          "public_holidays": "included",
+          "season": "all",
+          "season_months": null
+        },
+        {
+          "period_name": "off_peak",
+          "rate": 0.1072,
+          "start_time": "00:00",
+          "end_time": "00:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": [
+        {
+          "credit_rate": 0.1322,
+          "credit_window_start": "17:00",
+          "credit_window_end": "21:00",
+          "credit_season_months": [1, 2, 3, 11, 12],
+          "charge_rate": 0.01,
+          "charge_window_start": "10:00",
+          "charge_window_end": "16:00",
+          "charge_season_months": null,
+          "free_threshold_kwh": 9.0,
+          "free_threshold_period": "day",
+          "free_threshold_rollover": "billing_period_like_days",
+          "days": "all"
+        }
+      ]
+    },
+    {
+      "dnsp": "sapn",
+      "code": "MBTOUD",
+      "name": "Medium Business Time of Use Demand",
+      "tariff_class": "business",
+      "tariff_type": "tou_demand",
+      "time_basis": "local",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 1.5082,
+      "source_url": "https://www.sapowernetworks.com.au/public/download.jsp?id=338674",
+      "last_verified": "2026-11-10T00:00:00+10:30",
+      "verified_by": "official_price_list",
+      "notes": "Demand checked 2026-11-10 against knowledge/documents/sa-power-networks/2026-10-21-customer-overview-2026-27 (Table 4 and Table 9): annual demand 0.0861 $/kVA/day (x 30) on the highest 30-minute demand interval of the last 12 months, with no time window or season.",
+      "demand_charges": [
+        {
+          "period": "anytime",
+          "rate": 2.583,
+          "unit": "kVA",
+          "start": "00:00",
+          "end": "00:00",
+          "days": "all",
+          "months": null,
+          "measurement_method": "30min_max",
+          "peak_period": "rolling_12_months"
+        }
+      ],
+      "rates": [
+        {
+          "period_name": "peak",
+          "rate": 0.2073,
+          "start_time": "17:00",
+          "end_time": "21:00",
+          "days": "all",
+          "season": "high",
+          "season_months": [
+            11,
+            12,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "period_name": "shoulder",
+          "rate": 0.1442,
+          "start_time": "07:00",
+          "end_time": "17:00",
+          "days": "weekdays",
+          "public_holidays": "included",
+          "season": "high",
+          "season_months": [
+            11,
+            12,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "period_name": "shoulder",
+          "rate": 0.1442,
+          "start_time": "07:00",
+          "end_time": "21:00",
+          "days": "weekdays",
+          "public_holidays": "included",
+          "season": "low",
+          "season_months": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ]
+        },
+        {
+          "period_name": "off_peak",
+          "rate": 0.078,
+          "start_time": "00:00",
+          "end_time": "00:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": [
+        {
+          "credit_rate": null,
+          "credit_window_start": null,
+          "credit_window_end": null,
+          "credit_season_months": null,
+          "charge_rate": 0.01,
+          "charge_window_start": "10:00",
+          "charge_window_end": "16:00",
+          "charge_season_months": null,
+          "free_threshold_kwh": 9.0,
+          "free_threshold_period": "day",
+          "free_threshold_rollover": "billing_period_like_days",
+          "days": "all"
+        }
+      ]
+    },
+    {
+      "dnsp": "sapn",
+      "code": "LBAD",
+      "name": "Large LV Business Annual Demand",
+      "tariff_class": "business",
+      "tariff_type": "tou_demand",
+      "time_basis": "local",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 8.6002,
+      "source_url": "https://www.sapowernetworks.com.au/public/download.jsp?id=338674",
+      "last_verified": "2026-11-10T00:00:00+10:30",
+      "verified_by": "official_price_list",
+      "notes": "Demand checked 2026-11-10 against knowledge/documents/sa-power-networks/2026-10-21-customer-overview-2026-27 (Table 5 and Table 9): peak annual demand 0.3408 $/kVA/day (x 30) on the highest daily average demand of the last 12 months in 17:00-21:00 all days, November to March (non-CBD), billed all year; anytime annual demand 0.0630 $/kVA/day (x 30) on the highest 30-minute demand interval of the last 12 months. Checked 2026-12-23 against the same entry (Table 5): the peak charge is measured November to March as the highest daily average (measurement_method daily_window_avg) and billed all year (billed_months 1 to 12). CBD sites (LBADCBD) use an 11:00-17:00 workday peak window instead.",
+      "demand_charges": [
+        {
+          "period": "peak",
+          "rate": 10.224,
+          "unit": "kVA",
+          "start": "17:00",
+          "end": "21:00",
+          "days": "all",
+          "months": [
+            11,
+            12,
+            1,
+            2,
+            3
+          ],
+          "billed_months": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "measurement_method": "daily_window_avg",
+          "peak_period": "rolling_12_months"
+        },
+        {
+          "period": "anytime",
+          "rate": 1.89,
+          "unit": "kVA",
+          "start": "00:00",
+          "end": "00:00",
+          "days": "all",
+          "months": null,
+          "measurement_method": "30min_max",
+          "peak_period": "rolling_12_months"
+        }
+      ],
+      "rates": [
+        {
+          "period_name": "peak",
+          "rate": 0.1019,
+          "start_time": "07:00",
+          "end_time": "21:00",
+          "days": "weekdays",
+          "public_holidays": "included",
+          "season": "all",
+          "season_months": null
+        },
+        {
+          "period_name": "off_peak",
+          "rate": 0.0637,
+          "start_time": "00:00",
+          "end_time": "00:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": []
+    },
+    {
+      "dnsp": "sapn",
+      "code": "RSRNE",
+      "name": "Residential Single Rate (>30 kW export)",
+      "tariff_class": "residential",
+      "tariff_type": "flat",
+      "time_basis": "local",
+      "closed_to_new_customers": true,
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 0.6553,
+      "source_url": "https://www.sapowernetworks.com.au/public/download.jsp?id=338674",
+      "last_verified": "2027-01-01T00:00:00+10:30",
+      "verified_by": "official_price_list",
+      "notes": "For sites with more than 30 kW of export capacity: the RSR import charges and no export tariff. Checked 2027-01-01 against knowledge/documents/sa-power-networks/2026-10-21-tariff-price-list-2026-27 (Table 1) and knowledge/documents/sa-power-networks/2026-10-21-customer-overview-2026-27 (Table 2).",
+      "demand_charges": [],
+      "rates": [
+        {
+          "period_name": "anytime",
+          "rate": 0.1634,
+          "start_time": "00:00",
+          "end_time": "00:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": []
+    },
+    {
+      "dnsp": "sapn",
+      "code": "RTOUNE",
+      "name": "Residential Time of Use (>30 kW export)",
+      "tariff_class": "residential",
+      "tariff_type": "tou",
+      "time_basis": "local",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 0.6553,
+      "source_url": "https://www.sapowernetworks.com.au/public/download.jsp?id=338674",
+      "last_verified": "2027-01-01T00:00:00+10:30",
+      "verified_by": "official_price_list",
+      "notes": "For sites with more than 30 kW of export capacity: the RTOU import charges and no export tariff. Checked 2027-01-01 against knowledge/documents/sa-power-networks/2026-10-21-tariff-price-list-2026-27 (Table 1) and knowledge/documents/sa-power-networks/2026-10-21-customer-overview-2026-27 (Table 2).",
+      "demand_charges": [],
+      "rates": [
+        {
+          "period_name": "off_peak",
+          "rate": 0.1067,
+          "start_time": "00:00",
+          "end_time": "06:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        },
+        {
+          "period_name": "solar_sponge",
+          "rate": 0.0535,
+          "start_time": "10:00",
+          "end_time": "16:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        },
+        {
+          "period_name": "peak",
+          "rate": 0.2133,
+          "start_time": "00:00",
+          "end_time": "00:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": []
+    },
+    {
+      "dnsp": "sapn",
+      "code": "RESELENE",
+      "name": "Residential Electrify (>30 kW export)",
+      "tariff_class": "residential",
+      "tariff_type": "tou",
+      "time_basis": "local",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 0.6553,
+      "source_url": "https://www.sapowernetworks.com.au/public/download.jsp?id=338674",
+      "last_verified": "2027-01-01T00:00:00+10:30",
+      "verified_by": "official_price_list",
+      "notes": "For sites with more than 30 kW of export capacity: the RESELE import charges and no export tariff. Checked 2027-01-01 against knowledge/documents/sa-power-networks/2026-10-21-tariff-price-list-2026-27 (Table 1) and knowledge/documents/sa-power-networks/2026-10-21-customer-overview-2026-27 (Table 2).",
+      "demand_charges": [],
+      "rates": [
+        {
+          "period_name": "peak",
+          "rate": 0.3601,
+          "start_time": "17:00",
+          "end_time": "21:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        },
+        {
+          "period_name": "solar_sponge",
+          "rate": 0.0321,
+          "start_time": "10:00",
+          "end_time": "16:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        },
+        {
+          "period_name": "shoulder",
+          "rate": 0.1068,
+          "start_time": "00:00",
+          "end_time": "00:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": []
+    },
+    {
+      "dnsp": "sapn",
+      "code": "OPCL",
+      "name": "Off Peak Controlled Load",
+      "tariff_class": "residential",
+      "tariff_type": "controlled_load",
+      "time_basis": "standard",
+      "closed_to_new_customers": true,
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 0.0,
+      "source_url": "https://www.sapowernetworks.com.au/public/download.jsp?id=338674",
+      "last_verified": "2027-01-01T00:00:00+10:30",
+      "verified_by": "official_price_list",
+      "notes": "Beside an accumulation-metered tariff such as RSR. Rate checked 2027-01-01 against knowledge/documents/sa-power-networks/2026-10-21-tariff-price-list-2026-27 (Table 1), the CL Single Rate column. knowledge/documents/sa-power-networks/2026-10-21-customer-overview-2026-27 (Table 3, times in ACST): SA Power Networks sets the time clock, typically 23:00-07:00 and 10:00-15:00, so the one rate is seeded at all times.",
+      "demand_charges": [],
+      "rates": [
+        {
+          "period_name": "controlled_load",
+          "rate": 0.0817,
+          "start_time": "00:00",
+          "end_time": "00:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": []
+    },
+    {
+      "dnsp": "sapn",
+      "code": "CL",
+      "name": "Time of Use Controlled Load",
+      "tariff_class": "residential",
+      "tariff_type": "controlled_load",
+      "time_basis": "standard",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "prices_expected_until": "2027-07-01",
+      "daily_supply_charge": 0.0,
+      "source_url": "https://www.sapowernetworks.com.au/public/download.jsp?id=338674",
+      "last_verified": "2027-01-01T00:00:00+10:30",
+      "verified_by": "official_price_list",
+      "notes": "Beside an interval-metered residential tariff (RTOU, RESELE, RTOUNE, RESELENE). Rates checked 2027-01-01 against knowledge/documents/sa-power-networks/2026-10-21-tariff-price-list-2026-27 (Table 1), the CL Time of Use columns; windows against knowledge/documents/sa-power-networks/2026-10-21-customer-overview-2026-27 (Table 3, times in ACST).",
+      "demand_charges": [],
+      "rates": [
+        {
+          "period_name": "off_peak",
+          "rate": 0.1067,
+          "start_time": "23:30",
+          "end_time": "06:30",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        },
+        {
+          "period_name": "solar_sponge",
+          "rate": 0.0535,
+          "start_time": "09:30",
+          "end_time": "16:30",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        },
+        {
+          "period_name": "peak",
+          "rate": 0.2133,
+          "start_time": "00:00",
+          "end_time": "00:00",
+          "days": "all",
+          "season": "all",
+          "season_months": null
+        }
+      ],
+      "exports": []
+    }
+  ]
+}

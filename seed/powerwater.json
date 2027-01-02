@@ -20,6 +20,7 @@
       "code": "T1",
       "name": "Residential Tariff",
       "tariff_class": "residential",
+      "closed_to_new_customers": false,
       "tariff_type": "flat",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -32,13 +33,14 @@
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "anytime",
+          "circuit": "general",
+          "period": "anytime",
           "rate": 0.0659,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -48,6 +50,7 @@
       "code": "T2",
       "name": "Non-residential Tariff",
       "tariff_class": "business",
+      "closed_to_new_customers": false,
       "tariff_type": "flat",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -60,13 +63,14 @@
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "anytime",
+          "circuit": "general",
+          "period": "anytime",
           "rate": 0.0758,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -76,6 +80,7 @@
       "code": "T3A",
       "name": "LV Smart Meter (Residential 0-160MWh)",
       "tariff_class": "residential",
+      "closed_to_new_customers": false,
       "tariff_type": "tou",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -88,14 +93,14 @@
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.1968,
-          "start_time": "15:00",
-          "end_time": "21:00",
+          "start": "15:00",
+          "end": "21:00",
           "days": "weekdays",
           "public_holidays": "included",
-          "season": "high",
-          "season_months": [
+          "months": [
             1,
             2,
             3,
@@ -105,22 +110,24 @@
           ]
         },
         {
-          "period_name": "solar_soak",
+          "circuit": "general",
+          "period": "solar_soak",
           "rate": 0.0592,
-          "start_time": "09:00",
-          "end_time": "15:00",
+          "start": "09:00",
+          "end": "15:00",
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         },
         {
-          "period_name": "off_peak",
+          "circuit": "general",
+          "period": "off_peak",
           "rate": 0.0592,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -130,6 +137,7 @@
       "code": "T3B",
       "name": "LV Smart Meter (Non-Residential 0-160MWh)",
       "tariff_class": "business",
+      "closed_to_new_customers": false,
       "tariff_type": "tou",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -142,14 +150,14 @@
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.2607,
-          "start_time": "15:00",
-          "end_time": "21:00",
+          "start": "15:00",
+          "end": "21:00",
           "days": "weekdays",
           "public_holidays": "included",
-          "season": "high",
-          "season_months": [
+          "months": [
             1,
             2,
             3,
@@ -159,22 +167,24 @@
           ]
         },
         {
-          "period_name": "solar_soak",
+          "circuit": "general",
+          "period": "solar_soak",
           "rate": 0.0645,
-          "start_time": "09:00",
-          "end_time": "15:00",
+          "start": "09:00",
+          "end": "15:00",
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         },
         {
-          "period_name": "off_peak",
+          "circuit": "general",
+          "period": "off_peak",
           "rate": 0.0645,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -184,6 +194,7 @@
       "code": "T3C",
       "name": "LV Smart Meter (160-750MWh)",
       "tariff_class": "business",
+      "closed_to_new_customers": false,
       "tariff_type": "tou",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -196,14 +207,14 @@
       "demand_charges": [],
       "rates": [
         {
-          "period_name": "peak",
+          "circuit": "general",
+          "period": "peak",
           "rate": 0.3271,
-          "start_time": "15:00",
-          "end_time": "21:00",
+          "start": "15:00",
+          "end": "21:00",
           "days": "weekdays",
           "public_holidays": "included",
-          "season": "high",
-          "season_months": [
+          "months": [
             1,
             2,
             3,
@@ -213,22 +224,24 @@
           ]
         },
         {
-          "period_name": "solar_soak",
+          "circuit": "general",
+          "period": "solar_soak",
           "rate": 0.1042,
-          "start_time": "09:00",
-          "end_time": "15:00",
+          "start": "09:00",
+          "end": "15:00",
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         },
         {
-          "period_name": "off_peak",
+          "circuit": "general",
+          "period": "off_peak",
           "rate": 0.1042,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -238,6 +251,7 @@
       "code": "T5",
       "name": "LV Majors (Above 750MWh)",
       "tariff_class": "business",
+      "closed_to_new_customers": false,
       "tariff_type": "demand",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -253,6 +267,9 @@
           "period": "peak",
           "rate": 16.7014,
           "unit": "kVA",
+          "measurement_method": "30min_max",
+          "peak_measured_over": "month",
+          "billed_months": null,
           "start": "15:00",
           "end": "21:00",
           "days": "weekdays",
@@ -264,14 +281,15 @@
             10,
             11,
             12
-          ],
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          ]
         },
         {
           "period": "peak",
           "rate": 3.9297,
           "unit": "kVA",
+          "measurement_method": "30min_max",
+          "peak_measured_over": "month",
+          "billed_months": null,
           "start": "15:00",
           "end": "21:00",
           "days": "weekdays",
@@ -283,20 +301,19 @@
             7,
             8,
             9
-          ],
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          ]
         }
       ],
       "rates": [
         {
-          "period_name": "anytime",
+          "circuit": "general",
+          "period": "anytime",
           "rate": 0.0295,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
@@ -306,6 +323,7 @@
       "code": "T6",
       "name": "HV Smart Meter",
       "tariff_class": "business",
+      "closed_to_new_customers": false,
       "tariff_type": "demand",
       "time_basis": "local",
       "effective_from": "2026-07-01",
@@ -321,6 +339,9 @@
           "period": "peak",
           "rate": 8.8419,
           "unit": "kVA",
+          "measurement_method": "30min_max",
+          "peak_measured_over": "month",
+          "billed_months": null,
           "start": "15:00",
           "end": "21:00",
           "days": "weekdays",
@@ -332,14 +353,15 @@
             10,
             11,
             12
-          ],
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          ]
         },
         {
           "period": "peak",
           "rate": 2.6154,
           "unit": "kVA",
+          "measurement_method": "30min_max",
+          "peak_measured_over": "month",
+          "billed_months": null,
           "start": "15:00",
           "end": "21:00",
           "days": "weekdays",
@@ -351,20 +373,19 @@
             7,
             8,
             9
-          ],
-          "measurement_method": "30min_max",
-          "peak_period": "month"
+          ]
         }
       ],
       "rates": [
         {
-          "period_name": "anytime",
+          "circuit": "general",
+          "period": "anytime",
           "rate": 0.0344,
-          "start_time": "00:00",
-          "end_time": "00:00",
+          "start": null,
+          "end": null,
           "days": "all",
-          "season": "all",
-          "season_months": null
+          "public_holidays": null,
+          "months": null
         }
       ],
       "exports": []
