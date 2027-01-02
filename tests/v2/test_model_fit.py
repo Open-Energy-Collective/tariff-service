@@ -142,6 +142,20 @@ def test_one_tasnetworks_demand_charge_measures_at_any_time(fitted, code):
 
 
 @pytest.mark.parametrize(
+    ("code", "demand_kw", "monthly_cost", "rates"),
+    [("TAS87", 7.25, 75.63, [10.4316, 3.4737]), ("TAS88", 10, 242.51, [24.2511, 8.0757]),
+     ("TAS98", 10, 242.51, [24.2511, 8.0757])],
+)  # fmt: skip
+def test_a_tasnetworks_demand_charge_costs_its_daily_rate_for_30_days(
+    fitted, code, demand_kw, monthly_cost, rates
+):
+    """TAS87: 34.772 c x 30 days x 7.25 kW is $75.63, for the peak charge alone."""
+    assert cost(fitted, "tasnetworks", code, demand_kw)["monthly_cost"] == monthly_cost
+    charges = applied(fitted, "tasnetworks", code, "2027-01-13T08:00:00")["demand_charges"]
+    assert [c["rate"] for c in charges] == rates
+
+
+@pytest.mark.parametrize(
     ("when", "price"),
     [("2027-07-14T02:00:00", 0.00104265), ("2027-07-14T08:00:00", 0.20853),
      ("2027-07-14T21:30:00", 0.20853), ("2027-07-14T12:00:00", 0.0312795),

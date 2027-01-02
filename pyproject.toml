@@ -28,6 +28,7 @@ dev = [
     "pyyaml==6.0.2",
     "datamodel-code-generator==0.87.0",
     "schemathesis==4.36.5",
+    "jsonschema_rs==0.67.0",
 ]
 
 [build-system]

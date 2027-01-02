@@ -45,7 +45,8 @@ To move a client to v2:
 | `demand-surcharge` `peak_demand_kw`, `demand_window_hours_per_month`, `monthly_demand_charge`, `surcharge_per_kwh` | `peak_demand`, `window_hours_per_month`, `monthly_cost`, `cost_per_kwh` |
 | `demand-surcharge` `demand_rate`, `demand_unit` | `demand_charge`, the charge used, with its `rate` and `unit`. `unit` is now `kW` or `kVA`, where v1 had `$/kWh` |
 | `demand-windows` `windows` and `charges` | One list of windows in time order, each with its `start`, `end` and `demand_charge` |
-| `datetime`, `start` and `end` are given back as sent | Given back on the distributor's local clock, with its offset |
+| `datetime` is given back as sent | Given back on the distributor's local clock, with its offset |
+| `demand-windows` gives back `start` and `end` | Not given back. The times of each window are on the distributor's local clock |
 | `/dnsps` `tariff_count` counts every version | Counts the tariffs in effect today. The list is ordered by code |
 | `/docs/demand-methodology` | Removed. Each charge states its method, and the documentation explains each one |
 | Errors: `detail` as text or a list, or `error` | `detail` as text. A bad parameter is `400` |
