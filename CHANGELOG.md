@@ -8,15 +8,14 @@ that date (see `tariff-service@2486cff:.agent/status.md`'s 2026-08-11 entry).
 ## [0.15.0] - 2027-01-02
 
 ### Added
-- `/api/v2`, with one shape for every price. Each rate, demand charge and export price has a list of
-  `windows` that say when it applies, by `start`, `end`, `days`, `public_holidays` and `months`. The
-  README lists what changed from v1.
+- `/api/v2`, with improved schemas. Each rate, demand charge and export price has a list of `windows`
+  that say when it applies, by `start`, `end`, `days`, `public_holidays` and `months`. The README
+  lists what changed from v1.
 - `daily_metering_charge`, the fixed charge for the meter, on every v2 tariff. It is null where it
   depends on the kind of meter: AusNet Services, CitiPower, Jemena, Power and Water, Powercor and
   United Energy.
 - `block` on a rate priced by consumption block, with where the block starts and stops.
-  `applied-tariff` gives every block: Endeavour Energy N90 and Evoenergy 020 and 030. v1's
-  `current-rate` gives `none`.
+  `applied-tariff` gives every block: Endeavour Energy N90 and Evoenergy 020 and 030.
 - `/api/v2/calculate/applied-tariff` replaces v1's `current-rate`, and `/api/v2/calculate/demand-cost`
   replaces `demand-surcharge`. `demand-cost` takes an optional `date`, since some demand charges
   change through the year.
