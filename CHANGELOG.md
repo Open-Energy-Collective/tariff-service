@@ -37,10 +37,10 @@ that date (see `tariff-service@2486cff:.agent/status.md`'s 2026-08-11 entry).
 - On v2, `daily_supply_charge` never includes metering. v1's does for 38 tariffs of Endeavour
   Energy, Energex, Ergon Energy and Essential Energy. Add `daily_metering_charge` for the whole
   daily charge.
-- On v2, 27 demand tariffs that v1 labels `30min_max` are `30min_avg`. The prices are the same. The
-  distributors charge on the average of each 30 minutes, not on the highest moment in it, so a peak
-  recorded as an instantaneous reading is too high. Power and Water T5 and T6 are `monthly_peak`:
-  their price list names no interval.
+- On v2, 27 demand tariffs that v1 labels `30min_max` are `30min_avg`. The prices are the same.
+  Demand is charged on 30-minute intervals, not on the highest moment in one, so a peak recorded as
+  an instantaneous reading may be too high. Power and Water T5 and T6 are `monthly_peak`: their price
+  list names no interval.
 
 ### Deprecated
 - `/api/v1` will be switched off on **30 January 2027**. Until then it serves the 143 tariffs of
