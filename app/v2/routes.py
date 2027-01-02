@@ -189,8 +189,10 @@ def get_demand_cost(
     # Held highest rate first.
     billed = [c for c in version.demand_charges if pricing.billed_in(c, day.month)]
     charge = billed[0] if billed else None
-    rate, hours = (charge.rate, pricing.window_hours(charge)) if charge else (0.0, 0.0)
-    charged = peak_demand if charge else 0.0
+    rate = hours = charged = 0.0
+    if charge:
+        rate, hours = pricing.monthly_rate(charge), pricing.window_hours(charge)
+        charged = pricing.charged_demand(charge, peak_demand)
     monthly = charged * rate
     if not math.isfinite(monthly):
         raise HTTPException(400, "peak_demand: is too large to price")

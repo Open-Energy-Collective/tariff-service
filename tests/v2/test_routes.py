@@ -59,6 +59,31 @@ def test_the_contracts_example_is_the_live_answer(client, path):
     assert found == expected
 
 
+@pytest.mark.parametrize(
+    ("when", "period", "rate"),
+    [("2027-01-13T17:30:00", "off_peak", 0.07386), ("2027-07-14T17:30:00", "peak", 0.19084)],
+)
+def test_the_worked_example_of_applied_tariff(client, when, period, rate):
+    """Evoenergy 017 at 5:30 pm in Canberra, in daylight saving time and out of it."""
+    [found] = applied(client, "evoenergy", "017", when)["rates"]
+    assert (found["period"], found["rate"]) == (period, rate)
+
+
+def test_the_worked_example_of_demand_cost(client):
+    """A 4.5 kW peak on Energex 3900."""
+    found = cost(client, "energex", "3900", 4.5)
+    names = ("monthly_cost", "window_hours_per_month", "cost_per_kwh")
+    assert [found[name] for name in names] == [31.5, 150, 0.04667]
+
+
+def test_the_worked_example_of_demand_windows(client):
+    """Endeavour N72 from 22 to 27 January 2027: not the weekend, nor Australia Day."""
+    found = windows(client, "2027-01-22T00:00:00", "2027-01-28T00:00:00", "N72", "endeavour")
+    assert [(w["start"], w["end"]) for w in found] == [
+        (f"2027-01-{day}T16:00:00+11:00", f"2027-01-{day}T20:00:00+11:00") for day in (22, 25, 27)
+    ]
+
+
 @pytest.mark.parametrize("path", ["/api/v2/dnsps", "/api/v2/tariffs/{dnsp}"])
 def test_the_contracts_list_examples_are_entries_of_the_live_list(client, path):
     expected = example(path)
@@ -263,6 +288,29 @@ def test_a_charge_billed_in_a_month_it_does_not_measure(client):
     january, july = (cost(client, "sapn", "LBAD", 50, d) for d in ("2027-01-13", "2026-07-13"))
     assert january["monthly_cost"] == july["monthly_cost"] == 511.2
     assert january["window_hours_per_month"] == july["window_hours_per_month"] > 0
+
+
+DAILY = {"price": 0.295562, "billed_peak": "day", "above": 8.5}
+CONTRACT_60 = {"price": 6.5, "billed_peak": "rolling_12_months", "minimum": 60}
+
+
+@pytest.mark.parametrize(
+    ("charge", "peak", "charged", "monthly", "per_kwh"),
+    [
+        (DAILY, 10.5, 2.0, 17.73, 0.01232), (DAILY, 8.6, 0.1, 0.89, 0.01232),
+        (DAILY, 8.5, 0, 0, 0), (DAILY, 0, 0, 0, 0),
+        (CONTRACT_60, 45, 60, 390.0, 0.00903), (CONTRACT_60, 0, 60, 390.0, 0.00903),
+        (CONTRACT_60, 75, 75, 487.5, 0.00903),
+    ],
+)  # fmt: skip
+def test_a_threshold_a_minimum_and_a_daily_peak(made_up, charge, peak, charged, monthly, per_kwh):
+    priced = demand(at(None, None), **charge)
+    client = made_up(tariff(tariff_type="demand", demand_charges=[priced]))
+    found = cost(client, "acme", "T1", peak)
+    names = ("peak_demand", "charged_demand", "monthly_cost", "cost_per_kwh")
+    assert [found[name] for name in names] == [peak, charged, monthly, per_kwh]
+    assert found["window_hours_per_month"] == 720
+    assert found["demand_charge"]["rate"] == charge["price"]
 
 
 def test_a_month_with_no_demand_charge_costs_nothing(client):

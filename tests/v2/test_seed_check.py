@@ -94,6 +94,15 @@ ACCEPTED = {
     "two charges of other periods": tariff(
         tariff_type="demand",
         demand_charges=[demand(PEAK), demand(at("10:00", "14:00"), 2.0, "off_peak")]),
+    "a threshold on a daily peak": tariff(
+        tariff_type="demand", demand_charges=[demand(PEAK, 0.3, billed_peak="day", above=8.5)]),
+    "a minimum": tariff(
+        tariff_type="demand",
+        demand_charges=[demand(PEAK, billed_peak="rolling_12_months", minimum=60)]),
+    "a monthly and a 12-month peak": tariff(
+        tariff_type="demand", demand_charges=[
+            demand(PEAK), demand(at("10:00", "14:00"), 2.0, "off_peak",
+                                 billed_peak="rolling_12_months")]),
     "billed in more months than measured": tariff(
         tariff_type="demand",
         demand_charges=[demand(at("16:00", "21:00", months=[1, 2]), billed_months=[1, 2, 3])]),
@@ -246,6 +255,13 @@ REFUSED = {
         tariff(tariff_type="demand", demand_charges=[
             demand(PEAK), demand(at("10:00", "14:00"), 2.0, "off_peak", unit="kVA")]),
         "demand_charges", "units"),
+    "a minimum with a threshold": (
+        tariff(tariff_type="demand", demand_charges=[demand(PEAK, above=8.5, minimum=60)]),
+        "demand_charges.1.minimum", "above"),
+    "a daily peak beside a monthly one": (
+        tariff(tariff_type="demand", demand_charges=[
+            demand(PEAK), demand(at("10:00", "14:00"), 0.3, "off_peak", billed_peak="day")]),
+        "demand_charges", "billed_peak"),
     "a measured month not billed": (
         tariff(tariff_type="demand", demand_charges=[demand(PEAK, billed_months=[1, 2])]),
         "demand_charges.1.billed_months", "3, 4"),

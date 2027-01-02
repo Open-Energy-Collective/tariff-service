@@ -4,6 +4,7 @@ from datetime import datetime
 
 from app.v2.clock import Clock, any_applies, times
 from app.v2.generated.models import (
+    BilledPeak,
     Circuit,
     Days,
     DemandCharge,
@@ -13,8 +14,13 @@ from app.v2.generated.models import (
     Tariff,
 )
 
-# Days of each kind in a 30-day month.
-DAYS_IN_MONTH = {Days.all: 30.0, Days.weekdays: 30 * 5 / 7, Days.weekends: 30 * 2 / 7}
+DAYS_A_MONTH = 30
+# Days of each kind in a month of that length.
+DAYS_IN_MONTH = {
+    Days.all: float(DAYS_A_MONTH),
+    Days.weekdays: DAYS_A_MONTH * 5 / 7,
+    Days.weekends: DAYS_A_MONTH * 2 / 7,
+}
 
 
 def rates_at(tariff: Tariff, clock: Clock, instant: datetime) -> list[Rate]:
@@ -45,6 +51,19 @@ def billed_in(charge: DemandCharge, month: int) -> bool:
     return any(window.months is None or month in window.months for window in charge.windows)
 
 
+def charged_demand(charge: DemandCharge, peak: float) -> float:
+    """The demand billed for a peak: at least the minimum, and only what is above the threshold."""
+    billed = max(peak, charge.minimum or 0.0)
+    if charge.above is None:
+        return billed
+    return max(0.0, round(billed - charge.above, 9))  # 8.6 - 8.5 is 0.1, not 0.0999999999999996.
+
+
+def monthly_rate(charge: DemandCharge) -> float:
+    """$ per unit of charged demand for a month. A daily peak is billed every day."""
+    return charge.rate * (DAYS_A_MONTH if charge.billed_peak == BilledPeak.day else 1)
+
+
 def demand_charges_at(tariff: Tariff, clock: Clock, instant: datetime) -> list[DemandCharge]:
     """Every demand charge billed in the month of `instant`, highest rate first."""
     month = clock.wall(instant).month
@@ -68,7 +87,7 @@ def _hours_a_day(window: PriceWindow) -> float:
 
 
 def window_hours(charge: DemandCharge) -> float:
-    """The hours a charge's windows run in a 30-day month in season.
+    """The hours a charge's windows run in a month in season.
 
     The seed check holds the windows of a charge to the same months, and apart from each other.
     """

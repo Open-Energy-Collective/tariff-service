@@ -20,6 +20,7 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 
 from app.v2.clock import runs_on, times
 from app.v2.generated.models import (
+    BilledPeak,
     Block,
     Circuit,
     Days,
@@ -234,9 +235,14 @@ def _demand_problems(tariff: Tariff) -> Iterator[Problem]:
     units = sorted({charge.unit.value for charge in tariff.demand_charges})
     if len(units) > 1:
         yield "demand_charges", f"mix units {units}"
+    daily = {charge.billed_peak == BilledPeak.day for charge in tariff.demand_charges}
+    if len(daily) > 1:
+        yield "demand_charges", "mix a billed_peak of day, whose rate is for a day, with another"
     seen: dict[tuple, int] = {}
     for i, charge in enumerate(tariff.demand_charges, start=1):
         name = f"demand_charges.{i}"
+        if charge.minimum is not None and charge.above is not None:
+            yield f"{name}.minimum", "cannot be set together with above"
         measured = frozenset(charge.windows[0].months or ALL_MONTHS)
         for j, window in enumerate(charge.windows[1:], start=2):
             if frozenset(window.months or ALL_MONTHS) != measured:
